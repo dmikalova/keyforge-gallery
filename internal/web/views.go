@@ -1208,9 +1208,6 @@ func houseIconKey(c *card.Card) string {
 type PacketNote struct {
 	Name        string
 	Description string
-	// Likely is true for a packet that the model is not sure of
-	// (card.Packet.Likely).
-	Likely bool
 }
 
 // PacketNotes are the packet notes of the packets of a card.
@@ -1220,7 +1217,6 @@ func PacketNotes(ps []card.Packet) []PacketNote {
 		out = append(out, PacketNote{
 			Name:        p.Name,
 			Description: p.Description,
-			Likely:      p.Likely(),
 		})
 	}
 

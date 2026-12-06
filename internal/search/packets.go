@@ -11,9 +11,10 @@ const (
 	packetShare = 0.25
 )
 
-// cardPackets maps each card title to the packets that it is a part of: a
-// signature feature, or a feature of at least packetShare of the packet
-// decks. A card feature names its title, and a list feature names all its
+// cardPackets maps each card title to the packets that it is a part of. Of a
+// rule model (MinScore), each card feature counts: the member cards too,
+// which add nothing to the score. Of a naive Bayes model, a signature
+// feature counts, or a feature of at least packetShare of the packet decks. A card feature names its title, and a list feature names all its
 // titles (AnyOf). It skips the packets without a model.
 func cardPackets(ps []card.Packet) map[string][]card.Packet {
 	out := map[string][]card.Packet{}
@@ -26,7 +27,7 @@ func cardPackets(ps []card.Packet) map[string][]card.Packet {
 		seen := map[string]bool{}
 
 		for _, c := range p.Cards {
-			if !c.Signature && c.In < packetShare {
+			if p.MinScore == 0 && !c.Signature && c.In < packetShare {
 				continue
 			}
 

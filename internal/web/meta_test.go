@@ -90,7 +90,7 @@ func TestCardMetaStats(t *testing.T) {
 }
 
 // TestPacketNotes checks the Menagerie packet row of the card view: the
-// name, the description on a hover and for a screen reader, and "likely".
+// name, and the description on a hover and for a screen reader.
 func TestPacketNotes(t *testing.T) {
 	v := CardView{Packets: PacketNotes([]card.Packet{
 		{Name: "Clocks", Description: "Clocks appear.", Confidence: "high"},
@@ -105,7 +105,7 @@ func TestPacketNotes(t *testing.T) {
 	for _, want := range []string{
 		"<dt>Menagerie packets</dt>",
 		`<span class="note" title="Clocks appear.">Clocks <span class="mk-sr">: Clocks appear.</span></span>`,
-		`<span class="note"><span class="likely">likely</span> Leader</span>`,
+		`<span class="note">Leader</span>`,
 	} {
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("no %s in %s", want, b.String())

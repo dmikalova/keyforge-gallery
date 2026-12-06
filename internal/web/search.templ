@@ -189,22 +189,15 @@ templ zoomFacts(v CardView) {
 }
 
 // packetNote is one Menagerie packet of the card. A hover shows the
-// description, and a screen reader reads it after the name. A packet of a
-// model that is not sure is "likely Leader" (card.Packet.Likely).
+// description, and a screen reader reads it after the name.
 templ packetNote(p PacketNote) {
 	if p.Description != "" {
 		<span class="note" title={ p.Description }>
-			if p.Likely {
-				<span class="likely">likely</span>
-			}
 			{ p.Name }
 			<span class="mk-sr">: { p.Description }</span>
 		</span>
 	} else {
 		<span class="note">
-			if p.Likely {
-				<span class="likely">likely</span>
-			}
 			{ p.Name }
 		</span>
 	}

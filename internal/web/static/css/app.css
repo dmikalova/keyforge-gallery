@@ -768,11 +768,6 @@ a.set-filter {
   text-underline-offset: 3px;
 }
 
-.zoom dd.packets .likely {
-  color: var(--on-surface-variant);
-  font-size: 0.85em;
-}
-
 /* A set chip whose printing has its own card text. */
 .text-changed {
   display: inline-flex;
