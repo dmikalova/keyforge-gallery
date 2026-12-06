@@ -1,8 +1,9 @@
 # keyforge-gallery
 
 Conventions for this repository. The vocabulary is in [CONTEXT.md](CONTEXT.md).
-The decisions are in [docs/adr](docs/adr). The work plan is in
-[docs/todo.md](docs/todo.md).
+The decisions are in [docs/adr](docs/adr). The open work is in Notion, on the
+"Projects / KeyForge" page. Record new open work there, not in a file in this
+repository.
 
 ## Validation
 

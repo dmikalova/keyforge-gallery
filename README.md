@@ -8,7 +8,8 @@ The KeyForge card gallery at gallery.keyforge.cards.
 - Cloud Run, with the images in the public bucket of the keyforge-cards stack.
 
 Read [CONTEXT.md](CONTEXT.md) for the vocabulary. Read [docs/adr](docs/adr) for
-the design decisions. Read [docs/todo.md](docs/todo.md) for the work plan.
+the design decisions. The open work is in Notion, on the "Projects / KeyForge"
+page.
 
 The card text, images, and icons are the property of Ghost Galaxy. This project
 is a fan project and is not affiliated with Ghost Galaxy.
