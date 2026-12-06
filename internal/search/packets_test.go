@@ -18,28 +18,33 @@ func TestCardPackets(t *testing.T) {
 		},
 		Packets: []card.Packet{
 			{
-				Name: "Clocks", Confidence: "high", Cards: []card.PacketCard{
-					{Title: "Clock", Signature: true, In: 0.1},
-					{Title: "Gear", In: 0.25},
-					{Title: "Cog", In: 0.24},
-					{Signature: true, In: 0.9},
+				Name: "Clocks", Confidence: "high", MinScore: 1, Cards: []card.PacketCard{
+					{Title: "Clock", Weight: 1},
+					{Title: "Gear", Weight: 0.5},
+					{Weight: 1},
 				},
 			},
 			{
-				Name: "Dino Piñata", Confidence: "high", Cards: []card.PacketCard{
-					{AnyOf: []string{"Epic Poem", "Decadence"}, Min: 1, Signature: true, In: 0.7},
-					{AnyOf: []string{"Epic Poem", "Decadence", "Exile"}, Min: 2, In: 0.1},
+				Name: "Dino Piñata", Confidence: "high", MinScore: 1, Cards: []card.PacketCard{
+					{AnyOf: []string{"Epic Poem", "Decadence"}, Min: 1, Weight: 1},
 				},
 			},
 			{
 				Name:       "Unknown",
 				Confidence: "none",
-				Cards:      []card.PacketCard{{Title: "Cog", Signature: true}},
+				MinScore:   1,
+				Cards:      []card.PacketCard{{Title: "Cog", Weight: 1}},
+			},
+			{
+				Name:       "No model",
+				Confidence: "high",
+				Cards:      []card.PacketCard{{Title: "Exile", Weight: 1}},
 			},
 			{
 				Name:       "Leader",
 				Confidence: card.PacketLow,
-				Cards:      []card.PacketCard{{Title: "Clock", In: 0.9}},
+				MinScore:   1,
+				Cards:      []card.PacketCard{{Title: "Clock", Weight: 1}},
 			},
 		},
 	})
@@ -64,20 +69,19 @@ func TestCardPackets(t *testing.T) {
 		t.Errorf("Gear = %v", got)
 	}
 
-	if got := names("Cog"); len(got) != 0 {
-		t.Errorf("Cog = %v", got)
-	}
-
-	// A list feature names each of its titles. A rare list feature names
-	// none.
-	for _, title := range []string{"Epic Poem", "Decadence"} {
-		if got := names(title); len(got) != 1 || got[0] != "Dino Piñata" {
+	// A packet with confidence "none" or without a model (MinScore 0)
+	// names no card.
+	for _, title := range []string{"Cog", "Exile"} {
+		if got := names(title); len(got) != 0 {
 			t.Errorf("%s = %v", title, got)
 		}
 	}
 
-	if got := names("Exile"); len(got) != 0 {
-		t.Errorf("Exile = %v", got)
+	// A list feature names each of its titles.
+	for _, title := range []string{"Epic Poem", "Decadence"} {
+		if got := names(title); len(got) != 1 || got[0] != "Dino Piñata" {
+			t.Errorf("%s = %v", title, got)
+		}
 	}
 
 	if got := names(""); len(got) != 0 {
@@ -86,25 +90,18 @@ func TestCardPackets(t *testing.T) {
 }
 
 // TestCardPacketsMember checks that each card of a rule model is in its
-// packet, a member card without weight too, and that a naive Bayes model
-// keeps only its signature and common cards.
+// packet, a member card without weight too.
 func TestCardPacketsMember(t *testing.T) {
 	got := cardPackets([]card.Packet{
 		{Name: "Shadys", Confidence: "high", MinScore: 1, Cards: []card.PacketCard{
-			{Title: "Shadys", Signature: true, Weight: 0.75},
-			{Title: "Purse-a-phone", In: 0.1},
-			{AnyOf: []string{"Rad Penny"}, Weight: 0.5, In: 0.1},
-		}},
-		{Name: "Bayes", Confidence: "high", Cards: []card.PacketCard{
-			{Title: "Rare", In: 0.1}, {Title: "Sig", Signature: true},
+			{Title: "Shadys", Weight: 0.75},
+			{Title: "Purse-a-phone"},
+			{AnyOf: []string{"Rad Penny"}, Weight: 0.5},
 		}},
 	})
-	for _, title := range []string{"Shadys", "Purse-a-phone", "Rad Penny", "Sig"} {
+	for _, title := range []string{"Shadys", "Purse-a-phone", "Rad Penny"} {
 		if len(got[title]) != 1 {
 			t.Errorf("%s: %v", title, got[title])
 		}
-	}
-	if len(got["Rare"]) != 0 {
-		t.Errorf("Rare: %v", got["Rare"])
 	}
 }

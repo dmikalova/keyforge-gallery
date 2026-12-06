@@ -2,35 +2,25 @@ package search
 
 import "github.com/dmikalova/keyforge-data/card"
 
-// The packet models of the dataset (card.Packet).
-const (
-	// packetNone is the confidence of a packet without a model.
-	packetNone = "none"
-	// packetShare is the least share of the packet decks that have a card,
-	// for a card that is not a signature card.
-	packetShare = 0.25
-)
+// packetNone is the confidence of a packet without a model.
+const packetNone = "none"
 
-// cardPackets maps each card title to the packets that it is a part of. Of a
-// rule model (MinScore), each card feature counts: the member cards too,
-// which add nothing to the score. Of a naive Bayes model, a signature
-// feature counts, or a feature of at least packetShare of the packet decks. A card feature names its title, and a list feature names all its
-// titles (AnyOf). It skips the packets without a model.
+// cardPackets maps each card title to the packets that it is a part of.
+// Each card feature of a packet rule model counts: the member cards too,
+// which add nothing to the score. A card feature names its title, and a
+// list feature names all its titles (AnyOf). It skips the packets without
+// a model (MinScore 0).
 func cardPackets(ps []card.Packet) map[string][]card.Packet {
 	out := map[string][]card.Packet{}
 
 	for _, p := range ps {
-		if p.Confidence == packetNone {
+		if p.Confidence == packetNone || p.MinScore == 0 {
 			continue
 		}
 
 		seen := map[string]bool{}
 
 		for _, c := range p.Cards {
-			if p.MinScore == 0 && !c.Signature && c.In < packetShare {
-				continue
-			}
-
 			for _, t := range featureTitles(c) {
 				if !seen[t] {
 					seen[t] = true
