@@ -130,7 +130,20 @@ templ ZoomNext(v CardView) {
 templ zoomDialog(v CardView, id string, h1 bool) {
 	<div id={ id } class="zoom" role="dialog" aria-modal="true" aria-label={ v.Title } data-card={ v.ID }>
 		@peek.Card(zoomView(v, h1))
+		@zoomSteps()
 	</div>
+}
+
+// zoomSteps are the buttons that open the result before and after the open
+// card, as in the dialog of the shared card view (mklv-ui peek). search.js
+// shows them when the card is in the results.
+templ zoomSteps() {
+	<button type="button" class="mk-peek-step mk-peek-prev" aria-label="Previous" title="Previous" hidden>
+		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+	</button>
+	<button type="button" class="mk-peek-step mk-peek-next" aria-label="Next" title="Next" hidden>
+		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+	</button>
 }
 
 // zoomFacts are the fields of the card. Each value is a filter button.

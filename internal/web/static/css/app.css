@@ -370,6 +370,36 @@ html:has(.zoom:not([hidden])) {
   font-size: 1.5em;
 }
 
+/* The step buttons (peek.css) sit at the sides of the backdrop, in the
+   middle of the screen. On a phone they are at the bottom corners, over
+   the card view. A swipe steps too. */
+.zoom > .mk-peek-step {
+  position: fixed;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+}
+
+.zoom > .mk-peek-prev {
+  left: 0.75rem;
+}
+
+.zoom > .mk-peek-next {
+  right: 0.75rem;
+}
+
+.zoom > .mk-peek-step[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .zoom > .mk-peek-step {
+    top: auto;
+    bottom: 0.75rem;
+    transform: none;
+  }
+}
+
 .zoom dl {
   display: grid;
   grid-template-columns: max-content 1fr;

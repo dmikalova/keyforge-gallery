@@ -314,11 +314,36 @@ func (c *checker) buttonState(sel string) string {
 	)
 }
 
+// cardSteps checks the step buttons of the card view of the first result:
+// no Previous, a Next that opens the second result, and a Previous there
+// that opens the first result again.
+func (c *checker) cardSteps() {
+	state := `(() => { const z = document.getElementById('zoom'); ` +
+		`return z.querySelector('.mk-peek-prev').hidden + ' ' + z.querySelector('.mk-peek-next').hidden })()`
+	c.expect(
+		"the first result has a Next button only",
+		c.eval(state) == "true false",
+		c.eval(state),
+	)
+
+	first := c.eval(`document.getElementById('zoom').dataset.card`)
+	c.jsClick("#zoom .mk-peek-next")
+	c.waitFor("Next opens the second result",
+		`document.getElementById('zoom')?.dataset.card !== '`+first+`'`)
+	c.expect("the second result has a Previous button",
+		strings.HasPrefix(c.eval(state), "false"), c.eval(state))
+
+	c.jsClick("#zoom .mk-peek-prev")
+	c.waitFor("Previous opens the first result",
+		`document.getElementById('zoom')?.dataset.card === '`+first+`'`)
+}
+
 // cardFilters checks the filter buttons of the card view.
 func (c *checker) cardFilters() {
 	c.search("is:reprint")
 	c.click(".grid .tile")
 	c.expect("card view opens", c.zoomOpen(), "")
+	c.cardSteps()
 
 	// The first reprint is a creature in the fixture and an action in the
 	// live data, so the check reads the term from the button.
@@ -344,6 +369,11 @@ func (c *checker) cardFilters() {
 		link,
 	)
 	c.expect("type value is marked", c.buttonState(typeBtn) == "active", c.buttonState(typeBtn))
+
+	// The filter morphs the card view. A step button still shows: the
+	// filtered results have more than one card.
+	c.waitFor("a step button shows after the filter",
+		`[...document.querySelectorAll('#zoom .mk-peek-step')].some((b) => !b.hidden)`)
 	c.shot("card-filter")
 
 	c.jsClick(typeBtn)

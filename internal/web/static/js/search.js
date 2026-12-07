@@ -224,6 +224,24 @@
     return true;
   };
 
+  // updateSteps shows the step buttons of the card view, and hides the one
+  // at either end of the results. A card page without results hides both.
+  const updateSteps = () => {
+    const z = zoom();
+    if (!z) return;
+    const all = tiles();
+    const i = all.findIndex((t) => t.dataset.id === z.dataset.card);
+    const prev = z.querySelector(".mk-peek-prev");
+    const next = z.querySelector(".mk-peek-next");
+    // Set an attribute only when it changes, so the observer of the
+    // attribute does not call this again.
+    const set = (b, h) => {
+      if (b && b.hidden !== h) b.hidden = h;
+    };
+    set(prev, i <= 0);
+    set(next, i < 0 || i >= all.length - 1);
+  };
+
   // A swipe to the left or the right in the card view steps through the
   // results. A pinch-zoomed page pans instead.
   let swipe = null;
@@ -307,6 +325,7 @@
       }
       fromHistory = false;
       stepping = false;
+      updateSteps();
       z.querySelector(".mk-card-close")?.focus({ preventScroll: true });
     },
     // filterURL returns the live search URL for a filter button in the card
@@ -700,6 +719,12 @@
     }
     const z = zoom();
     if (z && !z.hidden && z.contains(e.target)) {
+      // The step buttons open the result before or after the open card.
+      const step = e.target.closest(".mk-peek-step");
+      if (step) {
+        stepCard(step.classList.contains("mk-peek-prev") ? -1 : 1);
+        return;
+      }
       const btn = e.target.closest(".printing");
       if (btn) {
         showPrinting(btn);
@@ -839,6 +864,7 @@
       history.replaceState(null, "", withCard(""));
       history.pushState({ kfcard: true, depth: 1 }, "", withCard(id0));
     }
+    updateSteps();
     setSize(current());
     // A new query replaces the results and the slider in them. Set the new
     // slider to the current size.
@@ -850,6 +876,15 @@
       new MutationObserver(() => {
         if (document.getElementById("size")) setSize(current());
       }).observe(main, { childList: true, subtree: true });
+      // A morph of the card view puts the server's hidden attribute back on
+      // the step buttons, and a new query changes the results. Set the step
+      // buttons again after each.
+      new MutationObserver(updateSteps).observe(main, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
     }
     restorePlace();
     document.fonts?.ready.then(restorePlace);
