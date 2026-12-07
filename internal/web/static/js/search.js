@@ -198,6 +198,8 @@
         (btn === main && b.classList.contains("kf-cv-variant") && b.dataset.print === btn.dataset.print);
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
+      if (on) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
     }
   };
 

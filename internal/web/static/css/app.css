@@ -577,6 +577,26 @@ html:has(.zoom:not([hidden])) {
     max-height: none;
     overflow: visible;
   }
+
+  /* The close button is at the top right corner of the view, over the
+     image, so it shows without a scroll. The name stays under the image. */
+  .zoom .mk-card {
+    position: relative;
+  }
+
+  .zoom .mk-card-info {
+    position: static;
+  }
+
+  .zoom .mk-card-close {
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+  }
+
+  .zoom .mk-card-title {
+    padding-right: 0;
+  }
 }
 
 /* The results change as the user types, so a narrow screen does not need the Search button. */

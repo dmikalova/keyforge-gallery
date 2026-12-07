@@ -250,7 +250,7 @@ templ setFilter(f Field, st search.FilterState) {
 			class={ "set-filter", templ.KV("active", st == search.StateActive), templ.KV("excluded", st == search.StateExcluded) }
 			data-term={ f.Term }
 			aria-pressed={ strconv.FormatBool(st != search.StateNone) }
-			aria-label={ filterTitle(f, st) }
+			aria-label={ "Filter by " + f.Value }
 			title={ filterTitle(f, st) }
 			data-on:click__prevent={ filterAction }
 		>
@@ -262,7 +262,7 @@ templ setFilter(f Field, st search.FilterState) {
 			class={ "set-filter", templ.KV("active", st == search.StateActive), templ.KV("excluded", st == search.StateExcluded) }
 			data-term={ f.Term }
 			aria-pressed={ strconv.FormatBool(st != search.StateNone) }
-			aria-label={ filterTitle(f, st) }
+			aria-label={ "Filter by " + f.Value }
 			title={ filterTitle(f, st) }
 			data-on:click={ filterAction }
 		>

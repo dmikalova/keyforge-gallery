@@ -18,15 +18,8 @@ func cardPackets(ps []card.Packet) map[string][]card.Packet {
 			continue
 		}
 
-		seen := map[string]bool{}
-
-		for _, c := range p.Cards {
-			for _, t := range featureTitles(c) {
-				if !seen[t] {
-					seen[t] = true
-					out[t] = append(out[t], p)
-				}
-			}
+		for _, t := range PacketTitles(p) {
+			out[t] = append(out[t], p)
 		}
 	}
 
@@ -46,7 +39,31 @@ func featureTitles(c card.PacketCard) []string {
 	return []string{c.Title}
 }
 
+// PacketTitles returns the card titles of the features of a packet, each
+// one time, in their order.
+func PacketTitles(p card.Packet) []string {
+	var out []string
+
+	seen := map[string]bool{}
+
+	for _, c := range p.Cards {
+		for _, t := range featureTitles(c) {
+			if !seen[t] {
+				seen[t] = true
+				out = append(out, t)
+			}
+		}
+	}
+
+	return out
+}
+
 // CardPackets returns the Menagerie packets that the card is a part of.
 func (e *Engine) CardPackets(c *card.Card) []card.Packet {
 	return e.packets[c.Title]
+}
+
+// CardByTitle returns the first card with the title, or nil.
+func (e *Engine) CardByTitle(title string) *card.Card {
+	return e.titles[title]
 }

@@ -90,13 +90,26 @@ func TestCardMetaStats(t *testing.T) {
 	}
 }
 
-// TestPacketNotes checks the Menagerie packet row of the card view: the
-// name, and the description on a hover and for a screen reader.
-func TestPacketNotes(t *testing.T) {
-	v := CardView{Packets: PacketNotes([]card.Packet{
-		{Name: "Clocks", Description: "Clocks appear.", Confidence: "high"},
+// TestPacketViews checks the Menagerie packet sections of the card view:
+// the name, the description, and the other cards of the packet as links.
+// The card itself and a title that the dataset does not have are left out.
+func TestPacketViews(t *testing.T) {
+	clock := &card.Card{ID: "clock-logos", Title: "Clock"}
+	gear := &card.Card{ID: "gear-logos", Title: "Gear"}
+	byTitle := func(title string) *card.Card {
+		return map[string]*card.Card{"Clock": clock, "Gear": gear}[title]
+	}
+	v := CardView{Packets: PacketViews(clock, []card.Packet{
+		{
+			Name:        "Clocks",
+			Description: "Clocks appear.",
+			Confidence:  "high",
+			Cards: []card.PacketCard{
+				{Title: "Clock"}, {AnyOf: []string{"Gear", "Missing"}},
+			},
+		},
 		{Name: "Leader", Confidence: "low"},
-	})}
+	}, byTitle)}
 
 	var b strings.Builder
 	if err := peek.Card(zoomView(v, false)).Render(context.Background(), &b); err != nil {
@@ -104,12 +117,16 @@ func TestPacketNotes(t *testing.T) {
 	}
 
 	for _, want := range []string{
-		"<dt>Menagerie packets</dt>",
-		`<span class="kf-cv-note" title="Clocks appear.">Clocks <span class="mk-sr">: Clocks appear.</span></span>`,
-		`<span class="kf-cv-note">Leader</span>`,
+		`<h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p>`,
+		`<a class="kf-cv-related-card" title="Gear" data-card="gear-logos"`,
+		`<h3 class="mk-card-sub">Menagerie packet: Leader</h3></section>`,
 	} {
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("no %s in %s", want, b.String())
 		}
+	}
+
+	if strings.Contains(b.String(), "clock-logos") || strings.Contains(b.String(), "Missing") {
+		t.Errorf("the card itself or a missing title is in %s", b.String())
 	}
 }

@@ -1078,14 +1078,25 @@ func houseIconKey(c *card.Card) string {
 	return search.ParentHouse(search.HouseOf(c))
 }
 
-// PacketNotes are the packet notes of the packets of a card.
-func PacketNotes(ps []card.Packet) []cardview.Packet {
+// PacketViews are the sections of the Menagerie packets of the card c:
+// the name, the description, and the other cards of each packet. byTitle
+// finds a card by its title. A title that it does not find is left out.
+func PacketViews(
+	c *card.Card,
+	ps []card.Packet,
+	byTitle func(string) *card.Card,
+) []cardview.Packet {
 	out := make([]cardview.Packet, 0, len(ps))
 	for _, p := range ps {
-		out = append(out, cardview.Packet{
-			Name:        p.Name,
-			Description: p.Description,
-		})
+		v := cardview.Packet{Name: p.Name, Description: p.Description}
+
+		for _, t := range search.PacketTitles(p) {
+			if o := byTitle(t); o != nil && o.Title != c.Title {
+				v.Cards = append(v.Cards, RelatedCard{ID: o.ID, Title: o.Title, Image: Thumb(o)})
+			}
+		}
+
+		out = append(out, v)
 	}
 
 	return out
