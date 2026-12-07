@@ -129,8 +129,10 @@ templ ZoomNext(v CardView) {
 // name the heading of the page, on a card page.
 templ zoomDialog(v CardView, id string, h1 bool) {
 	<div id={ id } class="zoom" role="dialog" aria-modal="true" aria-label={ v.Title } data-card={ v.ID }>
-		@peek.Card(zoomView(v, h1))
-		@zoomSteps()
+		<div class="zoom-box">
+			@peek.Card(zoomView(v, h1))
+			@zoomSteps()
+		</div>
 	</div>
 }
 

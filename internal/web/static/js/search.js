@@ -694,13 +694,13 @@
       stepCard(e.key === "ArrowRight" ? 1 : -1);
       return;
     }
-    // The other keys close the card view.
-    if (z && !z.hidden) closeZoom();
+    // A shortcut of the grid closes the card view first. Other keys, such
+    // as Shift or Tab, leave it open.
     const f = keys[e.key];
-    if (f) {
-      e.preventDefault();
-      f();
-    }
+    if (!f) return;
+    if (z && !z.hidden) closeZoom();
+    e.preventDefault();
+    f();
   });
 
   document.addEventListener("click", (e) => {

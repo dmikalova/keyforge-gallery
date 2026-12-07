@@ -356,9 +356,17 @@ html:has(.zoom:not([hidden])) {
 }
 
 /* The card view is the mklv-ui card view (peek.css) in a box of its own.
-   The box scrolls, and the header stays above it. */
+   The box scrolls, and the header stays above it. It is wide, so the set
+   names of the card take one line each. */
+.zoom-box {
+  position: relative;
+  display: flex;
+  max-width: min(1120px, 100%);
+  max-height: 100%;
+}
+
 .zoom .mk-card {
-  max-width: min(960px, 100%);
+  max-width: 100%;
   max-height: 100%;
   padding: 1rem;
   border-radius: var(--radius);
@@ -370,33 +378,52 @@ html:has(.zoom:not([hidden])) {
   font-size: 1.5em;
 }
 
-/* The step buttons (peek.css) sit at the sides of the backdrop, in the
-   middle of the screen. On a phone they are at the bottom corners, over
-   the card view. A swipe steps too. */
-.zoom > .mk-peek-step {
-  position: fixed;
+/* The step buttons (peek.css) sit on the sides of the card view, in its
+   middle, as in the dialog of the deck pages. On a phone they are at the
+   bottom corners of the screen, over the card view. A swipe steps too. */
+.zoom-box > .mk-peek-step {
+  position: absolute;
   top: 50%;
   z-index: 1;
   transform: translateY(-50%);
 }
 
-.zoom > .mk-peek-prev {
-  left: 0.75rem;
+.zoom-box > .mk-peek-prev {
+  left: 0.5rem;
 }
 
-.zoom > .mk-peek-next {
-  right: 0.75rem;
+.zoom-box > .mk-peek-next {
+  right: 0.5rem;
 }
 
-.zoom > .mk-peek-step[hidden] {
+@media (min-width: 54rem) {
+  .zoom-box > .mk-peek-prev {
+    left: -1.25rem;
+  }
+
+  .zoom-box > .mk-peek-next {
+    right: -1.25rem;
+  }
+}
+
+.zoom-box > .mk-peek-step[hidden] {
   display: none;
 }
 
 @media (max-width: 720px) {
-  .zoom > .mk-peek-step {
+  .zoom-box > .mk-peek-step {
+    position: fixed;
     top: auto;
     bottom: 0.75rem;
     transform: none;
+  }
+
+  .zoom-box > .mk-peek-prev {
+    left: 0.75rem;
+  }
+
+  .zoom-box > .mk-peek-next {
+    right: 0.75rem;
   }
 }
 
@@ -654,6 +681,10 @@ html:has(.zoom:not([hidden])) {
   .zoom {
     align-items: flex-start;
     padding: 8px;
+  }
+
+  .zoom-box {
+    max-height: none;
   }
 
   .zoom .mk-card {
