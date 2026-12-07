@@ -675,16 +675,6 @@ func Example(seed uint64) string {
 	return examples[seed%uint64(len(examples))]
 }
 
-// Placeholder returns the hint in the empty search bar: the page's example
-// query.
-func (v PageView) Placeholder() string {
-	if v.Example == "" {
-		return "Search cards"
-	}
-
-	return "Try " + v.Example
-}
-
 func toggleTitle(c FacetLink) string {
 	switch {
 	case c.Active:

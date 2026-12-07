@@ -8,8 +8,6 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/dmikalova/mklv-ui/layout"
-
 	"github.com/dmikalova/keyforge-gallery/internal/search"
 	"github.com/dmikalova/keyforge-gallery/internal/web"
 )
@@ -191,7 +189,7 @@ func (s *Server) browseHandler(kind string) http.HandlerFunc {
 
 		p := s.browse().find(kind, slug)
 		if p == nil {
-			layout.NotFoundHandler(web.WithFeedback(s.feedback.Enabled())).ServeHTTP(w, r)
+			web.NotFoundHandler(s.feedback.Enabled(), s.seed).ServeHTTP(w, r)
 
 			return
 		}

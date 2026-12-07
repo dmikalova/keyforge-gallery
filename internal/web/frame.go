@@ -25,6 +25,11 @@ func frame(title, description string, v PageView, live bool) layout.Page {
 		Actions:     []layout.Action{randomAction(live), downloadAction(v.Query)},
 	}
 
+	// The skip link of the search page jumps to the results.
+	if live {
+		p.Results = ResultsID
+	}
+
 	// The canonical URL is the site origin and the routed path. It keeps
 	// only q of the query: a card page is its own canonical, a browse page
 	// is its own path, and a query page (noindex) points at /?q=.

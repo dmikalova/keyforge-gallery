@@ -60,6 +60,11 @@ func TestPageShowsResultsAndFacets(t *testing.T) {
 		`Æmber</button></h2>`,
 		`stat/aember.svg`,
 		`id="sentinel"`,
+		// The count is a polite live region, and the skip link jumps to the
+		// results.
+		`<p id="count" class="count" role="status" aria-atomic="true">`,
+		`<a class="mk-skip" href="#result-list">Skip to results</a>`,
+		`<section id="result-list" class="results">`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page has no %q", want)
@@ -91,7 +96,7 @@ func TestPageWithoutResultsKeepsFacets(t *testing.T) {
 func TestPageShowsParseError(t *testing.T) {
 	body := get(t, handler(t), "/?q="+url.QueryEscape("t:creature hose:dis")).Body.String()
 
-	for _, want := range []string{`role="alert"`, `<mark>hose</mark>:dis`, `<code>house</code>`} {
+	for _, want := range []string{`role="alert"`, `<mark>hose</mark>:dis`, `<code>house</code>`, `<p id="count" class="mk-sr" role="status"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page has no %q\n%s", want, body)
 		}
@@ -693,5 +698,28 @@ func TestDailyCard(t *testing.T) {
 
 	if len(seen) < 2 {
 		t.Errorf("10 days gave %d cards", len(seen))
+	}
+}
+
+// TestNotFoundKeepsTheBar checks that the 404 page has the search bar of
+// the other pages, with its example hint, and no canonical link.
+func TestNotFoundKeepsTheBar(t *testing.T) {
+	for _, path := range []string{"/no-such-page", "/card/no-such-card"} {
+		body := get(t, handler(t), path).Body.String()
+
+		for _, want := range []string{
+			`<form id="bar" class="mk-query" action="/"`,
+			`placeholder="Try ` + web.Example(42) + `"`,
+			`<ul id="ac" class="ac" role="listbox"`,
+			`<a class="mk-skip" href="#mk-content">Skip to content</a>`,
+		} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s: no %q", path, want)
+			}
+		}
+
+		if strings.Contains(body, "canonical") {
+			t.Errorf("%s: the 404 page has a canonical link", path)
+		}
 	}
 }

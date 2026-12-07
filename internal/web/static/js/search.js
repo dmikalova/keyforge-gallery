@@ -775,7 +775,7 @@
   // A press outside the bar closes the list. A phone keeps the focus in
   // the bar after a tap on the page, so the focus alone does not close it.
   document.addEventListener("pointerdown", (e) => {
-    if (!$("ac")?.hidden && !e.target.closest?.(".qwrap")) closeAC();
+    if (!$("ac")?.hidden && !e.target.closest?.(".mk-qwrap")) closeAC();
   });
 
   document.addEventListener("focusout", (e) => {

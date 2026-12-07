@@ -42,6 +42,9 @@ templ SearchPage(v PageView) {
 templ ResultsView(r Results) {
 	<div id="results">
 		if r.Err != nil {
+			// The count stays in the page as an empty live region, so the
+			// count of the next query is read.
+			<p id="count" class="mk-sr" role="status" aria-atomic="true"></p>
 			<div class="error" role="alert">
 				<p>{ r.Err.Msg }</p>
 				<p class="mark"><code>{ r.Err.Before }<mark>{ r.Err.At }</mark>{ r.Err.After }</code></p>
@@ -58,7 +61,7 @@ templ ResultsView(r Results) {
 			}
 			<div class="layout">
 				@facets.View(sidebar(r, summary(r)))
-				<section class="results">
+				<section id={ ResultsID } class="results">
 					if r.Count == 0 {
 						@emptyResults()
 					}
@@ -281,16 +284,14 @@ templ funnelIcon() {
 	</svg>
 }
 
-// QueryError is the short error line under the search bar.
-templ QueryError(msg string) {
-	<p id="qerror" class="qerror" role="status">{ msg }</p>
-}
-
 
 // summary is the head of the sidebar: the card count and the size slider.
+// The count is a polite live region, so a screen reader reads the new count
+// after a search. A patch with the same count changes nothing, so it is not
+// read again.
 templ summary(r Results) {
 	<div class="summary">
-		<p class="count">
+		<p id="count" class="count" role="status" aria-atomic="true">
 			<strong>{ commas(r.Count) }</strong>
 			if r.Total > r.Count {
 				of { commas(r.Total) }

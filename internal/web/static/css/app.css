@@ -1,11 +1,9 @@
 /* The theme (theme.css, from mklv-ui) sets the color roles, such as
-   --primary and --surface. This file maps them to the parts of the page.
-   The clear button of the search bar is red in every theme. */
+   --primary and --surface. This file maps them to the parts of the page. */
 :root {
   --primary-dark: color-mix(in srgb, var(--primary) 80%, black);
   --card: var(--surface-container-high);
   --muted: var(--on-surface-variant);
-  --clear: #ff5252;
   --radius: 10px;
 }
 
@@ -72,86 +70,6 @@ code {
 
 .muted {
   color: var(--muted);
-}
-
-.query {
-  flex: 1 1 320px;
-  display: flex;
-  gap: 0.5rem;
-}
-
-.query {
-  flex-wrap: nowrap;
-  align-items: center;
-}
-
-/* The search bar: one text input, and the completion list under it. */
-.qwrap {
-  flex: 1 1 0;
-  position: relative;
-  min-width: 0;
-}
-
-.qwrap input {
-  width: 100%;
-  padding: 0.5rem 0.7rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--muted);
-  background: var(--card);
-  color: var(--on-surface);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 0.95rem;
-}
-
-.qwrap input:focus {
-  outline: 2px solid var(--primary);
-}
-
-/* The clear button of the search bar: a red X, clear of the rounded edge. */
-.qwrap input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0 0.1rem 0 0.5rem;
-  background-color: var(--clear);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  cursor: pointer;
-}
-
-/* Under the search bar, the query error and the completion list float over
-   the page, so they move nothing. The error comes first. */
-.qdrop {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  pointer-events: none;
-}
-
-.qdrop > * {
-  pointer-events: auto;
-}
-
-.qerror {
-  padding: 0.35rem 0.6rem;
-  border: 1px solid var(--error);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--error);
-  font-size: 0.85rem;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
-}
-
-.qerror:empty {
-  display: none;
 }
 
 /* Search page */
@@ -232,11 +150,6 @@ main {
   background: var(--primary);
 }
 
-.size input[type="range"]:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
 .layout {
   display: grid;
   /* Wide enough for the longest set name on one line ("Call of the
@@ -278,11 +191,6 @@ main {
 /* A tile without an image shows its title on a card-shaped box. */
 .tile:has(.noimage) {
   background: var(--card);
-}
-
-.tile:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .tile img {
@@ -599,13 +507,6 @@ html:has(.zoom:not([hidden])) {
   }
 }
 
-/* The results change as the user types, so a narrow screen does not need the Search button. */
-@media (max-width: 720px) {
-  .query button.primary {
-    display: none;
-  }
-}
-
 /* Icons. An SVG icon is a mask in the text color, so it follows the theme.
    A webp icon (houses, aember) has its own colors. */
 .ico {
@@ -645,10 +546,6 @@ a.set-filter {
   text-decoration: none;
 }
 
-.cv-filter:focus-visible {
-  border-color: var(--muted);
-}
-
 @media (hover: hover) {
   .cv-filter:hover {
     border-color: var(--muted);
@@ -686,11 +583,6 @@ a.set-filter {
   color: var(--muted);
   cursor: pointer;
   -webkit-touch-callout: none;
-}
-
-.set-filter:focus-visible {
-  border-color: var(--muted);
-  color: var(--on-surface);
 }
 
 /* The side-by-side view of every printing. */
@@ -742,12 +634,8 @@ a.set-filter {
 }
 
 
-/* Every focus mark uses the theme color. */
-:root {
-  accent-color: var(--primary);
-}
-
-:focus-visible,
+/* A text box and a list box show the focus mark of mklv-ui on any focus,
+   also on a click. */
 textarea:focus,
 select:focus {
   outline: 2px solid var(--primary);

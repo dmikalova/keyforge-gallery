@@ -18,7 +18,6 @@ import (
 	"github.com/dmikalova/keyforge-data/query"
 	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/mklv-ui/feedback"
-	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/peek"
 	"github.com/dmikalova/mklv-ui/robots"
 	"github.com/dmikalova/mklv-ui/sitemap"
@@ -114,7 +113,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET "+sitemap.PartPattern, sm)
 
 	// Every other path gets the 404 page in the page shell.
-	mux.Handle("GET /", layout.NotFoundHandler(web.WithFeedback(s.feedback.Enabled())))
+	mux.Handle("GET /", web.NotFoundHandler(s.feedback.Enabled(), s.seed))
 
 	return limit(compress.Wrap(securityHeaders(mux), compress.Default))
 }
@@ -167,7 +166,7 @@ func (s *Server) cardPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		layout.NotFoundHandler(web.WithFeedback(s.feedback.Enabled())).ServeHTTP(w, r)
+		web.NotFoundHandler(s.feedback.Enabled(), s.seed).ServeHTTP(w, r)
 
 		return
 	}

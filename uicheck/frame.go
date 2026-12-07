@@ -274,7 +274,7 @@ func (c *checker) headerOneLine() {
 		c.must(chromedp.Run(c.ctx, emulation.SetDeviceMetricsOverride(w, c.w.h, 2, false)))
 		c.search("")
 		got := c.eval(
-			`(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.width ? (r.top + r.bottom) / 2 : null }; const els = [document.querySelector('.mk-mark'), document.querySelector('.mk-brand'), document.getElementById('q'), document.querySelector('#bar button.primary'), ...document.querySelectorAll('.mk-actions .mk-icon-btn, #mk-menu-button')].filter(e => e && mid(e) !== null && e.offsetParent !== null); const ms = els.map(mid); const off = els.filter((e, i) => Math.abs(ms[i] - ms[2]) > 8).map(e => e.id || e.className); return off.length ? 'off: ' + off.join(' ') : 'one line' })()`,
+			`(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.width ? (r.top + r.bottom) / 2 : null }; const els = [document.querySelector('.mk-mark'), document.querySelector('.mk-brand'), document.getElementById('q'), document.querySelector('#bar button[type=submit]'), ...document.querySelectorAll('.mk-actions .mk-icon-btn, #mk-menu-button')].filter(e => e && mid(e) !== null && e.offsetParent !== null); const ms = els.map(mid); const off = els.filter((e, i) => Math.abs(ms[i] - ms[2]) > 8).map(e => e.id || e.className); return off.length ? 'off: ' + off.join(' ') : 'one line' })()`,
 		)
 		c.expect(fmt.Sprintf("header is one line at %dpx", w), got == "one line", got)
 	}

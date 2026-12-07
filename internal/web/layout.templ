@@ -14,52 +14,6 @@ templ page(title, description string, v PageView, live bool) {
 	}
 }
 
-// SearchBar is the query bar: one text input with the query. The results
-// change as the user types. A focus or a click opens the completion list
-// (#ac), which search.js fills from the completions in the page. Without
-// JavaScript, the form sends the query.
-templ SearchBar(v PageView, live bool) {
-	<form
-		id="bar"
-		class="query"
-		action="/"
-		method="get"
-		role="search"
-		if live {
-			data-on:submit__prevent={ action("commit") }
-		}
-	>
-		<div class="qwrap">
-			<input
-				id="q"
-				name="q"
-				type="search"
-				value={ v.Query }
-				placeholder={ v.Placeholder() }
-				autocomplete="off"
-				autocapitalize="off"
-				spellcheck="false"
-				enterkeyhint="search"
-				aria-label="Query"
-				role="combobox"
-				aria-expanded="false"
-				aria-autocomplete="list"
-				aria-controls="ac"
-				data-mk-search
-				if live {
-					data-bind:q
-					data-on:input__debounce.250ms={ action("type") }
-				}
-			/>
-			<div class="qdrop">
-				<p id="qerror" class="qerror" role="status"></p>
-				<ul id="ac" class="ac" role="listbox" hidden></ul>
-			</div>
-		</div>
-		<button type="submit" class="primary">Search</button>
-	</form>
-}
-
 // DownloadLink is the header icon that downloads the results as JSON. The
 // live search sends it again with the new query.
 templ DownloadLink(q string) {
@@ -94,4 +48,10 @@ templ randomIcon() {
 // downloadIcon is the icon of the Download action.
 templ downloadIcon() {
 	@icons.Download(icons.Size(18))
+}
+
+// completionList is the completion list of the search bar. search.js fills
+// it.
+templ completionList() {
+	<ul id="ac" class="ac" role="listbox" aria-label="Query suggestions" hidden></ul>
 }
