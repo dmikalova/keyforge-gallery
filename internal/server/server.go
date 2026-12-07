@@ -96,6 +96,8 @@ func (s *Server) Handler() http.Handler {
 	// The random tile of the landing page: cards that the seed picks.
 	mux.Handle("GET "+kfui.LiveTilePath, s.tiles)
 	mux.Handle("GET "+kfui.LiveMaskPath, s.tiles)
+	// The card pool of the Cards tile: the landing page fans out a few cards.
+	mux.HandleFunc("GET "+kfui.TileCardsPath, s.tileCards)
 	mux.HandleFunc("GET /syntax", func(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, web.SyntaxPage(s.feedback.Enabled(), web.Example(s.seed())))
 	})

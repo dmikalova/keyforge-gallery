@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -53,5 +54,42 @@ func TestTilePicksCards(t *testing.T) {
 
 	if strings.Join(a, " ") == strings.Join(c, " ") {
 		t.Error("another seed picks the same cards")
+	}
+}
+
+// TestTileCards checks the card pool of the Cards tile: JSON with the image
+// URLs of cards, a public cache, and the same pool for the same dataset.
+func TestTileCards(t *testing.T) {
+	h := New(testSource(t), nil).Handler()
+
+	w := get(t, h, kfui.TileCardsPath)
+	if w.Code != http.StatusOK ||
+		w.Header().Get("Content-Type") != "application/json" ||
+		w.Header().Get("Cache-Control") != "public, max-age=3600" {
+		t.Fatalf(
+			"%d %q %q",
+			w.Code,
+			w.Header().Get("Content-Type"),
+			w.Header().Get("Cache-Control"),
+		)
+	}
+
+	var pool kfui.TileCards
+	if err := json.Unmarshal(w.Body.Bytes(), &pool); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(pool.Images) < kfui.TileFanCards {
+		t.Fatalf("%d cards, want %d or more", len(pool.Images), kfui.TileFanCards)
+	}
+
+	for _, u := range pool.Images {
+		if !strings.HasPrefix(u, "https://storage.googleapis.com/") {
+			t.Errorf("image %q is not in the bucket", u)
+		}
+	}
+
+	if again := get(t, h, kfui.TileCardsPath).Body.String(); again != w.Body.String() {
+		t.Error("the same dataset gives another pool")
 	}
 }
