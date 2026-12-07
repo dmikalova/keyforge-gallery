@@ -17,6 +17,7 @@ import (
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/query"
 	kfui "github.com/dmikalova/keyforge-ui"
+	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 	"github.com/dmikalova/mklv-ui/feedback"
 	"github.com/dmikalova/mklv-ui/peek"
 	"github.com/dmikalova/mklv-ui/robots"
@@ -46,6 +47,8 @@ type Server struct {
 	og *og.Renderer
 	// browseCache keeps the browse pages of the current dataset.
 	browseCache browseCache
+	// tiles serves the random tile of the landing page (tile.go).
+	tiles *kfpreview.RandomTile
 }
 
 // New returns a Server for the source. A nil logger means slog.Default.
@@ -59,7 +62,10 @@ func New(src catalog.Source, log *slog.Logger) *Server {
 		log.Warn("the link preview images are off", "error", err)
 	}
 
-	return &Server{src: src, log: log, seed: rand.Uint64, og: r}
+	s := &Server{src: src, log: log, seed: rand.Uint64, og: r}
+	s.tiles = kfpreview.NewRandomTile(s.tileSpec, tileCacheSize, log)
+
+	return s
 }
 
 // WithFeedback turns on the feedback form, which posts to h.
@@ -87,6 +93,9 @@ func (s *Server) Handler() http.Handler {
 	}
 
 	mux.HandleFunc("GET /og.jpg", s.collage)
+	// The random tile of the landing page: cards that the seed picks.
+	mux.Handle("GET "+kfui.LiveTilePath, s.tiles)
+	mux.Handle("GET "+kfui.LiveMaskPath, s.tiles)
 	mux.HandleFunc("GET /syntax", func(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, web.SyntaxPage(s.feedback.Enabled(), web.Example(s.seed())))
 	})

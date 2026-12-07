@@ -502,3 +502,23 @@ func galleryLook() (preview.Spec, error) {
 
 	return kfpreview.Spec(context.Background(), app, look, nil)
 }
+
+// errTileCard is the error of a random tile with a card image that did not
+// load.
+var errTileCard = errors.New("og: a card image of the tile did not load")
+
+// TileSpec returns the spec of the random tile of the landing page: the
+// Cards look of keyforge-ui with these cards in its fan. It fails if a card
+// image does not load, so a tile never shows missing art.
+func (r *Renderer) TileSpec(ctx context.Context, urls []string) (preview.Spec, error) {
+	s := r.look
+	s.Cards = r.load(ctx, urls)
+
+	for _, img := range s.Cards {
+		if img == nil {
+			return preview.Spec{}, errTileCard
+		}
+	}
+
+	return s, nil
+}

@@ -3,9 +3,12 @@ package og
 import (
 	"bytes"
 	"context"
+	"image"
 	"image/jpeg"
 	"strings"
 	"testing"
+
+	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 )
 
 func TestCollageIsALinkPreview(t *testing.T) {
@@ -94,5 +97,35 @@ func TestCardFitsALongText(t *testing.T) {
 
 	if _, err := jpeg.Decode(bytes.NewReader(b)); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestTileSpec checks that the random tile has the cards in its fan, and
+// that a card image that does not load fails the tile.
+func TestTileSpec(t *testing.T) {
+	r, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	urls := []string{"a.webp", "b.webp", "c.webp"}
+	for _, u := range urls {
+		r.cards.put(u, image.NewRGBA(image.Rect(0, 0, 30, 42)))
+	}
+
+	s, err := r.TileSpec(context.Background(), urls)
+	if err != nil || len(s.Cards) != len(urls) {
+		t.Fatalf("spec: %d cards, %v", len(s.Cards), err)
+	}
+
+	if _, _, err := kfpreview.TileLayer(s); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := r.TileSpec(
+		context.Background(),
+		append(urls, "http://127.0.0.1:1/x.webp"),
+	); err == nil {
+		t.Error("a card image that does not load: want an error")
 	}
 }
