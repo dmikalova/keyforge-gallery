@@ -462,3 +462,25 @@ func (e *Engine) released(code string) string {
 
 	return "~"
 }
+
+// Zeroed returns the facets with every count set to 0. A query without
+// results shows the values of all the cards with no results, so the reader
+// can still see and change the filters.
+func (f Facets) Zeroed() Facets {
+	zero := func(cs []Count) []Count {
+		out := slices.Clone(cs)
+		for i := range out {
+			out[i].N = 0
+		}
+
+		return out
+	}
+
+	return Facets{
+		Houses: zero(f.Houses), Types: zero(f.Types), Rarities: zero(f.Rarities),
+		Sets: zero(f.Sets), Power: zero(f.Power), Armor: zero(f.Armor),
+		Aember: zero(f.Aember), Keywords: zero(f.Keywords), Abilities: zero(f.Abilities),
+		Traits: zero(f.Traits), Flags: zero(f.Flags), Enhance: zero(f.Enhance),
+		Artists: zero(f.Artists),
+	}
+}

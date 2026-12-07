@@ -59,6 +59,9 @@ templ ResultsView(r Results) {
 			<div class="layout">
 				@facets.View(sidebar(r, summary(r)))
 				<section class="results">
+					if r.Count == 0 {
+						@emptyResults()
+					}
 					<div id="grid" class="grid">
 						@Tiles(r.Tiles)
 					</div>
@@ -298,5 +301,19 @@ templ summary(r Results) {
 			Size
 			<input id="size" type="range" min={ itoa(SizeMin) } max={ itoa(SizeMax) } step={ itoa(SizeStep) } value={ itoa(SizeDefault) } aria-label="Card size"/>
 		</label>
+	</div>
+}
+
+// emptyResults is the text of a query without results: what the reader can
+// do next.
+templ emptyResults() {
+	<div class="empty-results">
+		<p><strong>No card matches the query.</strong></p>
+		<ul>
+			<li>Remove a filter: click a marked value in the sidebar.</li>
+			<li>Check the spelling of a card name, or search part of the name.</li>
+			<li>Search the card text with <code>text:</code>, for example <code>text:"steal 1"</code>.</li>
+			<li>See the <a href="/syntax">search examples</a>.</li>
+		</ul>
 	</div>
 }

@@ -71,6 +71,23 @@ func TestPageShowsResultsAndFacets(t *testing.T) {
 	}
 }
 
+// TestPageWithoutResultsKeepsFacets checks a query without results: the
+// empty text and the facets of all the cards, with no counts.
+func TestPageWithoutResultsKeepsFacets(t *testing.T) {
+	body := get(t, handler(t), "/?q="+url.QueryEscape("zzqxqx")).Body.String()
+
+	for _, want := range []string{
+		`No card matches the query.`,
+		`href="/syntax"`,
+		` House</button></h2>`,
+		`class="zero"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page has no %q", want)
+		}
+	}
+}
+
 func TestPageShowsParseError(t *testing.T) {
 	body := get(t, handler(t), "/?q="+url.QueryEscape("t:creature hose:dis")).Body.String()
 

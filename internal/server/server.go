@@ -281,6 +281,15 @@ func (s *Server) results(
 		return web.Results{Err: errorView(q, err)}
 	}
 
+	// A query without results shows the values of all the cards with no
+	// results, so the sidebar stays.
+	facets := res.Facets
+	if len(res.Items) == 0 {
+		if all, err := s.src.Engine().Search(""); err == nil {
+			facets = all.Facets.Zeroed()
+		}
+	}
+
 	first := res.Items[:web.FirstCount(at, len(res.Items))]
 	tiles := web.NewTiles(first, 0)
 	web.LocalizeTiles(tiles, t, s.src.Engine().Card)
@@ -288,7 +297,7 @@ func (s *Server) results(
 	return web.Results{
 		Count:  len(res.Items),
 		Total:  res.Total,
-		Facets: web.NewFacets(s.src.Engine(), q, res.Facets),
+		Facets: web.NewFacets(s.src.Engine(), q, facets),
 		Sort:   web.NewSortLinks(s.src.Engine(), q),
 		Tiles:  tiles,
 		Next:   web.BatchURL(q, len(first), len(res.Items)),

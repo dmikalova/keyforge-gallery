@@ -766,3 +766,21 @@ select:focus {
   font-size: 0.9rem;
 }
 
+
+/* The text of a query without results. */
+.empty-results {
+  max-width: 40rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius, 12px);
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.empty-results ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.empty-results li + li {
+  margin-top: 0.25rem;
+}

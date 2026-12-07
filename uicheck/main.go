@@ -237,6 +237,7 @@ func (c *checker) marks() {
 	m = c.marked("house")
 	c.expect("negated house is struck", m == "Dis=excluded", m)
 
+	c.openFilters()
 	c.click(".mk-facet a.excluded")
 	q := c.bar()
 	c.expect("click removes the exclusion", !strings.Contains(q, "dis"), q)
@@ -906,6 +907,7 @@ func (c *checker) errorFloats() {
 // turns it around, a third click removes it, and Default removes the sort.
 func (c *checker) sortPanel() {
 	c.search("")
+	c.openFilters()
 	chip := func(label string) string {
 		return `[...document.querySelectorAll('.mk-facet[data-facet=Sort] a')].find(a => a.querySelector('.mk-facet-label').innerText.trim() === '` + label + `')`
 	}
@@ -1004,4 +1006,23 @@ func (c *checker) phoneFacets() {
 		n, _ := strconv.Atoi(gap)
 		c.expect("phone facets are short: "+path, n > 0 && n <= 320, gap+"px")
 	}
+}
+
+// openFilters opens the sidebar on a phone: it is closed under its Filters
+// button. It checks that the sidebar starts closed.
+func (c *checker) openFilters() {
+	if !c.w.mobile {
+		return
+	}
+
+	open := c.eval(
+		`String(document.querySelector('.mk-facets').classList.contains('mk-facets-open'))`,
+	)
+	c.expect("phone filters start closed", open == "false", open)
+	c.click(".mk-facets-toggle")
+
+	open = c.eval(
+		`String(document.querySelector('.mk-facets').classList.contains('mk-facets-open'))`,
+	)
+	c.expect("the Filters button opens the filters", open == "true", open)
 }
