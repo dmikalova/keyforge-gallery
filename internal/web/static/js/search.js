@@ -181,21 +181,21 @@
     const img = $("zoom-img");
     if (img && btn.dataset.img) img.src = btn.dataset.img;
     for (const f of z.querySelectorAll(
-      ".artist[data-print], .zoom-text[data-print]",
+      ".kf-cv-facts [data-print], .kf-cv-text[data-print]",
     )) {
       f.hidden = f.dataset.print !== btn.dataset.print;
     }
     // A house button marks itself and its set row. The set row keeps the
     // shown house, so the row shows that printing again.
     const row = btn.closest("li");
-    const main = row?.querySelector(".set-row");
+    const main = row?.querySelector(".kf-cv-set-row");
     if (main && btn !== main) {
       main.dataset.print = btn.dataset.print;
       main.dataset.img = btn.dataset.img;
     }
-    for (const b of z.querySelectorAll(".printing")) {
+    for (const b of z.querySelectorAll(".kf-cv-print[data-print]")) {
       const on = b === btn || (b === main && b.closest("li") === row) ||
-        (btn === main && b.classList.contains("variant") && b.dataset.print === btn.dataset.print);
+        (btn === main && b.classList.contains("kf-cv-variant") && b.dataset.print === btn.dataset.print);
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
     }
@@ -337,7 +337,7 @@
       const exclude = evt.altKey || pressed === el;
       pressed = null;
       const term = (exclude ? "-" : "") + el.dataset.term;
-      const p = z?.querySelector(".printing.active")?.dataset.print || "0";
+      const p = z?.querySelector(".kf-cv-print.active[data-print]")?.dataset.print || "0";
       fromCard = { scroll: z?.querySelector(".zoom .mk-card")?.scrollTop || 0 };
       const u = new URLSearchParams({ op: "toggle", term, card: z?.dataset.card || "", p });
       return "/results?" + u;
@@ -725,17 +725,17 @@
         stepCard(step.classList.contains("mk-peek-prev") ? -1 : 1);
         return;
       }
-      const btn = e.target.closest(".printing");
-      if (btn) {
-        showPrinting(btn);
-        return;
-      }
       // "All sets" opens and closes the side-by-side view of the printings.
       const all = e.target.closest(".all-sets-toggle");
       if (all) {
         const s = $("all-sets");
         if (s) s.hidden = !s.hidden;
         all.setAttribute("aria-expanded", String(!s?.hidden));
+        return;
+      }
+      const btn = e.target.closest(".kf-cv-print[data-print]");
+      if (btn) {
+        showPrinting(btn);
         return;
       }
       // A click on the backdrop or the close button closes the view. A

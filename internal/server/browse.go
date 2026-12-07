@@ -313,7 +313,7 @@ func (s *Server) linkBrowsePages(cv *web.CardView) {
 		href(&cv.Rarities[i])
 	}
 
-	for i := range cv.Rows {
-		href(&cv.Rows[i].Main.Set)
+	for i := range cv.Prints {
+		href(&cv.Prints[i].Set)
 	}
 }

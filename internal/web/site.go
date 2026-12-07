@@ -75,7 +75,7 @@ var Site = func() *layout.Site {
 		Manifest:       "/manifest.webmanifest",
 		AppleTouchIcon: "img/apple-touch-icon.png",
 		AppTitle:       "KF Gallery",
-		Styles:         []string{assets.PeekCSS, facets.CSS, "css/app.css"},
+		Styles:         []string{assets.PeekCSS, kfui.CardViewCSS, facets.CSS, "css/app.css"},
 		Scripts:        []string{assets.Peek, facets.JS, "js/text.js", "js/search.js"},
 		Datastar:       true,
 	})

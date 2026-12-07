@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	kfui "github.com/dmikalova/keyforge-ui"
 )
 
 func TestFirstCount(t *testing.T) {
@@ -33,14 +34,6 @@ func TestFlavorLinesKeepTheAttribution(t *testing.T) {
 	lines := flavorLines("“Onward!”\n—Squire Alys", &card.Card{})
 	if len(lines) != 2 || lines[1][0].Text != "—Squire Alys" {
 		t.Errorf("lines = %+v, want the attribution on its own line", lines)
-	}
-}
-
-func TestIconPartsShowTheTide(t *testing.T) {
-	parts := IconParts([]TextPart{{Text: "{tide} Reap: Raise the tide."}})
-	if len(parts) != 2 || parts[0].Icon.Label != "Tide" || parts[0].Icon.Mask ||
-		parts[1].Text != " Reap: Raise the tide." {
-		t.Errorf("parts = %+v", parts)
 	}
 }
 
@@ -74,13 +67,13 @@ func TestCardViewNamesFlagsAndSets(t *testing.T) {
 	if len(flags) != 2 || flags[0] != "Reference" || flags[1] != "Token Creature" {
 		t.Errorf("flags = %v", flags)
 	}
-	if v.Type.Icon.URL != iconBase+"type/creature.svg" {
+	if v.Type.Icon.URL != kfui.IconBase+"type/creature.svg" {
 		t.Errorf("type icon = %q, want the creature icon", v.Type.Icon.URL)
 	}
-	if v.Rarities[0].Icon.URL != iconBase+"type/tokencreature.svg" {
+	if v.Rarities[0].Icon.URL != kfui.IconBase+"type/tokencreature.svg" {
 		t.Errorf("rarity icon = %q, want the token creature icon", v.Rarities[0].Icon.URL)
 	}
-	if p := v.Sets[0]; p.Label != "WoE #T01" || p.Name != "Winds of Exchange #T01" ||
+	if p := v.Prints[0]; p.Label != "WoE #T01" || p.Name != "Winds of Exchange #T01" ||
 		p.Set.Value != "Winds of Exchange" {
 		t.Errorf("set chip = %q / %q / %q", p.Label, p.Name, p.Set.Value)
 	}
@@ -141,23 +134,5 @@ func TestRelatedShowsEachCardOneTime(t *testing.T) {
 
 	if want := "Always together=a|Sometimes with=b,c"; strings.Join(s, "|") != want {
 		t.Errorf("related = %s, want %s", strings.Join(s, "|"), want)
-	}
-}
-
-func TestSetRowsGroupTheHousesOfOneSet(t *testing.T) {
-	p := func(i int, set, full string) PrintView {
-		return PrintView{Index: i, Full: full, Set: Field{Term: "set:" + set}}
-	}
-	rows := setRows([]PrintView{
-		p(0, "mm", "Mass Mutation 001"), p(1, "mm", "Mass Mutation 001"),
-		p(2, "men", "Menagerie 001"), p(3, "momu", "More Mutation 001"),
-	}, 1)
-
-	if len(rows) != 3 || len(rows[0].Variants) != 2 || len(rows[1].Variants) != 0 {
-		t.Fatalf("rows = %+v", rows)
-	}
-
-	if !rows[0].Active || rows[0].Main.Index != 1 || rows[2].Active {
-		t.Errorf("the shown printing 1 is not the main of the first row: %+v", rows[0])
 	}
 }

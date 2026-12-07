@@ -427,130 +427,13 @@ html:has(.zoom:not([hidden])) {
   }
 }
 
-.zoom dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.15rem 0.75rem;
-}
-
-.zoom dt {
-  color: var(--muted);
-}
-
-.zoom-text {
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius);
-  background: var(--card);
-}
-
-.zoom-text p + p {
-  margin-top: 0.35rem;
-}
-
-/* The set list: one row for each printing, and the row of all sets last.
-   An eye marks the shown row. The funnel at the right filters on the set. */
-.printings {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.printing,
-.all-sets-toggle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  background: none;
-  color: var(--on-surface);
-  text-align: left;
-  cursor: pointer;
-}
-
-.printing .eye,
-.all-sets-toggle .eye {
-  flex: none;
-  visibility: hidden;
-  color: var(--primary);
-}
-
-.printing.active,
 .all-sets-toggle[aria-expanded="true"] {
   border-color: var(--primary);
   background: var(--card);
 }
 
-.printing.active .eye,
-.all-sets-toggle[aria-expanded="true"] .eye {
+.all-sets-toggle[aria-expanded="true"] .kf-cv-eye {
   visibility: visible;
-}
-
-@media (hover: hover) {
-  .printing:hover,
-  .all-sets-toggle:hover {
-    background: var(--card);
-  }
-}
-
-.set-name {
-  min-width: 0;
-}
-
-/* The flavor text is in the card text box, a blank line after the text. */
-.zoom-text .flavor {
-  font-style: italic;
-  color: var(--muted);
-}
-
-.zoom-text p + .flavor {
-  margin-top: 1.4em;
-}
-
-/* Card names in the card text and the flavor text open that card. */
-.mention {
-  color: var(--primary);
-  text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
-}
-
-/* The threads of related cards. */
-.related .mk-card-sub {
-  margin-top: 1rem;
-}
-
-.related ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-}
-
-.related-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  width: 76px;
-  font-size: 0.75rem;
-  text-align: center;
-  color: var(--on-surface);
-  text-decoration: none;
-}
-
-.related-card img {
-  width: 60px;
-  height: auto;
-  border-radius: 4.5% / 3.2%;
-}
-
-.related-card:hover span {
-  color: var(--primary);
 }
 
 /* The heading of a browse page (/house/dis), above the facets and the
@@ -720,19 +603,6 @@ html:has(.zoom:not([hidden])) {
   mask: var(--ico) center / contain no-repeat;
 }
 
-.zoom dd .ico,
-.printing .ico {
-  margin-right: 0.3em;
-}
-
-/* A value in the card view is a filter button: it reads as text, and a
-   hover or a mark shows that a click filters on it. */
-.zoom dd.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.3rem;
-}
-
 .cv-filter {
   display: inline-flex;
   align-items: center;
@@ -783,12 +653,6 @@ a.set-filter {
   text-decoration: line-through;
 }
 
-.printings li {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
 .set-filter {
   display: inline-grid;
   place-items: center;
@@ -807,32 +671,6 @@ a.set-filter {
 .set-filter:focus-visible {
   border-color: var(--muted);
   color: var(--on-surface);
-}
-
-/* The notes of a card (card.Note) are plain text, one on each line. */
-.zoom dd.notes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-/* Line up a note with the text of a filter chip: the chip padding and
-   border, less its negative margin. */
-.zoom dd.notes .note {
-  padding-left: calc(0.25rem + 1px);
-}
-
-/* A Menagerie packet shows its description on a hover. */
-.zoom dd.packets .note[title] {
-  cursor: help;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-
-/* A set chip whose printing has its own card text. */
-.text-changed {
-  display: inline-flex;
-  color: var(--primary);
 }
 
 /* The side-by-side view of every printing. */
@@ -878,62 +716,9 @@ a.set-filter {
   margin-top: 0.3rem;
 }
 
-mark.diff {
-  background: color-mix(in srgb, var(--primary) 30%, transparent);
-  color: inherit;
-  border-radius: 3px;
-  padding: 0 0.1rem;
-}
-
 /* The funnel is a block, so no text baseline moves it off the center. */
 .set-filter svg {
   display: block;
-}
-
-/* The mark on a set chip whose printing shows another printing's art. */
-.maverick-note {
-  margin-left: 0.2rem;
-  padding: 0 0.25rem;
-  border-radius: 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--muted);
-  border: 1px solid currentColor;
-}
-
-/* The middle dot between the values of a card view row. */
-.zoom dd.filters .sep {
-  color: var(--muted);
-}
-
-/* The power and the armor of a creature, as on the card frame: a white
-   number on the red eight-point badge or on the grey shield. The number is
-   in Bombardier, the font of the numbers on the card (keyforge-ui). */
-.badge {
-  display: inline-grid;
-  place-items: center;
-  width: 1.8em;
-  height: 1.8em;
-  margin: -0.25em 0;
-  background: center / contain no-repeat;
-  color: #fff;
-  font-family: var(--kf-font-stat);
-  font-weight: 400;
-  font-size: 1em;
-  line-height: 1;
-  text-shadow:
-    0 0 2px rgb(0 0 0 / 80%),
-    0 1px 1px rgb(0 0 0 / 60%);
-}
-
-.badge.power {
-  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/power-badge.svg");
-}
-
-.badge.armor {
-  padding-bottom: 0.15em;
-  background-image: url("https://storage.googleapis.com/mklv-keyforge-cards-public/images/icons/stat/armor-badge.svg");
 }
 
 
@@ -950,53 +735,6 @@ select:focus {
 }
 
 
-/* The house buttons of a set row whose card has a printing in each house
-   (Dark Æmber Vault, It’s Coming…). They sit side by side on one line
-   under the set name, and the filter stays at the right of the set name.
-   Each button is a square around its icon. */
-.printings li {
-  flex-wrap: wrap;
-}
-
-.variants {
-  order: 3;
-  flex: 0 0 100%;
-  width: 100%;
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: 0.2rem;
-  padding-left: 2.4rem;
-}
-
-.printings .printing.variant {
-  flex: 0 0 auto;
-  display: inline-grid;
-  place-items: center;
-  width: 1.9rem;
-  min-width: 1.9rem;
-  height: 1.9rem;
-  aspect-ratio: 1;
-  padding: 0;
-  border-radius: 0.4rem;
-}
-
-.printings .printing.variant .ico {
-  margin: 0;
-}
-
-.printings .printing.variant.active {
-  background: var(--card);
-}
-
-
-/* An icon in the card text is as tall as the text, as on the printed card. */
-.text-icon {
-  width: 1.15em;
-  height: 1.15em;
-  margin: 0 0.05em;
-  vertical-align: -0.2em;
-}
 
 /* The search examples in the Help dialog of mklv-ui. The dialog has its own
    title, so the text needs no heading of its own. */
@@ -1008,10 +746,3 @@ select:focus {
   font-size: 0.9rem;
 }
 
-/* The type and the traits are in Ropa Sans, the font of the type line of
-   the printed cards (keyforge-ui). The font is narrow, so it is a bit
-   larger than the text around it. */
-.zoom dd.card-font {
-  font-family: var(--kf-font-card);
-  font-size: 1.08em;
-}

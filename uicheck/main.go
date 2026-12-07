@@ -398,9 +398,13 @@ func (c *checker) cardFilters() {
 	c.expect("click removes the exclusion", !strings.Contains(q, "house:"), q)
 
 	// The set chip switches the printing. The funnel next to it filters.
-	shown := c.eval(`document.querySelector('#zoom .printing.active')?.dataset.print || ''`)
-	c.jsClick(`#zoom .printing:not(.active)`)
-	shown2 := c.eval(`document.querySelector('#zoom .printing.active')?.dataset.print || ''`)
+	shown := c.eval(
+		`document.querySelector('#zoom .kf-cv-print.active[data-print]')?.dataset.print || ''`,
+	)
+	c.jsClick(`#zoom .kf-cv-print[data-print]:not(.active)`)
+	shown2 := c.eval(
+		`document.querySelector('#zoom .kf-cv-print.active[data-print]')?.dataset.print || ''`,
+	)
 	c.expect(
 		"set chip switches the printing",
 		shown2 != shown && shown2 != "",
@@ -413,10 +417,10 @@ func (c *checker) cardFilters() {
 
 	// An artist adds its term; the query keeps its other terms.
 	a := c.eval(
-		`String(!!document.querySelector('#zoom .artist:not([hidden]) .cv-filter')) + " " + [...document.querySelectorAll('#zoom .artist')].map(e => e.dataset.print + (e.hidden ? "h" : "v")).join(",") + " active=" + document.querySelector('#zoom .printing.active')?.dataset.print`,
+		`String(!!document.querySelector('#zoom .kf-cv-artist:not([hidden]) .cv-filter')) + " " + [...document.querySelectorAll('#zoom .kf-cv-artist')].map(e => e.dataset.print + (e.hidden ? "h" : "v")).join(",") + " active=" + document.querySelector('#zoom .kf-cv-print.active[data-print]')?.dataset.print`,
 	)
 	if strings.HasPrefix(a, "true") {
-		c.jsClick(`#zoom .artist:not([hidden]) .cv-filter`)
+		c.jsClick(`#zoom .kf-cv-artist:not([hidden]) .cv-filter`)
 		q = c.bar()
 		c.expect(
 			"artist adds to the query",
@@ -584,15 +588,15 @@ func (c *checker) textChanges() {
 	d, err := strconv.ParseFloat(off, 64)
 	c.expect("the set funnel is centered within 1px", err == nil && d <= 1, off)
 
-	icon := c.eval(`String(!!document.querySelector('#zoom .printing.active .text-changed'))`)
+	icon := c.eval(`String(!!document.querySelector('#zoom .kf-cv-print.active .kf-cv-changed'))`)
 	c.expect("the shown printing has the change icon", icon == "true", icon)
 
-	shown := `[...document.querySelectorAll('#zoom .zoom-text')].filter(e => !e.hidden)`
+	shown := `[...document.querySelectorAll('#zoom .kf-cv-text')].filter(e => !e.hidden)`
 	n := c.eval(`String(` + shown + `.length)`)
 	c.expect("one card text shows", n == "1", n)
 
 	before := c.eval(shown + `[0]?.dataset.print || ''`)
-	c.jsClick(`#zoom .printing:not(.active)`)
+	c.jsClick(`#zoom .kf-cv-print[data-print]:not(.active)`)
 	after := c.eval(shown + `[0]?.dataset.print || ''`)
 	c.expect("a set chip switches the card text", after != "" && after != before, before+" "+after)
 
@@ -603,7 +607,7 @@ func (c *checker) textChanges() {
 	figs := c.eval(`String(document.querySelectorAll('#all-sets figure').length)`)
 	c.expect("All sets shows every printing", atoi(figs) >= 2, figs)
 
-	marks := c.eval(`String(document.querySelectorAll('#all-sets mark.diff').length)`)
+	marks := c.eval(`String(document.querySelectorAll('#all-sets mark.kf-cv-diff').length)`)
 	c.expect("All sets marks the changed words", atoi(marks) >= 1, marks)
 	c.shot("all-sets")
 
@@ -733,8 +737,8 @@ func (c *checker) flagsAndChips() {
 
 	c.search("is:reprint")
 	c.click(".grid .tile")
-	chip := c.eval(`document.querySelector('#zoom .printing')?.innerText.trim() || ''`)
-	name := c.eval(`document.querySelector('#zoom .printing')?.title || ''`)
+	chip := c.eval(`document.querySelector('#zoom .kf-cv-set-row')?.innerText.trim() || ''`)
+	name := c.eval(`document.querySelector('#zoom .kf-cv-set-row')?.title || ''`)
 	c.expect(
 		"set row spells out the set name",
 		chip != "" && strings.HasPrefix(name, chip),
@@ -802,7 +806,7 @@ func (c *checker) redemption() {
 
 	c.click(".grid .tile")
 	icons := c.eval(
-		`[...document.querySelectorAll('#zoom .printing')].map(b => b.querySelectorAll('.ico').length + ':' + b.title).join(' | ')`,
+		`[...document.querySelectorAll('#zoom .kf-cv-print[data-print]')].map(b => b.querySelectorAll('.kf-cv-icon').length + ':' + b.title).join(' | ')`,
 	)
 	c.expect("a Redemption chip has the house icon", strings.Contains(icons, "Redemption"), icons)
 	c.shot("redemption")
@@ -939,13 +943,13 @@ func (c *checker) sortPanel() {
 func (c *checker) houseVariants() {
 	c.open("/?card=dark-aember-vault")
 	got := c.eval(
-		`(() => { const vs = [...document.querySelectorAll('#zoom .printing.variant')]; if (vs.length < 2) return 'variants: ' + vs.length; const a = vs[0].getBoundingClientRect(), b = vs[1].getBoundingClientRect(); const row = Math.abs(a.top - b.top) < 2 && b.left > a.left ? 'row' : 'stacked'; const square = Math.abs(a.width - a.height) < 1 ? 'square' : 'not square ' + a.width + 'x' + a.height; return row + ' ' + square })()`,
+		`(() => { const vs = [...document.querySelectorAll('#zoom .kf-cv-variant')]; if (vs.length < 2) return 'variants: ' + vs.length; const a = vs[0].getBoundingClientRect(), b = vs[1].getBoundingClientRect(); const row = Math.abs(a.top - b.top) < 2 && b.left > a.left ? 'row' : 'stacked'; const square = Math.abs(a.width - a.height) < 1 ? 'square' : 'not square ' + a.width + 'x' + a.height; return row + ' ' + square })()`,
 	)
 	c.expect("the house buttons sit side by side as squares", got == "row square", got)
 
-	c.jsClick(`#zoom .printing.variant:not(.active)`)
+	c.jsClick(`#zoom .kf-cv-variant:not(.active)`)
 	got = c.eval(
-		`(() => { const v = document.querySelector('#zoom .printing.variant.active'); const img = document.getElementById('zoom-img')?.getAttribute('src') || ''; const row = document.querySelector('#zoom .set-row.active'); return (v && img === v.dataset.img ? 'image' : 'no image ' + img) + ' ' + (row ? 'row' : 'no row') })()`,
+		`(() => { const v = document.querySelector('#zoom .kf-cv-variant.active'); const img = document.getElementById('zoom-img')?.getAttribute('src') || ''; const row = document.querySelector('#zoom .kf-cv-set-row.active'); return (v && img === v.dataset.img ? 'image' : 'no image ' + img) + ' ' + (row ? 'row' : 'no row') })()`,
 	)
 	c.expect("a house button shows its image and marks its row", got == "image row", got)
 	c.shot("house-variants")
@@ -957,7 +961,7 @@ func (c *checker) iconSizes() {
 	c.open("/?card=dark-aember-vault")
 	c.jsClick(`#zoom .all-sets-toggle`)
 	got := c.eval(
-		`(() => { const big = [...document.querySelectorAll('#zoom .ico')].filter(i => { const r = i.getBoundingClientRect(); return r.width > 32 || r.height > 32 }); return big.length ? big.length + ' big, first ' + Math.round(big[0].getBoundingClientRect().width) + 'px ' + (big[0].getAttribute('src') || '') : 'ok' })()`,
+		`(() => { const big = [...document.querySelectorAll('#zoom .kf-cv-icon')].filter(i => { const r = i.getBoundingClientRect(); return r.width > 32 || r.height > 32 }); return big.length ? big.length + ' big, first ' + Math.round(big[0].getBoundingClientRect().width) + 'px ' + (big[0].getAttribute('src') || '') : 'ok' })()`,
 	)
 	c.expect("no card view icon is larger than 32px", got == "ok", got)
 	c.shot("all-sets-houses")

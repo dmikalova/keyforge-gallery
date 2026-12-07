@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/mklv-ui/peek"
 )
 
 func TestCardMeta(t *testing.T) {
@@ -98,14 +99,14 @@ func TestPacketNotes(t *testing.T) {
 	})}
 
 	var b strings.Builder
-	if err := zoomFacts(v).Render(context.Background(), &b); err != nil {
+	if err := peek.Card(zoomView(v, false)).Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
 
 	for _, want := range []string{
 		"<dt>Menagerie packets</dt>",
-		`<span class="note" title="Clocks appear.">Clocks <span class="mk-sr">: Clocks appear.</span></span>`,
-		`<span class="note">Leader</span>`,
+		`<span class="kf-cv-note" title="Clocks appear.">Clocks <span class="mk-sr">: Clocks appear.</span></span>`,
+		`<span class="kf-cv-note">Leader</span>`,
 	} {
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("no %s in %s", want, b.String())

@@ -26,9 +26,8 @@ func TestPeekFragment(t *testing.T) {
 		body := w.Body.String()
 		for _, want := range []string{
 			`<div class="mk-card">`,
-			`<h2 class="mk-card-title">Troll</h2>`,
+			`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll</a></h2>`,
 			`class="mk-card-line"`,
-			`href="https://gallery.keyforge.cards/card/troll-brobnar"`,
 		} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: no %s in\n%s", key, want, body)
@@ -64,5 +63,20 @@ func TestCardPageByTitle(t *testing.T) {
 
 	if w := get(t, handler(t), "/card/no-such-card"); w.Code != http.StatusNotFound {
 		t.Errorf("unknown card: status %d", w.Code)
+	}
+}
+
+// TestCardPagePrinting checks that ?p= on a card page shows that printing:
+// the set rows of the card view on another site link to it.
+func TestCardPagePrinting(t *testing.T) {
+	body := get(t, handler(t), "/card/troll-brobnar?p=0").Body.String()
+	if !strings.Contains(body, `<div class="kf-cv-text" data-print="0">`) ||
+		!strings.Contains(body, `<div class="kf-cv-text" data-print="1" hidden>`) {
+		t.Errorf("?p=0 does not show the first printing:\n%s", body)
+	}
+
+	body = get(t, handler(t), "/card/troll-brobnar?p=9").Body.String()
+	if !strings.Contains(body, `<div class="kf-cv-text" data-print="1">`) {
+		t.Errorf("?p=9 does not show the default printing:\n%s", body)
 	}
 }

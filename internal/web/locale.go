@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-ui/cardview"
 	"github.com/dmikalova/mklv-ui/lang"
 	"github.com/dmikalova/mklv-ui/layout"
 
@@ -26,15 +27,15 @@ func (v *CardView) Localize(c *card.Card, t locale.Text, find Lookup) {
 	v.Title = t.Title(c)
 	mentions := localMentions(c, t, find)
 
-	for i := range v.Sets {
+	for i := range v.Prints {
 		l := t.Printing(c, i)
 
 		if l.Image != "" {
-			v.Sets[i].Image = catalog.ImageURL(l.Image)
+			v.Prints[i].Image = catalog.ImageURL(l.Image)
 		}
 
 		if l.Text != "" {
-			v.Sets[i].Text = localLines(l.Text, mentions, c.ID, true)
+			v.Prints[i].Text = localLines(l.Text, mentions, c.ID, true)
 
 			if i == v.Print {
 				v.LocalText = l.Text
@@ -42,7 +43,7 @@ func (v *CardView) Localize(c *card.Card, t locale.Text, find Lookup) {
 		}
 
 		if l.Flavor != "" {
-			v.Sets[i].Flavor = localLines(l.Flavor, mentions, c.ID, false)
+			v.Prints[i].Flavor = localLines(l.Flavor, mentions, c.ID, false)
 
 			if i == v.Print {
 				v.LocalFlavor = l.Flavor
@@ -130,7 +131,7 @@ func localLines(text string, mentions []card.Mention, self string, triggers bool
 			parts = []TextPart{{Text: line}}
 		}
 
-		out = append(out, IconParts(LinkParts(parts, mentions, self)))
+		out = append(out, cardview.IconParts(cardview.LinkParts(parts, mentionsOf(mentions), self)))
 	}
 
 	return out

@@ -3,8 +3,11 @@ package web
 import (
 	"strconv"
 
+	"github.com/dmikalova/keyforge-ui/cardview"
 	"github.com/dmikalova/mklv-ui/facets"
 	"github.com/dmikalova/mklv-ui/peek"
+
+	"github.com/dmikalova/keyforge-gallery/internal/search"
 )
 
 // SearchPage is the query page with the facets and the first batch.
@@ -148,313 +151,78 @@ templ zoomSteps() {
 	</button>
 }
 
-// zoomFacts are the fields of the card. Each value is a filter button.
-templ zoomFacts(v CardView) {
-				<dl>
-					@filterRow("House", []Field{v.House})
-					@cardRow("Type", []Field{v.Type})
-					for i, r := range v.Rarities {
-						if i == 0 {
-							@filterRow(plural(len(v.Rarities), "Rarity", "Rarities"), []Field{r})
-						} else {
-							@filterRow("", []Field{r})
-						}
-					}
-					@cardRow("Traits", v.Traits)
-					for _, f := range v.Stats {
-						@filterRow(f.Label, []Field{f})
-					}
-					@filterRow("Keywords", v.Keywords)
-					@filterRow("Abilities", v.Abilities)
-					@filterRow("Enhance", v.Enhance)
-					@filterRow("Flags", v.Flags)
-					if len(v.Notes) > 0 {
-						<dt>Notes</dt>
-						<dd class="notes">
-							for _, n := range v.Notes {
-								<span class="note">{ n }</span>
-							}
-						</dd>
-					}
-					if len(v.Packets) > 0 {
-						<dt>{ plural(len(v.Packets), "Menagerie packet", "Menagerie packets") }</dt>
-						<dd class="notes packets">
-							for _, p := range v.Packets {
-								@packetNote(p)
-							}
-						</dd>
-					}
-					for _, p := range v.Sets {
-						if p.Artist.Term != "" {
-							<dt class="artist" data-print={ itoa(p.Index) } hidden?={ p.Index != v.Print }>Artist</dt>
-							<dd class="artist filters" data-print={ itoa(p.Index) } hidden?={ p.Index != v.Print }>
-								@filterButton(p.Artist)
-							</dd>
-						}
-						if len(p.Errors) > 0 {
-							<dt data-print={ itoa(p.Index) } hidden?={ p.Index != v.Print }>Master Vault</dt>
-							<dd class="notes" data-print={ itoa(p.Index) } hidden?={ p.Index != v.Print }>
-								for _, e := range p.Errors {
-									<span class="note">{ e }</span>
-								}
-							</dd>
-						}
-					}
-				</dl>
-}
-
-// packetNote is one Menagerie packet of the card. A hover shows the
-// description, and a screen reader reads it after the name.
-templ packetNote(p PacketNote) {
-	if p.Description != "" {
-		<span class="note" title={ p.Description }>
-			{ p.Name }
-			<span class="mk-sr">: { p.Description }</span>
-		</span>
-	} else {
-		<span class="note">
-			{ p.Name }
-		</span>
-	}
-}
-
-// zoomText is the card text and the flavor text of each printing. The
-// shown printing's text is visible.
-templ zoomText(v CardView) {
-				for _, p := range v.Sets {
-					if len(p.Text) > 0 || len(p.Flavor) > 0 {
-						<div class="zoom-text" data-print={ itoa(p.Index) } hidden?={ p.Index != v.Print }>
-							for _, line := range p.Text {
-								<p>
-									@textParts(line)
-								</p>
-							}
-							if len(p.Flavor) > 0 {
-								<p class="flavor">
-									for i, line := range p.Flavor {
-										if i > 0 {
-											<br/>
-										}
-										@textParts(line)
-									}
-								</p>
-							}
-						</div>
-					}
-				}
-}
-
-// zoomSets is the set list with the filter buttons of the sets, and the
-// All Sets view.
-templ zoomSets(v CardView, h1 bool) {
-				@peek.Heading(plural(len(v.Rows), "Set", "Sets"), h1)
-				<ul class="printings">
-					for _, r := range v.Rows {
-						<li>
-							<button type="button" class={ "printing", "set-row", templ.KV("active", r.Active) } data-img={ r.Main.Image } data-print={ itoa(r.Main.Index) } title={ r.Main.Name } aria-pressed={ strconv.FormatBool(r.Active) }>
-								@eyeIcon()
-								@icon(r.Main.SetIcon)
-								<span class="set-name">{ r.Main.Full }</span>
-								if len(r.Variants) == 0 && r.Main.HouseIcon.URL != "" {
-									@icon(r.Main.HouseIcon)
-								}
-								if r.Main.Changed {
-									@textChangedIcon()
-								}
-								if r.Main.ArtFrom != "" {
-									@maverickNote(r.Main.ArtFrom)
-								}
-							</button>
-							if len(r.Variants) > 0 {
-								<span class="variants">
-									for _, p := range r.Variants {
-								<button type="button" class={ "printing", "variant", templ.KV("active", p.Index == v.Print) } data-img={ p.Image } data-print={ itoa(p.Index) } title={ p.Name } aria-label={ p.Name } aria-pressed={ strconv.FormatBool(p.Index == v.Print) }>
-									@icon(p.HouseIcon)
-								</button>
-									}
-								</span>
-							}
-							@setFilter(r.Main.Set)
-						</li>
-					}
-					if len(v.Sets) > 1 {
-						<li>
-							<button type="button" class="all-sets-toggle" aria-expanded="false" aria-controls="all-sets">
-								@eyeIcon()
-								@allSetsIcon()
-								<span class="set-name">All sets</span>
-							</button>
-						</li>
-					}
-				</ul>
-				if len(v.Sets) > 1 {
-					@allSets(v)
-				}
-}
-
-// zoomRelated are the threads of related cards. A hover shows the peek of
-// a card, and a click opens it in the card view.
-templ zoomRelated(v CardView, h1 bool) {
-				for _, rel := range v.Related {
-					<section class="related" data-mk-peek-group>
-						@peek.Heading(rel.Label, h1)
-						<ul>
-							for _, rc := range rel.Cards {
-								<li>
-									<a class="related-card" rel="nofollow" href={ templ.SafeURL(CardURL(rc.ID)) } data-card={ rc.ID } title={ rc.Title } data-mk-peek={ PeekPath(rc.ID) } data-mk-peek-touch="none">
-										if rc.Image != "" {
-											<img src={ rc.Image } alt="" loading="lazy" width="60" height="84"/>
-										}
-										<span>{ rc.Title }</span>
-									</a>
-								</li>
-							}
-						</ul>
-					</section>
-				}
-}
-
-// textParts writes runs of card text: bold trigger lists, links to the
-// named cards, and plain text. templ escapes every run.
-templ textParts(parts []TextPart) {
-	for _, part := range parts {
-		if part.Icon.URL != "" && part.Icon.Mask {
-			<span class="ico mask text-icon" style={ part.Icon.MaskStyle() } role="img" aria-label={ part.Icon.Label } title={ part.Icon.Label }></span>
-		} else if part.Icon.URL != "" {
-			<img class="ico text-icon" src={ part.Icon.URL } alt={ part.Icon.Label } title={ part.Icon.Label } width="18" height="18"/>
-		} else if part.Changed {
-			<mark class="diff">{ part.Text }</mark>
-		} else if part.Bold {
-			<strong>{ part.Text }</strong>
-		} else if part.Link != "" {
-			<a class="mention" rel="nofollow" href={ templ.SafeURL(CardURL(part.Link)) } data-card={ part.Link } data-mk-peek={ PeekPath(part.Link) } data-mk-peek-touch="none">{ part.Text }</a>
-		} else {
-			{ part.Text }
-		}
-	}
-}
-
-// filterRow is a card view row of values. Each value is a filter button.
-templ filterRow(label string, fs []Field) {
-	@fieldRow(label, fs, false)
-}
-
-// cardRow is a filterRow in the font of the type line of the printed cards,
-// Ropa Sans: the type and the traits.
-templ cardRow(label string, fs []Field) {
-	@fieldRow(label, fs, true)
-}
-
-// fieldRow is a card view row of values. card shows the values in Ropa Sans.
-templ fieldRow(label string, fs []Field, card bool) {
-	if len(fs) > 0 && fs[0].Value != "" {
-		<dt>{ label }</dt>
-		<dd class={ "filters", templ.KV("card-font", card) }>
-			for i, f := range fs {
-				if i > 0 {
-					<span class="sep" aria-hidden="true">·</span>
-				}
-				@filterButton(f)
-			}
-		</dd>
-	}
-}
-
-// filterButton is one value in the card view. A click toggles its term in
-// the query, and an Alt-click or a long press excludes it. The card view
-// stays open with the new marks; closing it shows the new results.
-templ filterButton(f Field) {
+// filterButton is one value in the card view, around its label. A click
+// toggles its term in the query, and an Alt-click or a long press excludes
+// it. The card view stays open with the new marks; closing it shows the new
+// results.
+templ filterButton(f Field, st search.FilterState, label templ.Component) {
 	if f.Href != "" {
 		<a
 			href={ templ.SafeURL(f.Href) }
 			role="button"
-			class={ "cv-filter", templ.KV("active", f.Active()), templ.KV("excluded", f.Excluded()) }
+			class={ "cv-filter", templ.KV("active", st == search.StateActive), templ.KV("excluded", st == search.StateExcluded) }
 			data-term={ f.Term }
-			aria-pressed={ strconv.FormatBool(f.State != 0) }
-			title={ filterTitle(f) }
+			aria-pressed={ strconv.FormatBool(st != search.StateNone) }
+			title={ filterTitle(f, st) }
 			data-on:click__prevent={ filterAction }
 		>
-			@filterLabel(f)
+			@label
 		</a>
-	} else {
+	} else if f.Term != "" {
 		<button
 			type="button"
-			class={ "cv-filter", templ.KV("active", f.Active()), templ.KV("excluded", f.Excluded()) }
+			class={ "cv-filter", templ.KV("active", st == search.StateActive), templ.KV("excluded", st == search.StateExcluded) }
 			data-term={ f.Term }
-			aria-pressed={ strconv.FormatBool(f.State != 0) }
-			title={ filterTitle(f) }
+			aria-pressed={ strconv.FormatBool(st != search.StateNone) }
+			title={ filterTitle(f, st) }
 			data-on:click={ filterAction }
 		>
-			@filterLabel(f)
+			@label
 		</button>
-	}
-}
-
-// filterLabel is the text of a card view value: its icon and its name, or
-// its badge.
-templ filterLabel(f Field) {
-	if f.Badge != "" {
-		<span class={ "badge", f.Badge }>{ f.Value }</span>
 	} else {
-		@icon(f.Icon)
-		{ f.Value }
+		<span class="kf-cv-value">
+			@label
+		</span>
 	}
 }
 
-// QueryError is the short error line under the search bar.
-templ QueryError(msg string) {
-	<p id="qerror" class="qerror" role="status">{ msg }</p>
+// allSetsRow is the row of the set list that opens the view of every
+// printing side by side.
+templ allSetsRow() {
+	<li>
+		<button type="button" class="kf-cv-print all-sets-toggle" aria-expanded="false" aria-controls="all-sets">
+			@cardview.EyeIcon()
+			@allSetsIcon()
+			<span class="kf-cv-set-name">All sets</span>
+		</button>
+	</li>
 }
 
-// icon shows an icon. An SVG icon is a mask in the text color. The icon is
-// decoration: the text next to it names the value.
-templ icon(i Icon) {
-	if i.URL != "" {
-		if i.Mask {
-			<span class="ico mask" style={ i.MaskStyle() } aria-hidden="true"></span>
-		} else {
-			<img class="ico" src={ i.URL } alt="" aria-hidden="true" width="18" height="18"/>
-		}
-	} else if i.Blank {
-		<span class="ico" aria-hidden="true"></span>
-	}
-}
-
-// textChangedIcon marks a set chip whose printing has its own card text.
-templ textChangedIcon() {
-	<span class="text-changed" title="Text changed in this printing" aria-label="Text changed in this printing">
-		<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-			<path d="M4 20h4L19 9l-4-4L4 16z"></path>
-			<path d="M13 7l4 4"></path>
-		</svg>
-	</span>
-}
-
-// allSets is the button and the view of every printing side by side: the
-// image and the text, with the words that differ from the card text
-// marked. The script opens and closes it; it needs no server request.
+// allSets is the view of every printing side by side: the image and the
+// text, with the words that differ from the card text marked. The script
+// opens and closes it; it needs no server request.
 templ allSets(v CardView) {
 	<section id="all-sets" class="all-sets" hidden>
-		for _, p := range v.Sets {
+		for _, p := range v.Prints {
 			<figure class="all-sets-print">
 				<img src={ p.Image } alt={ p.Name } loading="lazy" width="150" height="210"/>
 				<figcaption>
-					@icon(p.SetIcon)
+					@cardview.IconView(p.SetIcon)
 					<span title={ p.Name }>{ p.Label }</span>
 					if p.HouseIcon.URL != "" {
-						@icon(p.HouseIcon)
+						@cardview.IconView(p.HouseIcon)
 					}
 					if p.Changed {
-						@textChangedIcon()
+						@cardview.TextChangedIcon()
 					}
 					if p.ArtFrom != "" {
-						@maverickNote(p.ArtFrom)
+						@cardview.MaverickNote(p.ArtFrom)
 					}
 				</figcaption>
 				<div class="all-sets-text">
 					for _, line := range p.Diff {
 						<p>
-							@textParts(line)
+							@cardview.TextView(line, cardview.Options{})
 						</p>
 					}
 				</div>
@@ -463,41 +231,27 @@ templ allSets(v CardView) {
 	</section>
 }
 
-// maverickNote marks a set chip whose printing shows the art of another
-// printing: Master Vault has only maverick images of it.
-templ maverickNote(from string) {
-	<span class="maverick-note" title={ "Maverick: art from " + from } aria-label={ "Maverick: art from " + from }>M</span>
-}
-
-// eyeIcon marks the shown printing in the set list, and the open view of
-// all sets. The CSS shows it only on the shown row.
-templ eyeIcon() {
-	<svg class="eye" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-		<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
-		<circle cx="12" cy="12" r="3"></circle>
-	</svg>
-}
-
 // allSetsIcon is the icon of the row that shows every printing side by
 // side: three cards.
 templ allSetsIcon() {
-	<svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+	<svg class="kf-cv-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
 		<rect x="3" y="6" width="9" height="13" rx="1.5"></rect>
 		<rect x="8" y="4" width="9" height="13" rx="1.5"></rect>
 		<rect x="13" y="2" width="8" height="13" rx="1.5"></rect>
 	</svg>
 }
 
-templ setFilter(f Field) {
+// setFilter is the funnel at the end of a set row: it filters on the set.
+templ setFilter(f Field, st search.FilterState) {
 	if f.Href != "" {
 		<a
 			href={ templ.SafeURL(f.Href) }
 			role="button"
-			class={ "set-filter", templ.KV("active", f.Active()), templ.KV("excluded", f.Excluded()) }
+			class={ "set-filter", templ.KV("active", st == search.StateActive), templ.KV("excluded", st == search.StateExcluded) }
 			data-term={ f.Term }
-			aria-pressed={ strconv.FormatBool(f.State != 0) }
-			aria-label={ filterTitle(f) }
-			title={ filterTitle(f) }
+			aria-pressed={ strconv.FormatBool(st != search.StateNone) }
+			aria-label={ filterTitle(f, st) }
+			title={ filterTitle(f, st) }
 			data-on:click__prevent={ filterAction }
 		>
 			@funnelIcon()
@@ -505,11 +259,11 @@ templ setFilter(f Field) {
 	} else {
 		<button
 			type="button"
-			class={ "set-filter", templ.KV("active", f.Active()), templ.KV("excluded", f.Excluded()) }
+			class={ "set-filter", templ.KV("active", st == search.StateActive), templ.KV("excluded", st == search.StateExcluded) }
 			data-term={ f.Term }
-			aria-pressed={ strconv.FormatBool(f.State != 0) }
-			aria-label={ filterTitle(f) }
-			title={ filterTitle(f) }
+			aria-pressed={ strconv.FormatBool(st != search.StateNone) }
+			aria-label={ filterTitle(f, st) }
+			title={ filterTitle(f, st) }
 			data-on:click={ filterAction }
 		>
 			@funnelIcon()
@@ -523,6 +277,12 @@ templ funnelIcon() {
 		<path d="M3 4h18l-7 8v6l-4 2v-8z"></path>
 	</svg>
 }
+
+// QueryError is the short error line under the search bar.
+templ QueryError(msg string) {
+	<p id="qerror" class="qerror" role="status">{ msg }</p>
+}
+
 
 // summary is the head of the sidebar: the card count and the size slider.
 templ summary(r Results) {

@@ -135,7 +135,7 @@ func (s *Server) cardImage(w http.ResponseWriter, r *http.Request) {
 		Traits: joinValues(cv.Traits),
 		Body:   body,
 		Rarity: joinValues(cv.Rarities),
-		Sets:   setLabels(cv.Rows),
+		Sets:   setLabels(cv.Rows()),
 	}
 
 	// A mask icon (Other, Reference) is a one-color SVG that the renderer

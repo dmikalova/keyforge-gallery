@@ -11,6 +11,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/derive"
+	"github.com/dmikalova/keyforge-ui/cardview"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/search"
@@ -296,41 +297,12 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 	return out
 }
 
-// CardView is the zoomed card: the image and every field of the card.
+// CardView is the zoomed card: the image and every field of the card, in
+// the shared card view of keyforge-ui (cardview.Card). House, Type, and the
+// other values are filters: a click adds the value's term to the query
+// (Field.Term).
 type CardView struct {
-	ID    string
-	Title string
-	// House, Type, and the other values are filters: a click adds the
-	// value's term to the query (Field.Term).
-	House  Field
-	Type   Field
-	Traits []Field
-	// Stats are the power, armor, and aember lines that the card has.
-	Stats     []Field
-	Keywords  []Field
-	Abilities []Field
-	Enhance   []Field
-	Flags     []Field
-	// Notes are short facts about how the card appears in decks (card.Note),
-	// for example "Always 3+ copies".
-	Notes []string
-	// Packets are the Menagerie packets that the card is a part of.
-	Packets []PacketNote
-	// Rarities are the distinct rarities of the printings, oldest first.
-	Rarities []Field
-	// Text is the card text, one line in each element, with the trigger
-	// lists bold and the names of other cards as links.
-	Text [][]TextPart
-	// Sets are the printings: the set and the number.
-	Sets []PrintView
-	// Rows are the rows of the set list: one row for each set and number.
-	// The printings of one card in several houses of one set (Dark Æmber
-	// Vault) share a row, with a house button for each.
-	Rows []SetRow
-	// Related are the threads of related cards.
-	Related []RelatedView
-	// Print is the index of the shown printing.
-	Print int
+	cardview.Card
 	// LocalText is the translated card text of the shown printing, for the
 	// link preview, or "" for English.
 	LocalText string
@@ -339,93 +311,45 @@ type CardView struct {
 	LocalFlavor string
 	// LocalTraits are the translated traits of the card, or nil.
 	LocalTraits []string
+	// States are how the query uses the values, by term (Mark). A term
+	// that is not in the map is not in the query.
+	States map[string]search.FilterState
 }
 
-// Field is one labeled value. In the card view, a click on a value with a
-// term toggles that term in the query, and State says how the query uses it.
-type Field struct {
-	Label, Value string
-	Icon         Icon
-	Term         string
-	State        search.FilterState
-	// Badge shows the value on the badge of the card frame: "power" or
-	// "armor". It is empty for the other values.
-	Badge string
-	// Href is the browse page of the value (/house/dis), or empty. A value
-	// with a browse page is a link to it, so a crawler finds the page. A
-	// click still toggles the term.
-	Href string
-}
-
-// Active reports whether the query filters on the value.
-func (f Field) Active() bool { return f.State == search.StateActive }
-
-// Excluded reports whether the query excludes the value.
-func (f Field) Excluded() bool { return f.State == search.StateExcluded }
+// Field is one labeled value of the card view. In the card view, a click on
+// a value with a term toggles that term in the query, and the card view's
+// States say how the query uses it. Href is the browse page of the value
+// (/house/dis), or empty: a value with a browse page is a link to it, so a
+// crawler finds the page. A click still toggles the term.
+type Field = cardview.Value
 
 // PrintView is one printing in the card view.
-type PrintView struct {
-	Index int
-	// Label is the set code and the number: "WoE #193". Name is the full set
-	// name and the number, for the tooltip.
-	Label string
-	// Full is the full set name and the number: "Winds of Exchange #193".
-	Full    string
-	Name    string
-	SetIcon Icon
-	Image   string
-	// Flavor is the flavor text, one line in each element, with the names
-	// of other cards as links. An attribution ("—Name") is its own line.
-	Flavor [][]TextPart
-	// Artist is the artist of the printing as a filter, or an empty value.
-	Artist Field
-	// Errors are the Master Vault data errors of the printing
-	// (card.Printing.Errors): "Blank art box".
-	Errors []string
-	// Set is the printing's set as a filter. The set chip switches the
-	// shown printing, and a funnel button next to it adds the term.
-	Set Field
-	// Text is the card text of the printing, one line in each element.
-	Text [][]TextPart
-	// HouseIcon is the house of a printing in another house than the card
-	// (Redemption), or the zero Icon.
-	HouseIcon Icon
-	// Changed reports whether the printing has its own text: Master Vault
-	// changed the text of another printing (card.Printing.Text).
-	Changed bool
-	// ArtFrom is the set code of the printing whose image a maverick
-	// printing shows (card.Printing.Maverick), or "".
-	ArtFrom string
-	// Diff is the plain text of the printing with the words that differ
-	// from the card text marked, for the side-by-side view of all sets.
-	Diff [][]TextPart
-}
+type PrintView = cardview.Print
 
 // RelatedView is one thread of related cards in the card view.
-type RelatedView struct {
-	Label string
-	Cards []RelatedCard
-}
+type RelatedView = cardview.Thread
 
 // RelatedCard is a card in a thread. A click opens it in the card view.
-type RelatedCard struct {
-	ID, Title string
-	// Image is the thumbnail URL. It can be empty.
-	Image string
+type RelatedCard = cardview.Ref
+
+// SetRow is one row of the set list of the card view.
+type SetRow = cardview.SetRow
+
+// State returns how the query uses the term of a value.
+func (v CardView) State(f Field) search.FilterState {
+	return v.States[f.Term]
+}
+
+// Rows returns the rows of the set list: one row for each set and number.
+// The printings of one card in several houses of one set (Dark Æmber
+// Vault) share a row, with a house button for each.
+func (v CardView) Rows() []SetRow {
+	return cardview.SetRows(v.Prints, v.Print)
 }
 
 // Lookup finds a card by ID for the card view. It returns nil for an
 // unknown ID.
 type Lookup func(id string) *card.Card
-
-// Current returns the shown printing.
-func (v CardView) Current() PrintView {
-	if v.Print >= 0 && v.Print < len(v.Sets) {
-		return v.Sets[v.Print]
-	}
-
-	return PrintView{}
-}
 
 // SetNames gives the code and the full name of a set slug, for example "WoE"
 // and "Winds of Exchange".
@@ -453,8 +377,7 @@ func NewCardView(
 		},
 		Keywords: keywordFields(c.Keywords, labels),
 		Enhance:  enhanceFields(c.Enhance, labels),
-		Print:    shown,
-	}
+		Print:    shown}
 
 	for _, t := range c.Traits {
 		v.Traits = append(v.Traits, Field{Value: capitalize(t), Term: search.FieldTerm("trait", t)})
@@ -497,11 +420,11 @@ func NewCardView(
 		})
 	}
 
-	v.Text = textLines(c.Text, c)
+	text := textLines(c.Text, c)
 
 	for i, p := range c.Printings {
 		code, name := setNames(p.Set)
-		v.Sets = append(v.Sets, PrintView{
+		v.Prints = append(v.Prints, PrintView{
 			Index:   i,
 			Label:   code + " #" + p.Number,
 			Full:    name + " #" + p.Number,
@@ -509,7 +432,7 @@ func NewCardView(
 			SetIcon: SetIcon(p.Set, name),
 			Image:   catalog.ImageURL(p.Image),
 			Flavor:  flavorLines(p.Flavor, c),
-			Text:    v.Text,
+			Text:    text,
 			Changed: p.Text != "",
 			Diff:    DiffParts(search.PlainText(c.Text), search.PlainText(c.Text)),
 			Set: Field{
@@ -519,31 +442,31 @@ func NewCardView(
 		})
 
 		if p.Text != "" {
-			v.Sets[i].Text = textLines(p.Text, c)
-			v.Sets[i].Diff = DiffParts(search.PlainText(p.Text), search.PlainText(c.Text))
+			v.Prints[i].Text = textLines(p.Text, c)
+			v.Prints[i].Diff = DiffParts(search.PlainText(p.Text), search.PlainText(c.Text))
 		}
 
 		if p.House != "" {
 			// A printing in a faction of the card's house (Elders for a Mars
 			// card) names the faction in the tooltip only: it is Mars.
 			if search.ParentHouse(p.House) != search.ParentHouse(search.HouseOf(c)) {
-				v.Sets[i].HouseIcon = HouseIcon(p.House, labels.House(p.House))
+				v.Prints[i].HouseIcon = HouseIcon(p.House, labels.House(p.House))
 			}
 
-			v.Sets[i].Name += " · " + labels.House(p.House)
+			v.Prints[i].Name += " · " + labels.House(p.House)
 		}
 
 		if from := artFrom(c, p); from != "" {
-			v.Sets[i].ArtFrom, _ = setNames(from)
-			v.Sets[i].Name += " · Maverick: art from " + v.Sets[i].ArtFrom
+			v.Prints[i].ArtFrom, _ = setNames(from)
+			v.Prints[i].Name += " · Maverick: art from " + v.Prints[i].ArtFrom
 		}
 
 		if p.Artist != "" {
-			v.Sets[i].Artist = Field{Value: p.Artist, Term: ArtistTerm(p.Artist)}
+			v.Prints[i].Artist = Field{Value: p.Artist, Term: ArtistTerm(p.Artist)}
 		}
 
 		for _, e := range p.Errors {
-			v.Sets[i].Errors = append(v.Sets[i].Errors, capitalize(e))
+			v.Prints[i].Errors = append(v.Prints[i].Errors, capitalize(e))
 		}
 
 		r := printRarity(p)
@@ -558,7 +481,6 @@ func NewCardView(
 		}
 	}
 
-	v.Rows = setRows(v.Sets, shown)
 	v.Related = relatedViews(c, find)
 
 	return v
@@ -612,26 +534,25 @@ func enhanceFields(m map[string]int, labels search.Labels) []Field {
 
 // Mark sets the state of each value from the query's filters.
 func (v *CardView) Mark(f *search.Filters) {
-	mark := func(fs []Field) {
-		for i := range fs {
-			if fs[i].Term != "" {
-				fs[i].State = f.TermState(fs[i].Term)
+	v.States = map[string]search.FilterState{}
+	mark := func(fs ...Field) {
+		for _, x := range fs {
+			if x.Term != "" {
+				if st := f.TermState(x.Term); st != search.StateNone {
+					v.States[x.Term] = st
+				}
 			}
 		}
 	}
 
-	v.House.State = f.TermState(v.House.Term)
-	v.Type.State = f.TermState(v.Type.Term)
+	mark(v.House, v.Type)
 
 	for _, fs := range [][]Field{v.Traits, v.Stats, v.Keywords, v.Abilities, v.Enhance, v.Flags, v.Rarities} {
-		mark(fs)
+		mark(fs...)
 	}
 
-	for i := range v.Sets {
-		v.Sets[i].Set.State = f.TermState(v.Sets[i].Set.Term)
-		if v.Sets[i].Artist.Term != "" {
-			v.Sets[i].Artist.State = f.TermState(v.Sets[i].Artist.Term)
-		}
+	for i := range v.Prints {
+		mark(v.Prints[i].Set, v.Prints[i].Artist)
 	}
 }
 
@@ -870,12 +791,14 @@ func CompleteJSON(c search.Completions) string {
 // flavorLines splits flavor text into lines, with the names of other cards
 // as links.
 func flavorLines(flavor string, c *card.Card) [][]TextPart {
-	var out [][]TextPart
+	return cardview.FlavorLines(flavor, mentionsOf(c.Mentions), c.ID)
+}
 
-	for line := range strings.SplitSeq(flavor, "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			out = append(out, LinkParts([]TextPart{{Text: line}}, c.Mentions, c.ID))
-		}
+// mentionsOf returns the mentions of a card for the shared card view.
+func mentionsOf(ms []card.Mention) []cardview.Mention {
+	out := make([]cardview.Mention, len(ms))
+	for i, m := range ms {
+		out[i] = cardview.Mention{ID: m.ID, Title: m.Title}
 	}
 
 	return out
@@ -904,8 +827,8 @@ func ArtistTerm(name string) string {
 const filterAction = "@get(window.kfsearch.filterURL(el, evt))"
 
 // filterTitle is the tooltip of a card view filter button.
-func filterTitle(f Field) string {
-	switch f.State {
+func filterTitle(f Field, st search.FilterState) string {
+	switch st {
 	case search.StateActive, search.StateExcluded:
 		return "Remove " + f.Term
 	case search.StateNone:
@@ -975,15 +898,7 @@ func CardPageURL(id string) string {
 // textLines returns card text as lines of text parts: the triggers bold,
 // the names of other cards as links, and the icon tokens as icons.
 func textLines(text string, c *card.Card) [][]TextPart {
-	var out [][]TextPart
-
-	for line := range strings.SplitSeq(text, "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			out = append(out, IconParts(LinkParts(TextParts(line), c.Mentions, c.ID)))
-		}
-	}
-
-	return out
+	return cardview.TextLines(text, mentionsOf(c.Mentions), c.ID)
 }
 
 // artFrom returns the set of the printing whose image a maverick printing
@@ -1072,47 +987,6 @@ func facetSort(field string) string {
 	}
 
 	return "count"
-}
-
-// SetRow is one row of the set list of the card view.
-type SetRow struct {
-	// Main is the printing that the row shows: the shown printing if it is
-	// in the row, or the first one.
-	Main PrintView
-	// Variants are the printings of the row in each house, when the row
-	// has more than one. A house button switches to each.
-	Variants []PrintView
-	// Active reports whether the shown printing is in the row.
-	Active bool
-}
-
-// setRows groups the printings by set and number, in their order.
-func setRows(prints []PrintView, shown int) []SetRow {
-	var out []SetRow
-
-	for i := range prints {
-		p := &prints[i]
-		key := p.Set.Term + " " + p.Full
-
-		if n := len(out); n > 0 && out[n-1].Main.Set.Term+" "+out[n-1].Main.Full == key {
-			r := &out[n-1]
-			if len(r.Variants) == 0 {
-				r.Variants = append(r.Variants, r.Main)
-			}
-
-			r.Variants = append(r.Variants, *p)
-
-			if p.Index == shown {
-				r.Main, r.Active = *p, true
-			}
-
-			continue
-		}
-
-		out = append(out, SetRow{Main: *p, Active: p.Index == shown})
-	}
-
-	return out
 }
 
 // SortLink is one chip of the sort panel. The chips build the sort list: a
@@ -1204,17 +1078,11 @@ func houseIconKey(c *card.Card) string {
 	return search.ParentHouse(search.HouseOf(c))
 }
 
-// PacketNote is one Menagerie packet of a card view.
-type PacketNote struct {
-	Name        string
-	Description string
-}
-
 // PacketNotes are the packet notes of the packets of a card.
-func PacketNotes(ps []card.Packet) []PacketNote {
-	out := make([]PacketNote, 0, len(ps))
+func PacketNotes(ps []card.Packet) []cardview.Packet {
+	out := make([]cardview.Packet, 0, len(ps))
 	for _, p := range ps {
-		out = append(out, PacketNote{
+		out = append(out, cardview.Packet{
 			Name:        p.Name,
 			Description: p.Description,
 		})

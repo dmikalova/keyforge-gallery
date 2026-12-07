@@ -246,7 +246,7 @@ func (s *Server) queryPage(
 	}
 
 	if c != nil {
-		cv := s.markedCard(c, localPrint(c, defaultPrint(c), t), q, t)
+		cv := s.markedCard(c, shownPrint(r, c, t), q, t)
 		meta := web.CardMeta(cv, c)
 		// The preview is a JPEG of the card and its text: not every link
 		// preview reads the webp card image.
@@ -523,6 +523,20 @@ func (s *Server) health(w http.ResponseWriter, _ *http.Request) {
 
 // defaultPrint returns the index of a card's default printing: the newest
 // printing that is not an anomaly, or the newest printing.
+// shownPrint returns the printing that the card view of c shows first: the
+// printing ?p= of a link from another site (cardview), or the printing of
+// the language.
+func shownPrint(r *http.Request, c *card.Card, t locale.Text) int {
+	if p, err := strconv.Atoi(
+		r.URL.Query().Get("p"),
+	); err == nil && p >= 0 &&
+		p < len(c.Printings) {
+		return p
+	}
+
+	return localPrint(c, defaultPrint(c), t)
+}
+
 func defaultPrint(c *card.Card) int {
 	// A printing in the card's own house comes first: a Redemption printing
 	// shows only when the query selects it.

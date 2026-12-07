@@ -7,6 +7,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/dmikalova/keyforge-data/card"
 	kfui "github.com/dmikalova/keyforge-ui"
+	"github.com/dmikalova/keyforge-ui/cardview"
 	"github.com/dmikalova/mklv-ui/peek"
 )
 
@@ -20,20 +21,41 @@ func PeekPath(id string) string {
 	return "/peek/" + url.PathEscape(id) + "?s=" + url.QueryEscape(PeekSections.String())
 }
 
-// zoomView is the card view of the gallery: every section of the card, the
-// sets with the All Sets view, the filter buttons, and the related cards.
+// zoomView is the card view of the gallery: the shared card view of
+// keyforge-ui with every printing, the filter buttons, the set filters, the
+// All Sets view, and links that open the named and the related cards in
+// place.
 func zoomView(v CardView, h1 bool) peek.View {
-	return peek.View{
-		Title: v.Title,
-		H1:    h1,
-		Image: peek.Image{URL: v.Current().Image, ID: "zoom-img"},
-		Close: true,
-		Sections: []templ.Component{
-			zoomFacts(v),
-			zoomText(v),
-			zoomSets(v, h1),
-			zoomRelated(v, h1),
+	o := cardview.Options{
+		H1:        h1,
+		Close:     true,
+		ImageID:   "zoom-img",
+		AllPrints: true,
+		Value: func(f Field, label templ.Component) templ.Component {
+			return filterButton(f, v.State(f), label)
 		},
+		CardLink: cardLink,
+		SetEnd: func(p PrintView) templ.Component {
+			return setFilter(p.Set, v.State(p.Set))
+		},
+	}
+
+	if len(v.Prints) > 1 {
+		o.SetsEnd, o.SetsAfter = allSetsRow(), allSets(v)
+	}
+
+	return v.View(o)
+}
+
+// cardLink is the link of a card name or a related card in the card view:
+// a click opens the card in place, and a hover shows its peek.
+func cardLink(id string) templ.Attributes {
+	return templ.Attributes{
+		"href":               templ.SafeURL(CardURL(id)),
+		"rel":                "nofollow",
+		"data-card":          id,
+		"data-mk-peek":       PeekPath(id),
+		"data-mk-peek-touch": "none",
 	}
 }
 
