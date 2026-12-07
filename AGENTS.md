@@ -47,9 +47,12 @@ screenshots go to `tmp/ui`.
   add a header, a footer, a dialog or a theme file here. `web.Site` gets
   them from `kfui.NewSite`. Change the house themes in keyforge-ui, and the
   components in mklv-ui.
-- **The card view is the mklv-ui card view.** `zoomView` puts the
-  gallery sections (the filter buttons, the per-printing text, the sets
-  with the All Sets view, the related cards) in `peek.Card`. `/peek/{key}`
+- **The card view is the keyforge-ui card view.** `zoomView` renders
+  `cardview.Card` (keyforge-ui `cardview`) in the mklv-ui `peek.Card`. The
+  gallery-only parts go in `cardview.Options`: the filter buttons, the set
+  filters, the All Sets row and grid, the per-printing switch and the
+  Menagerie packet sections. Change the shared sections in keyforge-ui, so
+  the deck page gets the change too. `/peek/{key}`
   serves the card view of one card to the other sites (`kfui.PeekURL`),
   with any origin allowed. Keep it a fragment, not a page.
 - **Keep the JavaScript small.** Datastar loads the batches.
