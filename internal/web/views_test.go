@@ -6,6 +6,8 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	kfui "github.com/dmikalova/keyforge-ui"
+
+	"github.com/dmikalova/keyforge-gallery/internal/search"
 )
 
 func TestFirstCount(t *testing.T) {
@@ -134,5 +136,23 @@ func TestRelatedShowsEachCardOneTime(t *testing.T) {
 
 	if want := "Always together=a|Sometimes with=b,c"; strings.Join(s, "|") != want {
 		t.Errorf("related = %s, want %s", strings.Join(s, "|"), want)
+	}
+}
+
+// TestCardViewSkybeastRarity checks that a skybeast shows the skybeast
+// rarity, and that its rarity filter stays special.
+func TestCardViewSkybeastRarity(t *testing.T) {
+	c := &card.Card{
+		ID: "beast", Title: "Beast", Type: "creature", Group: "skybeast",
+		Printings: []card.Printing{{Set: "aemberskies", Number: "S01", Rarity: "Special"}},
+	}
+	v := NewCardView(c, 0, nil,
+		func(string) (string, string) { return "AS", "Æmber Skies" },
+		func(string) *card.Card { return nil })
+
+	r := v.Rarities[0]
+	if r.Value != "Skybeast" || r.Icon.URL != kfui.IconBase+"rarity/skybeast.svg" ||
+		r.Term != search.FieldTerm("rarity", "special") {
+		t.Errorf("rarity = %+v", r)
 	}
 }

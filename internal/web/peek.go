@@ -89,7 +89,7 @@ func PeekCard(c *card.Card, shown int, cv CardView) kfui.Card {
 
 	if shown >= 0 && shown < len(c.Printings) {
 		p := c.Printings[shown]
-		k.Rarity = rarityLabel(printRarity(p))
+		k.Rarity = rarityLabel(printRarity(c, p))
 		k.Flavor = p.Flavor
 
 		if p.Text != "" {
