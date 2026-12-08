@@ -58,6 +58,15 @@ func TestFiltersState(t *testing.T) {
 		{"h:dis sort:name", "house", "dis", StateActive, "sort:name"},
 		// A term inside an OR group is not a top-level filter.
 		{"(h:dis or t:action)", "house", "dis", StateNone, ""},
+		// An OR group of one field is a list of values, as a comma list is.
+		{"is:skybeast or is:houseless", "is", "skybeast", StateActive, "is:houseless"},
+		{
+			"(h:dis or h:mars or h:logos) t:action",
+			"house",
+			"mars",
+			StateActive,
+			"(house:dis or house:logos) type:action",
+		},
 	}
 	for _, c := range cases {
 		state, without := e.Filters(c.q).State(c.field, c.value)

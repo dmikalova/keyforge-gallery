@@ -46,6 +46,16 @@ func TestToggle(t *testing.T) {
 		{"house:dis", "h:dis", ""},
 		{"p>=3", "h:dis", "power>=3 house:dis"},
 		{"h:", "h:dis", "h: h:dis"},
+		{"is:skybeast", "is:skybeast", ""},
+		{"is:houseless", "is:houseless", ""},
+		{"is:gigantic", "is:gigantic", ""},
+		{"is:skybeast or is:houseless", "is:skybeast", "is:houseless"},
+		{"is:skybeast or is:houseless", "is:houseless", "is:skybeast"},
+		{
+			"(is:skybeast or is:houseless or is:gigantic) p>=3",
+			"is:houseless",
+			"(is:skybeast or is:gigantic) power>=3",
+		},
 	}
 	for _, c := range cases {
 		if got := e.Toggle(c.q, c.term); got != c.want {

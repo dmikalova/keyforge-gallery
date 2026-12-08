@@ -57,8 +57,9 @@ func topNodes(root query.Node) []query.Node {
 }
 
 // State returns how the query uses the facet value, and the query without
-// that filter. For a comma list, the query without the value keeps the
-// other values of the list.
+// that filter. For a comma list or an OR group of one field
+// ("is:skybeast or is:houseless"), the query without the value keeps the other values of
+// the group.
 func (f *Filters) State(field, value string) (FilterState, string) {
 	for i, n := range f.nodes {
 		state := StateActive
@@ -74,7 +75,7 @@ func (f *Filters) State(field, value string) (FilterState, string) {
 				return state, f.without(i, -1)
 			}
 		case *query.Or:
-			if !n.List {
+			if !n.List && !oneField(n) {
 				continue
 			}
 
@@ -89,8 +90,26 @@ func (f *Filters) State(field, value string) (FilterState, string) {
 	return StateNone, ""
 }
 
+// oneField reports whether each child of an OR group is a term of one
+// field, such as "is:skybeast or is:houseless". Such a group is a list of
+// values, as a comma list is. A group of other fields is not.
+func oneField(or *query.Or) bool {
+	field := ""
+
+	for _, c := range or.Children {
+		t, ok := c.(*query.Term)
+		if !ok || field != "" && t.Field != field {
+			return false
+		}
+
+		field = t.Field
+	}
+
+	return field != ""
+}
+
 // without returns the query without top-level node i, or without child j
-// of the comma list at node i.
+// of the comma list or the OR group at node i.
 func (f *Filters) without(i, j int) string {
 	var parts []string
 
@@ -116,8 +135,8 @@ func (f *Filters) without(i, j int) string {
 	return strings.Join(parts, " ")
 }
 
-// withoutListValue returns a comma list (maybe negated) without child j: a
-// shorter list, one term, or nil.
+// withoutListValue returns a comma list or an OR group (maybe negated)
+// without child j: a shorter group, one node, or nil.
 func withoutListValue(n query.Node, j int) query.Node {
 	not, negated := n.(*query.Not)
 	if negated {
@@ -145,7 +164,7 @@ func withoutListValue(n query.Node, j int) query.Node {
 	case 1:
 		out = kids[0]
 	default:
-		out = &query.Or{Children: kids, List: true}
+		out = &query.Or{Children: kids, List: or.List}
 	}
 
 	if negated {
