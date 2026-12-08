@@ -1,6 +1,7 @@
 package search
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
@@ -104,4 +105,72 @@ func TestCardPacketsMember(t *testing.T) {
 			t.Errorf("%s: %v", title, got[title])
 		}
 	}
+}
+
+// TestPacketField checks the packet field on the fixture: the name in any
+// case and spelling, the exclusion, the comma list, and is:packet. A packet
+// without a model is no value.
+func TestPacketField(t *testing.T) {
+	e := engine(t)
+	brutes := []string{
+		"ancient-bear-untamed", "berserker-brobnar", "krump-brobnar",
+		"krump-brobnar-evil-twin", "troll-brobnar",
+	}
+
+	cases := []struct {
+		q    string
+		want []string
+	}{
+		{"packet:big-brutes", brutes},
+		{`packet:"Big Brutes"`, brutes},
+		{"packet:BIGBRUTES", brutes},
+		{"packet:big", brutes},
+		{"is:packet", brutes},
+		{"packet:big-brutes h:untamed", []string{"ancient-bear-untamed"}},
+		{"-packet:big-brutes n:troll", nil},
+		{"not is:packet n:ghostform", []string{"ghostform"}},
+	}
+
+	for _, c := range cases {
+		r, err := e.Search(c.q)
+		if err != nil {
+			t.Errorf("%q: %v", c.q, err)
+
+			continue
+		}
+
+		got := ids(r)
+		slices.Sort(got)
+
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%q = %v, want %v", c.q, got, c.want)
+		}
+	}
+
+	for _, q := range []string{"packet:ghost-packet", "packet:big-brutes,ghost"} {
+		if _, err := e.Search(q); err == nil {
+			t.Errorf("%q: a packet without a model is a value", q)
+		}
+	}
+}
+
+// TestPacketCompletions checks that the bar offers the packet names after
+// "packet:", with the names as labels.
+func TestPacketCompletions(t *testing.T) {
+	for _, f := range engine(t).Completions().Fields {
+		if f.Name != FieldPacket {
+			continue
+		}
+
+		if !slices.Equal(f.Values, []string{"bigbrutes"}) ||
+			f.Labels["bigbrutes"] != "Big Brutes" ||
+			!f.List ||
+			f.Desc == "" {
+			t.Errorf("packet = %+v", f)
+		}
+
+		return
+	}
+
+	t.Error("no packet field")
 }

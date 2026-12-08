@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Big Brutes",
+    "description": "Troll and Krump smash together.",
+    "confidence": "high",
+    "cards": [
+      { "title": "Troll", "weight": 0.75 },
+      { "anyOf": ["Krump", "Berserker"], "weight": 0.5 },
+      { "title": "Ancient Bear" }
+    ],
+    "decks": 12,
+    "minScore": 1
+  },
+  {
+    "name": "Ghost Packet",
+    "confidence": "none",
+    "cards": [{ "title": "Ghostform", "weight": 1 }],
+    "decks": 3
+  }
+]

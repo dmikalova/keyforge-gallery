@@ -29,10 +29,11 @@ templ SyntaxContent() {
 					@row("p>=3, p:2..4", "Compare a number with = != < <= > >=, or give a range.")
 					@row("k:assault>=2, k:assault:2..4", "Compare the number of a keyword or an enhance icon.")
 					@row("k:assault=0, k:assault<2", "A card without the keyword has the value 0, so these find the cards without assault too. k:assault alone, >0, and !=0 find the cards with it. A keyword without a number, such as elusive, counts as 1.")
-					@row("s:aoa,wc", "A comma list: one of the values matches. It works for set, house, type, rarity, trait, keyword, ability, and is.")
+					@row("s:aoa,wc", "A comma list: one of the values matches. It works for set, house, type, rarity, trait, packet, keyword, ability, and is.")
 					@row("s:aoa s:wc", "A card with a printing in AoA and a printing in WC.")
 					@row("s:aoa -s:wc", "A card in AoA that is not in WC.")
 					@row(`set:"Worlds Collide"`, "A set by its code (wc), its slug (worldscollide), or its full name.")
+					@row(`packet:"bot team"`, "A Menagerie packet: the cards of its rules, by name. packet:bot-team is the same. -packet:bot-team excludes them.")
 					@row(`r:"token creature"`, "A value with a space goes in quotes. r:tokencreature is the same.")
 					@row("h:ek r:r t:act", "The start of a value is enough when one value starts with it: house:ekwidon rarity:rare type:action. A whole value wins over a longer one. If more values start with it, the error lists them.")
 				</tbody>
@@ -60,7 +61,8 @@ templ SyntaxContent() {
 				newest printing), <code>is:mverror</code> (a printing with a Master Vault data error, for
 				example a blank art box or the wrong art), <code>is:houseless</code>,
 				<code>is:reference</code>, <code>is:tokencreature</code>, <code>is:gigantic</code>,
-				<code>is:eviltwin</code>, <code>is:note</code> (a card with a note), and the houseless kinds
+				<code>is:eviltwin</code>, <code>is:note</code> (a card with a note), <code>is:packet</code> (a card
+				of a Menagerie packet), and the houseless kinds
 				such as <code>is:skybeast</code>.
 				<code>first:gr</code> gives the cards that are new in Grim Reminders.
 			</p>

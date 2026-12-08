@@ -1,6 +1,12 @@
 package search
 
-import "github.com/dmikalova/keyforge-data/card"
+import (
+	"slices"
+	"strings"
+
+	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/query"
+)
 
 // packetNone is the confidence of a packet without a model.
 const packetNone = "none"
@@ -66,4 +72,21 @@ func (e *Engine) CardPackets(c *card.Card) []card.Packet {
 // CardByTitle returns the first card with the title, or nil.
 func (e *Engine) CardByTitle(title string) *card.Card {
 	return e.titles[title]
+}
+
+// packetNames returns the names of the packets that name a card, A to Z.
+func (e *Engine) packetNames() []string {
+	var out []string
+
+	for _, ps := range e.packets {
+		for _, p := range ps {
+			out = appendNew(out, p.Name)
+		}
+	}
+
+	slices.SortFunc(out, func(a, b string) int {
+		return strings.Compare(query.Fold(a), query.Fold(b))
+	})
+
+	return out
 }

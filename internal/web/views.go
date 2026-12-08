@@ -590,6 +590,11 @@ var syntaxFields = []syntaxField{
 			"leavesplay, scrap. After Fight counts as fight, and After Reap as reap.",
 	},
 	{"trait", "tr", "tr:giant", ""},
+	{
+		"packet", "", "packet:bot-team",
+		"A Menagerie packet: the cards of its rules. Case, spaces, and punctuation do not " +
+			"matter: packet:\"Bot Team\" is the same. is:packet gives the cards of any packet.",
+	},
 	{"number", "#", "#001", "The collector number. #S01 works too."},
 	{"power", "p", "p:x", "p:x gives the cards with X power."},
 	{"armor", "ar", "ar>=1", ""},

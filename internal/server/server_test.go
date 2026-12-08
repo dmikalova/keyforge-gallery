@@ -723,3 +723,29 @@ func TestNotFoundKeepsTheBar(t *testing.T) {
 		}
 	}
 }
+
+// TestPacketSearch checks the packet field on the page: the cards of the
+// packet, the is:packet flag in the side panel, the completions, and the
+// field on the syntax page.
+func TestPacketSearch(t *testing.T) {
+	h := handler(t)
+	body := get(t, h, "/?q="+url.QueryEscape("packet:big-brutes")).Body.String()
+
+	for _, want := range []string{
+		`value="packet:&#34;big brutes&#34;"`,
+		`<p id="count" class="count" role="status" aria-atomic="true"><strong>5`,
+		`<span class="mk-facet-label"> Menagerie packet</span>`,
+		`&#34;name&#34;:&#34;packet&#34;`,
+		`&#34;values&#34;:[&#34;bigbrutes&#34;]`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("packet page has no %q", want)
+		}
+	}
+
+	syntax := get(t, h, "/syntax").Body.String()
+	if !strings.Contains(syntax, `href="/?q=packet%3Abot-team"`) ||
+		!strings.Contains(syntax, "<code>is:packet</code>") {
+		t.Error("the syntax page has no packet field")
+	}
+}

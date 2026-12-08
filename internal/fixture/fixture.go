@@ -2,7 +2,7 @@
 // tests. It is not accurate card data: some numbers, texts, and printings are
 // made up to cover the special cases (X power, gigantic, evil twin, token
 // creature, reference card, houseless card, anomaly printing, reprints,
-// Enhance, keywords, and name aliases).
+// Enhance, keywords, name aliases, and Menagerie packets).
 package fixture
 
 import (
@@ -23,6 +23,12 @@ var cardsJSON string
 //go:embed testdata/labels.json
 var labelsJSON string
 
+// packetsJSON are made-up Menagerie packets (card.Dataset.Packets) of the
+// fixture cards: one packet with a rule model and one without.
+//
+//go:embed testdata/packets.json
+var packetsJSON string
+
 // Dataset returns the hand-written dataset. Its sets are the sets of
 // sets.All that the cards use.
 func Dataset() (*card.Dataset, error) {
@@ -42,6 +48,10 @@ func Dataset() (*card.Dataset, error) {
 	ds := &card.Dataset{Version: "fixture", Cards: cards}
 	if err := json.Unmarshal([]byte(labelsJSON), &ds.Labels); err != nil {
 		return nil, fmt.Errorf("read the fixture labels: %w", err)
+	}
+
+	if err := json.Unmarshal([]byte(packetsJSON), &ds.Packets); err != nil {
+		return nil, fmt.Errorf("read the fixture packets: %w", err)
 	}
 
 	for _, s := range sets.All {

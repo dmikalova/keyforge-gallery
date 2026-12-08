@@ -49,6 +49,9 @@ const (
 	FlagEvilTwin      = "eviltwin"
 	// FlagNote marks a card with a note (card.Note).
 	FlagNote = "note"
+	// FlagPacket marks a card that is part of a Menagerie packet
+	// (CardPackets).
+	FlagPacket = "packet"
 )
 
 // The directives.
@@ -69,6 +72,9 @@ var sortKeys = []string{
 
 // FieldNote is the field of the note text of a card.
 const FieldNote = "note"
+
+// FieldPacket is the field of the Menagerie packets of a card (CardPackets).
+const FieldPacket = "packet"
 
 // FieldGroup is the field of the groups of the cards without a house.
 const FieldGroup = "group"
@@ -181,6 +187,21 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			Strings: func(en *Entry) []string { return en.Card.Traits },
 		},
 		{
+			// A packet name is matched in the enum form: packet:bot-team and
+			// packet:"Bot Team" are one value.
+			Name: FieldPacket, Kind: query.KindEnum, Values: e.packetNames(),
+			Strings: func(en *Entry) []string {
+				ps := e.packets[en.Card.Title]
+
+				out := make([]string, len(ps))
+				for i, p := range ps {
+					out[i] = p.Name
+				}
+
+				return out
+			},
+		},
+		{
 			Name: query.NumberField, Kind: query.KindNumber,
 			Numbers: func(en *Entry) []query.Num {
 				out := make([]query.Num, len(en.Printings))
@@ -289,8 +310,11 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 			)
 		}},
 		{Name: FlagNote, Test: func(en *Entry) bool { return len(en.Card.Notes) > 0 }},
+		{Name: FlagPacket, Test: func(en *Entry) bool { return len(e.packets[en.Card.Title]) > 0 }},
 	}
-	known := []string{FlagAnomaly, FlagReprint, FlagChanged, FlagMVError, FlagNote}
+	known := []string{
+		FlagAnomaly, FlagReprint, FlagChanged, FlagMVError, FlagNote, FlagPacket,
+	}
 
 	for _, name := range []string{
 		FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,

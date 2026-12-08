@@ -78,6 +78,7 @@ var flagNames = map[string]string{
 	FlagChanged:       "Text Changed",
 	FlagMVError:       "Master Vault error",
 	FlagNote:          "Has a note",
+	FlagPacket:        "Menagerie packet",
 	"copies2":         "Always 2+ copies",
 	"copies3":         "Always 3+ copies",
 }
