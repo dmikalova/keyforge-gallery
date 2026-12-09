@@ -26,6 +26,7 @@ templ SyntaxContent() {
 					@row("not a, -a", "The term does not match.")
 					@row("( )", "Group terms: (h:dis or h:mars) t:action.")
 					@row("\"steal 2\"", "An exact phrase.")
+					@row("n:scrivener favian", "The bare words right after a name term are part of the name: name:\"scrivener favian\". A bare word after another term searches on its own.")
 					@row("p>=3, p:2..4", "Compare a number with = != < <= > >=, or give a range.")
 					@row("k:assault>=2, k:assault:2..4", "Compare the number of a keyword or an enhance icon.")
 					@row("k:assault=0, k:assault<2", "A card without the keyword has the value 0, so these find the cards without assault too. k:assault alone, >0, and !=0 find the cards with it. A keyword without a number, such as elusive, counts as 1.")
@@ -39,7 +40,7 @@ templ SyntaxContent() {
 				</tbody>
 			</table>
 			<h2>The search bar</h2>
-			<p>The results change as you type. Click the search bar to see every field. After <code>field:</code>, the list shows the values of the field. After a field or a keyword that takes a number, such as <code>power:</code> or <code>keyword:assault</code>, the list shows the comparisons = != &lt; &lt;= &gt; &gt;= and the range form. The list completes the word at the caret, also in the middle of the query. Use the arrow keys to choose, Tab or Enter to take a suggestion, and Esc to close the list. Enter without a chosen suggestion runs the query. A click on a value in the side panel adds its term. The side panel marks each value that the query filters on, in any spelling: h:dis and house:Dis mark Dis, and s:wc, set:worldscollide, and set:"Worlds Collide" mark Worlds Collide. A click on a marked value removes that filter, or only that value from a comma list. A value that the query excludes, such as -h:dis, is struck through, and a click removes the exclusion.</p>
+			<p>The results change as you type. Click the search bar to see every field. After <code>field:</code>, the list shows the values of the field. After a field or a keyword that takes a number, such as <code>power:</code> or <code>keyword:assault</code>, the list shows the comparisons = != &lt; &lt;= &gt; &gt;= and the range form. The list completes the word at the caret, also in the middle of the query. Use the arrow keys to choose, Tab or Enter to take a suggestion, and Esc to close the list. Enter without a chosen suggestion runs the query. Enter also writes the query in full: the full field names, the set slugs, and an <code>and</code> between the terms. <code>s:men n:scrivener</code> becomes <code>set:menagerie and name:scrivener</code>. Enter fixes a space after the colon (<code>set: men</code>), a missing <code>)</code> at the end, an extra <code>)</code>, and an extra comma in a list. A click on a value in the side panel adds its term. The side panel marks each value that the query filters on, in any spelling: h:dis and house:Dis mark Dis, and s:wc, set:worldscollide, and set:"Worlds Collide" mark Worlds Collide. A click on a marked value removes that filter, or only that value from a comma list. A value that the query excludes, such as -h:dis, is struck through, and a click removes the exclusion.</p>
 			<h2>Fields</h2>
 			<table>
 				<thead><tr><th>Field</th><th>Alias</th><th>Example</th><th>Notes</th></tr></thead>

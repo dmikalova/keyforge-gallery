@@ -255,5 +255,5 @@ func (e *Engine) SetSort(src, value string) string {
 		terms = append(terms, DirSort+":"+value)
 	}
 
-	return strings.Join(terms, " ")
+	return e.canonical(JoinTerms(terms))
 }

@@ -111,11 +111,11 @@ func oneField(or *query.Or) bool {
 // without returns the query without top-level node i, or without child j
 // of the comma list or the OR group at node i.
 func (f *Filters) without(i, j int) string {
-	var parts []string
+	var nodes []query.Node
 
 	for k, n := range f.nodes {
 		if k != i {
-			parts = append(parts, nodeString(n))
+			nodes = append(nodes, n)
 			continue
 		}
 
@@ -124,15 +124,21 @@ func (f *Filters) without(i, j int) string {
 		}
 
 		if rest := withoutListValue(n, j); rest != nil {
-			parts = append(parts, nodeString(rest))
+			nodes = append(nodes, rest)
 		}
 	}
 
-	for _, d := range f.dirs {
-		parts = append(parts, (&query.Query{Directives: []query.Directive{d}}).String())
+	q := &query.Query{Directives: f.dirs}
+
+	switch len(nodes) {
+	case 0:
+	case 1:
+		q.Root = plainQuotes(nodes[0])
+	default:
+		q.Root = plainQuotes(&query.And{Children: nodes})
 	}
 
-	return strings.Join(parts, " ")
+	return q.String()
 }
 
 // withoutListValue returns a comma list or an OR group (maybe negated)
@@ -172,18 +178,6 @@ func withoutListValue(n query.Node, j int) query.Node {
 	}
 
 	return out
-}
-
-// nodeString writes one top-level node. An OR that is not a comma list
-// keeps its parentheses, so that the joined parts keep their meaning.
-func nodeString(n query.Node) string {
-	n = plainQuotes(n)
-	s := (&query.Query{Root: n}).String()
-	if or, ok := n.(*query.Or); ok && (!or.List || strings.Contains(s, " or ")) {
-		s = "(" + s + ")"
-	}
-
-	return s
 }
 
 // numberFields are the facet fields with numbers.

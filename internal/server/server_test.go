@@ -215,7 +215,7 @@ func TestSyntaxAndHealth(t *testing.T) {
 
 func TestSearchBarIsPlainText(t *testing.T) {
 	body := get(t, handler(t), "/?q="+url.QueryEscape("n:troll h:brobnar")).Body.String()
-	if !strings.Contains(body, `value="name:troll house:brobnar"`) {
+	if !strings.Contains(body, `value="name:troll and house:brobnar"`) {
 		t.Error("the search bar does not hold the query text")
 	}
 

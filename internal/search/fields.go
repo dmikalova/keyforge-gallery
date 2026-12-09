@@ -98,9 +98,15 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 	}
 
 	var setValues []string
+	var setGroups [][]string
+
 	for _, s := range e.sets {
 		setValues = append(setValues, s.Code, s.Slug, s.Name)
+		setGroups = append(setGroups, []string{s.Slug, s.Code, s.Name})
 	}
+
+	// The canonical form writes a set by its slug: set:men is set:menagerie.
+	setCanon := query.CanonOf(setGroups...)
 
 	setNames := func(slug string) []string {
 		if s, ok := e.SetOf(slug); ok {
@@ -154,13 +160,13 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			},
 		},
 		{
-			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues,
+			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
 			Strings: func(en *Entry) []string {
 				return each(en, func(p *card.Printing) []string { return setNames(p.Set) })
 			},
 		},
 		{
-			Name: "first", Kind: query.KindEnum, Values: setValues,
+			Name: "first", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
 			Strings: func(en *Entry) []string { return setNames(en.FirstSet) },
 		},
 		{

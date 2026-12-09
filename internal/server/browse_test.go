@@ -25,7 +25,7 @@ func TestBrowsePages(t *testing.T) {
 	}{
 		{"/house/dis", "house:dis", "Dis cards", " in "},
 		{"/house/staralliance", "house:staralliance", "Star Alliance cards", " in "},
-		{"/set/grimreminders", "set:gr", "Grim Reminders cards", " house"},
+		{"/set/grimreminders", "set:grimreminders", "Grim Reminders cards", " house"},
 		{"/type/creature", "type:creature", "Creature cards", " houses and "},
 		{"/rarity/rare", "rarity:rare", "Rare cards", " houses and "},
 	} {

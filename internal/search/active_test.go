@@ -29,7 +29,7 @@ func TestFiltersState(t *testing.T) {
 			"house",
 			"logos",
 			StateActive,
-			"house:dis,mars type:creature",
+			"house:dis,mars and type:creature",
 		},
 		// A negated term is excluded; the removal drops the negation.
 		{"-h:dis t:action", "house", "dis", StateExcluded, "type:action"},
@@ -65,7 +65,7 @@ func TestFiltersState(t *testing.T) {
 			"house",
 			"mars",
 			StateActive,
-			"(house:dis or house:logos) type:action",
+			"(house:dis or house:logos) and type:action",
 		},
 	}
 	for _, c := range cases {
@@ -92,7 +92,7 @@ func TestToggleRemovesAnySpelling(t *testing.T) {
 		{`set:"Worlds Collide" -h:dis`, "h:dis", "set:worldscollide"},
 		{"house:dis,logos", "h:dis", "house:logos"},
 		{"-h:dis", "h:dis", ""},
-		{"t:action", "h:dis", "type:action house:dis"},
+		{"t:action", "h:dis", "type:action and house:dis"},
 	}
 	for _, c := range cases {
 		if got := e.Toggle(c.q, c.term); got != c.want {
@@ -105,7 +105,7 @@ func TestToggleExcludes(t *testing.T) {
 	e := engine(t)
 	cases := []struct{ q, term, want string }{
 		{"", "-h:dis", "-house:dis"},
-		{"house:dis type:creature", "-h:dis", "type:creature -house:dis"},
+		{"house:dis type:creature", "-h:dis", "type:creature and -house:dis"},
 		{"-house:dis type:creature", "-house:dis", "type:creature"},
 		{"k:assault>=2", "-keyword:assault=2", "-keyword:assault=2"},
 	}

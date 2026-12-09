@@ -45,7 +45,21 @@ func TestLiveOperations(t *testing.T) {
 		{
 			name: "enter writes the canonical query", target: "/results?op=commit",
 			q:    "h:brobnar   p>=5",
-			want: []string{"datastar-patch-signals", `"q":"house:brobnar power\u003e=5"`},
+			want: []string{"datastar-patch-signals", `"q":"house:brobnar and power\u003e=5"`},
+		},
+		{
+			name: "enter writes the fixes of a typed query", target: "/results?op=commit",
+			q: "set: mm name:scrivener favian (t:creature or t:action",
+			want: []string{
+				"datastar-patch-signals",
+				`"q":"set:massmutation and name:\"scrivener favian\" and ` +
+					`(type:creature or type:action)"`,
+			},
+		},
+		{
+			name: "enter drops an extra comma and an extra paren", target: "/results?op=commit",
+			q:    "is:anomaly,reprint,) p >= 3",
+			want: []string{"datastar-patch-signals", `"q":"is:anomaly,reprint and power\u003e=3"`},
 		},
 		{
 			name: "enter keeps a bad query as typed", target: "/results?op=commit",
@@ -62,7 +76,7 @@ func TestLiveOperations(t *testing.T) {
 		{
 			name: "a facet click adds a term", target: "/results?op=toggle&term=k%3Aelusive",
 			q:    "house:brobnar",
-			want: []string{`"q":"house:brobnar keyword:elusive"`},
+			want: []string{`"q":"house:brobnar and keyword:elusive"`},
 		},
 	}
 

@@ -10,8 +10,7 @@ import (
 
 // Terms returns the top-level terms of a query in canonical form: each
 // child of the top AND (a term, a negated term, a comma list, or a group in
-// parentheses), then each directive. Joined with spaces, the terms are the
-// canonical query. The facets use them to add and remove a term.
+// parentheses), then each directive. JoinTerms joins them into the query. The facets use them to add and remove a term.
 func (e *Engine) Terms(src string) ([]string, error) {
 	q, err := e.Parse(src)
 	if err != nil {
@@ -42,6 +41,13 @@ func (e *Engine) Terms(src string) ([]string, error) {
 	}
 
 	return out, nil
+}
+
+// JoinTerms joins the terms of Terms into one query. The "and" keeps
+// each term apart: a bare word after a name term joins the name
+// (query.Parse), and "name:a and b" is not `name:"a b"`.
+func JoinTerms(terms []string) string {
+	return strings.Join(terms, " and ")
 }
 
 // canonical returns the canonical form of one term, or the term as written
@@ -93,10 +99,10 @@ func (e *Engine) Toggle(src, term string) string {
 
 	t := e.canonical(term)
 	if i := slices.Index(terms, t); i >= 0 {
-		return strings.Join(slices.Delete(terms, i, i+1), " ")
+		return e.canonical(JoinTerms(slices.Delete(terms, i, i+1)))
 	}
 
-	return strings.Join(append(terms, t), " ")
+	return e.canonical(JoinTerms(append(terms, t)))
 }
 
 // Card returns the card with the ID, or nil.

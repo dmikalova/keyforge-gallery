@@ -56,14 +56,16 @@ func (s *Server) apply(op string, r *http.Request, sig barSignals) barState {
 }
 
 // canonical returns the canonical form of the query, or the query if it
-// does not parse.
+// does not parse. It is the rewrite that Enter shows in the search bar:
+// the full field names and set slugs, an explicit "and", and the fixes of
+// the query package (query.Parse).
 func canonical(e *search.Engine, q string) string {
-	terms, err := e.Terms(q)
+	parsed, err := e.Parse(q)
 	if err != nil {
 		return strings.TrimSpace(q)
 	}
 
-	return strings.Join(terms, " ")
+	return parsed.String()
 }
 
 // live runs one search bar operation and sends the new results, the

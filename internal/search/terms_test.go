@@ -16,13 +16,13 @@ func TestTerms(t *testing.T) {
 		want []string
 	}{
 		{"", nil},
-		{"h:dis  -s:wc troll", []string{"house:dis", "-set:wc", "troll"}},
+		{"h:dis  -s:wc troll", []string{"house:dis", "-set:worldscollide", "troll"}},
 		{
 			"(h:dis or h:logos) p>=3 sort:power",
 			[]string{"(house:dis or house:logos)", "power>=3", "sort:power"},
 		},
 		{"h:dis or h:logos", []string{"house:dis or house:logos"}},
-		{"s:aoa,wc", []string{"set:aoa,wc"}},
+		{"s:aoa,wc", []string{"set:ageofascension,worldscollide"}},
 	}
 	for _, c := range cases {
 		got, err := e.Terms(c.q)
@@ -44,7 +44,7 @@ func TestToggle(t *testing.T) {
 		{"", "h:dis", "house:dis"},
 		{"h:dis p>=3", "h:dis", "power>=3"},
 		{"house:dis", "h:dis", ""},
-		{"p>=3", "h:dis", "power>=3 house:dis"},
+		{"p>=3", "h:dis", "power>=3 and house:dis"},
 		{"h:", "h:dis", "h: h:dis"},
 		{"is:skybeast", "is:skybeast", ""},
 		{"is:houseless", "is:houseless", ""},
@@ -54,7 +54,7 @@ func TestToggle(t *testing.T) {
 		{
 			"(is:skybeast or is:houseless or is:gigantic) p>=3",
 			"is:houseless",
-			"(is:skybeast or is:gigantic) power>=3",
+			"(is:skybeast or is:gigantic) and power>=3",
 		},
 	}
 	for _, c := range cases {
