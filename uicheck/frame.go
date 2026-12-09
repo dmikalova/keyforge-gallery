@@ -85,9 +85,17 @@ func (c *checker) header() {
 	)
 	c.expect(
 		"desk header shows the page icons and the help",
-		icons == "random,dl,mk-help-btn",
+		icons == "random,mk-help-btn",
 		icons,
 	)
+
+	c.click("#mk-menu-button")
+	c.wait(300 * time.Millisecond)
+	desk := c.eval(
+		`[...document.querySelectorAll('#mk-menu .mk-item')].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()).join('|')`,
+	)
+	c.expect("desk menu holds the download", strings.HasPrefix(desk, "Download JSON|"), desk)
+	c.eval(`(() => { document.getElementById('mk-menu').hidePopover(); return '' })()`)
 
 	c.must(chromedp.Run(c.ctx, emulation.SetDeviceMetricsOverride(700, c.w.h, 1, false)))
 	c.wait(300 * time.Millisecond)

@@ -72,35 +72,11 @@ func (e *Engine) Completions() Completions {
 		case f.Name == DirSort:
 			cf.Values, cf.List = sortKeys, true
 		case f.Name == "set" || f.Name == "first":
-			cf.Labels = map[string]string{}
-
-			for _, s := range e.sets {
-				code := strings.ToLower(s.Code)
-				cf.Values = append(cf.Values, code)
-				cf.Labels[code] = s.Name
-			}
-
-			cf.List = true
+			cf.Values, cf.Labels, cf.List = e.setValues()
+		case f.Name == FieldLanguage:
+			cf.Values, cf.List = languageValuesNamed(), true
 		case f.Kind == query.KindEnum || f.Kind == query.KindFlag || f.Kind == query.KindKeyed:
-			for _, v := range f.Values {
-				n := query.Normalize(v)
-				// The factions of a house (Elders) are not offered: the site
-				// shows them as their house.
-				if _, faction := HouseParents[n]; faction && f.Name == "house" {
-					continue
-				}
-
-				cf.Values = append(cf.Values, n)
-
-				if label := e.valueLabel(f.Name, v); label != n {
-					if cf.Labels == nil {
-						cf.Labels = map[string]string{}
-					}
-
-					cf.Labels[n] = label
-				}
-			}
-
+			cf.Values, cf.Labels = e.enumValues(f)
 			cf.List = true
 		case f.Kind == query.KindDirective:
 			cf.Values = f.Values
@@ -224,4 +200,61 @@ func (e *Engine) artistValues() ([]string, map[string]string) {
 type CompleteIcon struct {
 	URL  string `json:"url"`
 	Mask bool   `json:"mask,omitempty"`
+}
+
+// setValues returns the set codes and their names.
+func (e *Engine) setValues() ([]string, map[string]string, bool) {
+	values := make([]string, 0, len(e.sets))
+	labels := map[string]string{}
+
+	for _, s := range e.sets {
+		code := strings.ToLower(s.Code)
+		values = append(values, code)
+		labels[code] = s.Name
+	}
+
+	return values, labels, true
+}
+
+// languageValuesNamed returns the English language names (lang:russian). The
+// tags (lang:ru) still work, but the bar does not offer them.
+func languageValuesNamed() []string {
+	names := languageList()
+	values := make([]string, 0, len(names))
+
+	for _, n := range names {
+		values = append(values, query.Normalize(n))
+	}
+
+	return values
+}
+
+// enumValues returns the values of a field and the labels that differ from
+// them.
+func (e *Engine) enumValues(f query.FieldInfo) ([]string, map[string]string) {
+	var (
+		values []string
+		labels map[string]string
+	)
+
+	for _, v := range f.Values {
+		n := query.Normalize(v)
+		// The factions of a house (Elders) are not offered: the site shows
+		// them as their house.
+		if _, faction := HouseParents[n]; faction && f.Name == "house" {
+			continue
+		}
+
+		values = append(values, n)
+
+		if label := e.valueLabel(f.Name, v); label != n {
+			if labels == nil {
+				labels = map[string]string{}
+			}
+
+			labels[n] = label
+		}
+	}
+
+	return values, labels
 }

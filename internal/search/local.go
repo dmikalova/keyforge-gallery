@@ -66,8 +66,21 @@ var languageNames = map[string]string{
 	"zh-hant": "Traditional Chinese",
 }
 
-// languageValues are the values of the language field, for the
-// completion: each tag and its English name, English first.
+// languageList returns the English names of the languages, English first,
+// then by tag.
+func languageList() []string {
+	var out []string
+
+	v := languageValues()
+	for i := 1; i < len(v); i += 2 {
+		out = append(out, v[i])
+	}
+
+	return out
+}
+
+// languageValues are the values of the language field: each tag and its
+// English name, English first.
 func languageValues() []string {
 	tags := make([]string, 0, len(languageNames))
 	for t := range languageNames {

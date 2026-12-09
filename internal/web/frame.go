@@ -105,13 +105,14 @@ func randomAction(live bool) layout.Action {
 // downloadAction downloads the results of a query as JSON.
 func downloadAction(q string) layout.Action {
 	return layout.Action{
-		ID:     "dl",
-		ItemID: "dl-item",
-		Label:  "Download JSON",
-		Title:  "Download the results as JSON",
-		Icon:   downloadIcon(),
-		Href:   JSONURL(q),
-		Attrs:  templ.Attributes{"rel": "nofollow", "download": "cards.json"},
+		ID:       "dl",
+		ItemID:   "dl-item",
+		Label:    "Download JSON",
+		Title:    "Download the results as JSON",
+		Icon:     downloadIcon(),
+		Href:     JSONURL(q),
+		Attrs:    templ.Attributes{"rel": "nofollow", "download": "cards.json"},
+		MenuOnly: true,
 	}
 }
 
