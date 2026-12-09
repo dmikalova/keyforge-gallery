@@ -94,3 +94,30 @@ func localPrint(c *card.Card, shown int, t locale.Text) int {
 
 	return shown
 }
+
+// imageText returns the language of the card images of a query: the one
+// language of its language terms (search.Language), such as Russian for
+// lang:ru, or else the language of the page t.
+func (s *Server) imageText(q string, t locale.Text) locale.Text {
+	tag := search.Language(q)
+	if tag == "" {
+		return t
+	}
+
+	cat := s.src.Locales()
+	for _, l := range cat.Languages() {
+		if strings.EqualFold(l.Code, tag) {
+			return cat.Text(l.Code)
+		}
+	}
+
+	return locale.Text{}
+}
+
+// localizeImages puts the images of the language it in the tiles when it is
+// not the language t of the page.
+func localizeImages(tiles []web.Tile, it, t locale.Text, find web.Lookup) {
+	if it.Tag() != t.Tag() {
+		web.LocalizeImages(tiles, it, find)
+	}
+}

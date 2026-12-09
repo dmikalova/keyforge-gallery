@@ -220,6 +220,8 @@ main {
   pointer-events: none;
 }
 
+/* The card view is a modal (aria-modal): while it shows, the scroll lock of
+   mklv-ui (ui.js) holds the page still. */
 .zoom {
   position: fixed;
   inset: var(--mk-top, 0px) 0 0 0;
@@ -229,34 +231,8 @@ main {
   justify-content: center;
   padding: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 10;
-}
-
-/* An open card view holds the page still: a drag on the
-   backdrop does not scroll the cards under it. */
-html:has(.zoom:not([hidden])) {
-  overflow: hidden;
-}
-
-/* On a touch screen, overflow: hidden on the page can stop a one-finger pan
-   of a pinch-zoomed page. There the card view holds the page by itself: it
-   always scrolls by at least 1px (the ::after spacer), and the overscroll
-   stays in it, so a drag does not move the cards under it. */
-@media (pointer: coarse) {
-  html:has(.zoom:not([hidden])) {
-    overflow: visible;
-  }
-
-  .zoom {
-    overscroll-behavior: contain;
-  }
-
-  .zoom::after {
-    content: "";
-    flex: none;
-    width: 0;
-    height: calc(100% + 1px);
-  }
 }
 
 .zoom[hidden] {

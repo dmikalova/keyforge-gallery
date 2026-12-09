@@ -267,7 +267,7 @@ func (s *Server) queryPage(
 
 	at, _ := strconv.Atoi(r.URL.Query().Get("at"))
 
-	res, err := e.SearchPrefer(q, prefer(t))
+	res, err := e.SearchPrefer(q, prefer(s.imageText(q, t)))
 	if errors.Is(err, search.ErrNoSeed) {
 		http.Redirect(w, r, web.SearchURL(search.WithSeed(q, s.seed())), http.StatusSeeOther)
 
@@ -303,6 +303,7 @@ func (s *Server) results(
 	first := res.Items[:web.FirstCount(at, len(res.Items))]
 	tiles := web.NewTiles(first, 0)
 	web.LocalizeTiles(tiles, t, s.src.Engine().Card)
+	localizeImages(tiles, s.imageText(q, t), t, s.src.Engine().Card)
 
 	return web.Results{
 		Count:  len(res.Items),
@@ -346,7 +347,7 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := s.src.Engine().SearchPrefer(q, prefer(t))
+	res, err := s.src.Engine().SearchPrefer(q, prefer(s.imageText(q, t)))
 	if err != nil {
 		http.Error(w, "bad query", http.StatusBadRequest)
 
@@ -357,6 +358,7 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request) {
 	end := min(offset+web.BatchSize, len(res.Items))
 	tiles := web.NewTiles(res.Items[offset:end], offset)
 	web.LocalizeTiles(tiles, t, s.src.Engine().Card)
+	localizeImages(tiles, s.imageText(q, t), t, s.src.Engine().Card)
 
 	sse := datastar.NewSSE(w, r)
 	if err := sse.PatchElementTempl(

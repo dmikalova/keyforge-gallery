@@ -83,11 +83,11 @@ func (s *Server) live(w http.ResponseWriter, r *http.Request) {
 	e := s.src.Engine()
 	q := b.q
 
-	res, err := e.SearchPrefer(q, prefer(t))
+	res, err := e.SearchPrefer(q, prefer(s.imageText(q, t)))
 	if errors.Is(err, search.ErrNoSeed) {
 		b = barState{q: canonical(e, search.WithSeed(q, s.seed()))}
 		q = b.q
-		res, err = e.SearchPrefer(q, prefer(t))
+		res, err = e.SearchPrefer(q, prefer(s.imageText(q, t)))
 	}
 
 	sse := datastar.NewSSE(w, r)
@@ -175,7 +175,7 @@ func (s *Server) cardView(w http.ResponseWriter, r *http.Request) {
 	_ = datastar.ReadSignals(r, &sig)
 
 	if r.URL.Query().Get("random") != "" {
-		res, err := e.SearchPrefer(sig.Q, prefer(t))
+		res, err := e.SearchPrefer(sig.Q, prefer(s.imageText(sig.Q, t)))
 		if err != nil || len(res.Items) == 0 {
 			res, err = e.Search("")
 		}

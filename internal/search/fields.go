@@ -252,9 +252,9 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			Strings: e.artists,
 		},
 		{
-			// The languages of each printing (Engine.languages). The values are
-			// open: the loaded languages change without a new engine.
-			Name: FieldLanguage, Alias: "lang", Kind: query.KindEnum,
+			// The languages of each printing (Engine.languages): a tag or an
+			// English name, such as lang:ru or lang:russian.
+			Name: FieldLanguage, Alias: "lang", Kind: query.KindEnum, Values: languageValues(),
 			Strings: e.languages,
 		},
 		{

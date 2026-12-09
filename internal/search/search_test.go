@@ -416,10 +416,13 @@ func TestLanguage(t *testing.T) {
 	}})
 
 	for q, want := range map[string][]string{
-		"lang:ru":            {"1-2-punch-brobnar"},
-		"language:zh-hans":   {"3ll-i0t-staralliance"},
-		"lang:zhhans":        {"3ll-i0t-staralliance"},
-		"lang:de or lang:ru": {"1-2-punch-brobnar", "3ll-i0t-staralliance"},
+		"lang:ru":                     {"1-2-punch-brobnar"},
+		"language:zh-hans":            {"3ll-i0t-staralliance"},
+		"lang:zhhans":                 {"3ll-i0t-staralliance"},
+		"lang:de or lang:ru":          {"1-2-punch-brobnar", "3ll-i0t-staralliance"},
+		"lang:russian":                {"1-2-punch-brobnar"},
+		`lang:"simplified chinese"`:   {"3ll-i0t-staralliance"},
+		"language:simplified-chinese": {"3ll-i0t-staralliance"},
 	} {
 		r, err := e.Search(q)
 		if err != nil {
@@ -440,5 +443,27 @@ func TestLanguage(t *testing.T) {
 
 	if len(r.Items) < 3 {
 		t.Errorf("lang:en = %d cards, want every card", len(r.Items))
+	}
+}
+
+// TestLanguageOf checks the language of the language terms of a query.
+func TestLanguageOf(t *testing.T) {
+	t.Parallel()
+
+	for q, want := range map[string]string{
+		"":                                "",
+		"lang:ru":                         "ru",
+		"h:dis LANG:Russian":              "ru",
+		`(language:"Simplified Chinese")`: "zh-hans",
+		"lang:zhhant":                     "zh-hant",
+		"lang:ru or lang:de":              "",
+		"lang:ru lang:russian":            "ru",
+		"-lang:ru":                        "",
+		"lang:klingon":                    "",
+		"name:slang:ru":                   "",
+	} {
+		if got := Language(q); got != want {
+			t.Errorf("Language(%q) = %q, want %q", q, got, want)
+		}
 	}
 }

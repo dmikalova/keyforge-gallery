@@ -460,20 +460,36 @@ func (c *checker) cardViewHoldsScroll() {
 	after := c.eval(`String(window.scrollY)`)
 	c.expect("card view holds the page", before == after && before != "0", before+" then "+after)
 
-	// On a touch screen the page is not locked with overflow: hidden, which
-	// can stop a one-finger pan of a pinch-zoomed page. The card view holds
-	// the page by itself: it can always scroll, and its overscroll stays in
-	// it.
+	// On a touch screen the scroll lock of mklv-ui also holds the page: a
+	// drag on the card view does not move the cards under it.
 	if c.w.mobile {
 		c.must(chromedp.Run(c.ctx, emulation.SetTouchEmulationEnabled(true)))
 		c.wait(300 * time.Millisecond)
 		got := c.eval(
-			`(() => { const z = getComputedStyle(document.getElementById('zoom')); const zoom = document.getElementById('zoom'); return [matchMedia('(pointer: coarse)').matches, getComputedStyle(document.documentElement).overflow, z.overscrollBehaviorY, zoom.scrollHeight > zoom.clientHeight].join(' ') })()`,
+			`[matchMedia('(pointer: coarse)').matches, getComputedStyle(document.documentElement).overflow, document.documentElement.classList.contains('mk-locked')].join(' ')`,
 		)
-		c.expect("touch: page not locked, card view contains its scroll",
-			got == "true visible contain true", got)
+		c.expect("touch: the page is locked",
+			got == "true hidden true", got)
+
+		before := c.eval(`String(window.scrollY)`)
+		x, y := 20.0, float64(c.w.h-40)
+		pt := func(y float64) []*input.TouchPoint { return []*input.TouchPoint{{X: x, Y: y}} }
+		c.must(chromedp.Run(c.ctx,
+			input.DispatchTouchEvent(input.TouchStart, pt(y)),
+			input.DispatchTouchEvent(input.TouchMove, pt(y-150)),
+			input.DispatchTouchEvent(input.TouchMove, pt(y-300)),
+			input.DispatchTouchEvent(input.TouchEnd, []*input.TouchPoint{}),
+		))
+		c.wait(600 * time.Millisecond)
+		after := c.eval(`String(window.scrollY)`)
+		c.expect(
+			"touch: a drag on the card view does not scroll the page",
+			before == after,
+			before+" then "+after,
+		)
 		c.must(chromedp.Run(c.ctx, emulation.SetTouchEmulationEnabled(false)))
 	}
+
 	c.setSlider(6)
 }
 

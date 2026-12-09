@@ -153,3 +153,29 @@ func TestSearchFindsTheGermanTitle(t *testing.T) {
 		t.Error("the German text does not find 1-2 Punch")
 	}
 }
+
+// TestLanguageQueryShowsItsImages checks that lang:de on an English page
+// shows the German image with the English title, and lang:en on a German
+// page shows the English image with the German title.
+func TestLanguageQueryShowsItsImages(t *testing.T) {
+	h := germanHandler(t)
+
+	body := get(t, h, "/?q="+url.QueryEscape("lang:german 1-2 punch")).Body.String()
+	if !strings.Contains(body, "images/cards/de/ageofascension/001.webp") {
+		t.Error("lang:german shows no German image")
+	}
+
+	if strings.Contains(body, "1-2-Faust im Gesicht") ||
+		!strings.Contains(body, `<html lang="en"`) {
+		t.Error("lang:german changes the language of the page")
+	}
+
+	body = get(t, h, "/?lang=de&q="+url.QueryEscape("lang:en 1-2 punch")).Body.String()
+	if strings.Contains(body, "images/cards/de/ageofascension/001.webp") {
+		t.Error("lang:en on a German page shows the German image")
+	}
+
+	if !strings.Contains(body, "1-2-Faust im Gesicht") {
+		t.Error("lang:en on a German page loses the German title")
+	}
+}

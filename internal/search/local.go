@@ -1,6 +1,8 @@
 package search
 
 import (
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
@@ -46,26 +48,116 @@ func (e *Engine) localTexts(id string) []string {
 	return nil
 }
 
-// languages returns the language tags of each printing of the entry, in
-// lowercase: "en" and each language with a translation of the printing.
-// "zh-hans" also comes as "zhhans", the Master Vault code.
+// languageNames are the English names of the Master Vault languages, by
+// tag in lowercase. language:russian is language:ru.
+var languageNames = map[string]string{
+	"en":      "English",
+	"de":      "German",
+	"es":      "Spanish",
+	"fr":      "French",
+	"it":      "Italian",
+	"ko":      "Korean",
+	"pl":      "Polish",
+	"pt":      "Portuguese",
+	"ru":      "Russian",
+	"th":      "Thai",
+	"vi":      "Vietnamese",
+	"zh-hans": "Simplified Chinese",
+	"zh-hant": "Traditional Chinese",
+}
+
+// languageValues are the values of the language field, for the
+// completion: each tag and its English name, English first.
+func languageValues() []string {
+	tags := make([]string, 0, len(languageNames))
+	for t := range languageNames {
+		if t != "en" {
+			tags = append(tags, t)
+		}
+	}
+
+	slices.Sort(tags)
+
+	out := []string{"en", languageNames["en"]}
+	for _, t := range tags {
+		out = append(out, t, languageNames[t])
+	}
+
+	return out
+}
+
+// languageForms returns the forms of a language tag in lowercase: the tag,
+// the tag without the hyphen (the Master Vault code, such as "zhhans") and
+// the English name.
+func languageForms(tag string) []string {
+	t := strings.ToLower(tag)
+	out := []string{t}
+
+	if c := strings.ReplaceAll(t, "-", ""); c != t {
+		out = append(out, c)
+	}
+
+	if n, ok := languageNames[t]; ok {
+		out = append(out, n)
+	}
+
+	return out
+}
+
+// languages returns the language forms (languageForms) of each printing of
+// the entry: English and each language with a translation of the printing.
 func (e *Engine) languages(en *Entry) []string {
 	l := e.local.Load()
 
 	return each(en, func(p *card.Printing) []string {
-		out := []string{"en"}
+		out := languageForms("en")
 		if l == nil {
 			return out
 		}
 
 		for _, tag := range l.Langs[en.Card.ID][p.Key()] {
-			t := strings.ToLower(tag)
-			out = append(out, t)
-			if c := strings.ReplaceAll(t, "-", ""); c != t {
-				out = append(out, c)
-			}
+			out = append(out, languageForms(tag)...)
 		}
 
 		return out
 	})
+}
+
+// languageTerm is a language term of a query, such as lang:ru or
+// language:"simplified chinese". A negated term (-lang:ru) does not match.
+var languageTerm = regexp.MustCompile(`(?i)(?:^|[\s(])(?:lang|language)[:=]("[^"]*"|[^\s()]+)`)
+
+// Language returns the language of the language terms of a query, as a
+// tag in lowercase, such as "ru" for lang:ru or lang:russian. It gives ""
+// for a query without a language term, or with two languages.
+func Language(q string) string {
+	tag := ""
+
+	for _, m := range languageTerm.FindAllStringSubmatch(q, -1) {
+		t := languageTag(strings.Trim(m[1], `"`))
+		if t == "" || (tag != "" && t != tag) {
+			return ""
+		}
+
+		tag = t
+	}
+
+	return tag
+}
+
+// languageTag returns the tag of a language value: a tag, a Master Vault
+// code or an English name, in any case. An unknown value gives "".
+func languageTag(v string) string {
+	norm := func(s string) string {
+		return strings.NewReplacer("-", " ", "_", " ").Replace(strings.ToLower(s))
+	}
+
+	v = norm(v)
+	for t, name := range languageNames {
+		if v == norm(t) || v == strings.ReplaceAll(t, "-", "") || v == norm(name) {
+			return t
+		}
+	}
+
+	return ""
 }

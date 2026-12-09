@@ -194,3 +194,22 @@ func (l Lang) localize(p *layout.Page) {
 
 	p.Path = l.Setting.URL(u, l.Code)
 }
+
+// LocalizeImages puts the images of a language in the tiles, and keeps
+// their titles. A query for a language (lang:ru) shows the images of that
+// language in the language of the page. English (lang:en) gives the
+// English images.
+func LocalizeImages(tiles []Tile, t locale.Text, find Lookup) {
+	for i := range tiles {
+		c := find(tiles[i].ID)
+		if c == nil {
+			continue
+		}
+
+		if p := tiles[i].Print; t.English() && p >= 0 && p < len(c.Printings) {
+			tiles[i].Image = catalog.ImageURL(c.Printings[p].Image)
+		} else if l := t.Printing(c, tiles[i].Print); l.Image != "" {
+			tiles[i].Image = catalog.ImageURL(l.Image)
+		}
+	}
+}

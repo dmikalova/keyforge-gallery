@@ -81,9 +81,13 @@ func (c *checker) header() {
 	}
 
 	icons := c.eval(
-		`[...document.querySelectorAll('.mk-actions .mk-icon-btn')].filter(e => e.offsetParent !== null).map(e => e.id).join(',')`,
+		`[...document.querySelectorAll('.mk-actions .mk-icon-btn')].filter(e => e.offsetParent !== null).map(e => e.id || e.className.split(' ').pop()).join(',')`,
 	)
-	c.expect("desk header shows the page icons", icons == "random,dl", icons)
+	c.expect(
+		"desk header shows the page icons and the help",
+		icons == "random,dl,mk-help-btn",
+		icons,
+	)
 
 	c.must(chromedp.Run(c.ctx, emulation.SetDeviceMetricsOverride(700, c.w.h, 1, false)))
 	c.wait(300 * time.Millisecond)
@@ -189,8 +193,68 @@ func (c *checker) helpDialog() {
 		strings.HasPrefix(got, "true ") && got != "true 0",
 		got,
 	)
+
+	// The help is beside the page: the page is locked, and the search bar
+	// over the scrim takes a click and the keys.
+	c.wait(200 * time.Millisecond)
+	got = c.eval(`(() => {
+		const d = document.getElementById('mk-help');
+		const q = document.getElementById('q');
+		const r = q.getBoundingClientRect();
+		const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+		const html = document.documentElement.classList;
+		return [d.matches(':modal'), html.contains('mk-locked'), html.contains('mk-beside'), top === q].join(' ');
+	})()`)
+	c.expect("the help is beside the page, the page is locked, the bar takes a click",
+		got == "false true true true", got)
+	c.click("#q")
+	c.must(chromedp.Run(c.ctx, chromedp.SendKeys("#q", "h:dis")))
+	c.wait(1800 * time.Millisecond)
+	got = c.eval(
+		`document.getElementById('mk-help').open + ' ' + document.getElementById('q').value`,
+	)
+	c.expect("the bar takes the keys while the help is open", got == "true h:dis", got)
 	c.shot("help")
-	c.eval(`(() => { document.getElementById('mk-help').close(); return '' })()`)
+
+	// Esc closes the help and unlocks the page.
+	c.eval(
+		`(() => { document.getElementById('q').dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); return '' })()`,
+	)
+	c.wait(200 * time.Millisecond)
+	got = c.eval(
+		`document.getElementById('mk-help').open + ' ' + document.documentElement.classList.contains('mk-locked')`,
+	)
+	c.expect("Esc closes the help and unlocks the page", got == "false false", got)
+
+	// On a wide screen the ? button in the header opens the help, and the
+	// menu has no help item. On a phone the menu has it.
+	got = c.eval(`(() => {
+		const b = document.querySelector('.mk-help-btn');
+		const item = document.querySelector('#mk-menu .mk-beside-item');
+		return [b && b.checkVisibility(), item && getComputedStyle(item).display !== 'none'].join(' ');
+	})()`)
+	want := "true false"
+	if c.w.mobile {
+		want = "false true"
+	}
+	c.expect("the ? button shows where there is room, else the menu item", got == want, got)
+	if !c.w.mobile {
+		c.click(".mk-help-btn")
+		c.wait(200 * time.Millisecond)
+		c.expect(
+			"the ? button opens the help",
+			c.eval(`String(document.getElementById('mk-help').open)`) == "true",
+			"closed",
+		)
+		c.click(".mk-help-btn")
+		c.wait(200 * time.Millisecond)
+		c.expect(
+			"the ? button closes the help",
+			c.eval(`String(document.getElementById('mk-help').open)`) == "false",
+			"open",
+		)
+	}
+	c.search("")
 }
 
 // modes renders the page in dark and in light with no cookie: the System
