@@ -25,7 +25,7 @@ type Entry struct {
 
 // printingFields are the fields that test a printing, not the card.
 var printingFields = []string{
-	"set", "rarity", query.NumberField, "flavor", FieldArtist, "house",
+	"set", "rarity", query.NumberField, "flavor", FieldArtist, "house", FieldLanguage,
 }
 
 // printingFlags are the flags that test a printing, not the card.
@@ -250,6 +250,12 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			// artist (forMatch).
 			Name: FieldArtist, Alias: "art", Kind: query.KindText,
 			Strings: e.artists,
+		},
+		{
+			// The languages of each printing (Engine.languages). The values are
+			// open: the loaded languages change without a new engine.
+			Name: FieldLanguage, Alias: "lang", Kind: query.KindEnum,
+			Strings: e.languages,
 		},
 		{
 			// The notes of a card (card.Note): how it appears in decks.

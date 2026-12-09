@@ -136,7 +136,11 @@ func (t Text) HasImage(c *card.Card, p *card.Printing) bool {
 // Local returns the titles and the texts of the cards in every loaded
 // language, for the search (search.Engine.SetLocal).
 func (c *Catalog) Local() *search.Local {
-	l := &search.Local{Titles: map[string][]string{}, Texts: map[string][]string{}}
+	l := &search.Local{
+		Titles: map[string][]string{},
+		Texts:  map[string][]string{},
+		Langs:  map[string]map[string][]string{},
+	}
 	if c == nil {
 		return l
 	}
@@ -152,6 +156,12 @@ func (c *Catalog) Local() *search.Local {
 				if p.Text != "" && !slices.Contains(l.Texts[id], p.Text) {
 					l.Texts[id] = append(l.Texts[id], p.Text)
 				}
+
+				if l.Langs[id] == nil {
+					l.Langs[id] = map[string][]string{}
+				}
+
+				l.Langs[id][key] = append(l.Langs[id][key], tag)
 			}
 		}
 	}

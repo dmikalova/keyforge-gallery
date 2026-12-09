@@ -611,6 +611,11 @@ var syntaxFields = []syntaxField{
 		"The artist of a printing. Accents do not matter: art:fabio finds Fábio Perez. " +
 			"artist:none gives the printings without an artist.",
 	},
+	{
+		"language", "lang", "lang:ru",
+		"The languages of a printing on Master Vault: a translated title, text or image. " +
+			"lang:ru gives the cards with a Russian image, also without Russian text.",
+	},
 }
 
 // PageTitle returns the page title of a query.

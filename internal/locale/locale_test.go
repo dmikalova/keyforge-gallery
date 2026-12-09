@@ -87,3 +87,15 @@ func TestPrintingFallback(t *testing.T) {
 		t.Error("English is not the English text")
 	}
 }
+
+// TestLocalLangs checks the languages of each printing for the language:
+// field.
+func TestLocalLangs(t *testing.T) {
+	_, cat := sample()
+
+	got := cat.Local().Langs["anger-brobnar"]
+	if len(got) != 1 || len(got["callofthearchons/001"]) != 1 ||
+		got["callofthearchons/001"][0] != "de" {
+		t.Errorf("Langs = %v, want de for callofthearchons/001", got)
+	}
+}

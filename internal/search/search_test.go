@@ -405,3 +405,40 @@ func TestFacetLabels(t *testing.T) {
 		}
 	}
 }
+
+// TestLanguage checks that language: finds the printings with a
+// translation, and that each printing is in English.
+func TestLanguage(t *testing.T) {
+	e := engine(t)
+	e.SetLocal(&Local{Langs: map[string]map[string][]string{
+		"1-2-punch-brobnar":    {"ageofascension/001": {"ru"}},
+		"3ll-i0t-staralliance": {"grimreminders/239": {"de", "zh-Hans"}},
+	}})
+
+	for q, want := range map[string][]string{
+		"lang:ru":            {"1-2-punch-brobnar"},
+		"language:zh-hans":   {"3ll-i0t-staralliance"},
+		"lang:zhhans":        {"3ll-i0t-staralliance"},
+		"lang:de or lang:ru": {"1-2-punch-brobnar", "3ll-i0t-staralliance"},
+	} {
+		r, err := e.Search(q)
+		if err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+
+		got := ids(r)
+		slices.Sort(got)
+		if !slices.Equal(got, want) {
+			t.Errorf("%s = %v, want %v", q, got, want)
+		}
+	}
+
+	r, err := e.Search("lang:en")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(r.Items) < 3 {
+		t.Errorf("lang:en = %d cards, want every card", len(r.Items))
+	}
+}

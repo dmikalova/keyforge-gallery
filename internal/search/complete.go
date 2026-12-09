@@ -129,6 +129,7 @@ var fieldDocs = map[string]string{
 	"trait":           "Trait",
 	FieldPacket:       "Menagerie packet: packet:bot-team",
 	FieldArtist:       "Artist, or none: artist:none",
+	FieldLanguage:     "Language of a printing: lang:ru",
 	query.NumberField: "Collector number",
 	"power":           "Power, or x",
 	"armor":           "Armor",
