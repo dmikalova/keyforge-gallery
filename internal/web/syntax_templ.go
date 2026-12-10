@@ -157,6 +157,10 @@ func SyntaxContent() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		templ_7745c5c3_Err = row("is:mv", "Only the Master Vault cards, the cards of the game. The gallery also has the cards of two variants: Community (s:cc25,cc26, t:community) and Vault Assault (s:va, t:boon,title). They are not in decks.").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</tbody></table><h2>The search bar</h2><p>The results change as you type. Click the search bar to see every field. After <code>field:</code>, the list shows the values of the field. After a field or a keyword that takes a number, such as <code>power:</code> or <code>keyword:assault</code>, the list shows the comparisons = != &lt; &lt;= &gt; &gt;= and the range form. The list completes the word at the caret, also in the middle of the query. Use the arrow keys to choose, Tab or Enter to take a suggestion, and Esc to close the list. Enter without a chosen suggestion runs the query. Enter also writes the query in full: the full field names, the set slugs, and an <code>and</code> between the terms. <code>s:men n:scrivener</code> becomes <code>set:menagerie and name:scrivener</code>. Enter fixes a space after the colon (<code>set: men</code>), a missing <code>)</code> at the end, an extra <code>)</code>, and an extra comma in a list. A click on a value in the side panel adds its term. The side panel marks each value that the query filters on, in any spelling: h:dis and house:Dis mark Dis, and s:wc, set:worldscollide, and set:\"Worlds Collide\" mark Worlds Collide. A click on a marked value removes that filter, or only that value from a comma list. A value that the query excludes, such as -h:dis, is struck through, and a click removes the exclusion.</p><h2>Fields</h2><table><thead><tr><th>Field</th><th>Alias</th><th>Example</th><th>Notes</th></tr></thead> <tbody>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -169,7 +173,7 @@ func SyntaxContent() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(f.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 50, Col: 25}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 51, Col: 25}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -182,7 +186,7 @@ func SyntaxContent() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(f.Alias)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 51, Col: 26}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 52, Col: 26}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -195,7 +199,7 @@ func SyntaxContent() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(SearchURL(f.Example))).ResolveURL(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 52, Col: 71}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 53, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 			if templ_7745c5c3_Err != nil {
@@ -208,7 +212,7 @@ func SyntaxContent() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(f.Example)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 52, Col: 91}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 53, Col: 91}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -221,7 +225,7 @@ func SyntaxContent() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(f.Notes)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 53, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 54, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -232,20 +236,20 @@ func SyntaxContent() templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</tbody></table><h2>Flags</h2><p><code>is:anomaly</code> (a card with an anomaly printing), <code>is:reprint</code> (a card in more than one set), <code>is:changed</code> (a printing with other card text than the newest printing), <code>is:mverror</code> (a printing with a Master Vault data error, for example a blank art box or the wrong art), <code>is:houseless</code>, <code>is:reference</code>, <code>is:tokencreature</code>, <code>is:gigantic</code>, <code>is:eviltwin</code>, <code>is:note</code> (a card with a note), <code>is:packet</code> (a card of a Menagerie packet), and the houseless kinds such as <code>is:skybeast</code>. <code>first:gr</code> gives the cards that are new in Grim Reminders.</p><h2>Directives</h2><p><code>sort:</code> takes a list of keys: name, set, house, type, rarity, power, armor, aember, enhance, artist (printings without an artist last). Each key sorts the ties of the keys before it. The number keys (power, armor, aember, enhance) sort the most first, and the other keys sort A to Z. A minus sign turns one key around: <a rel=\"nofollow\" href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</tbody></table><h2>Flags</h2><p><code>is:anomaly</code> (a card with an anomaly printing), <code>is:reprint</code> (a card in more than one set), <code>is:changed</code> (a printing with other card text than the newest printing), <code>is:mverror</code> (a printing with a Master Vault data error, for example a blank art box or the wrong art), <code>is:houseless</code>, <code>is:reference</code>, <code>is:tokencreature</code>, <code>is:gigantic</code>, <code>is:eviltwin</code>, <code>is:note</code> (a card with a note), <code>is:packet</code> (a card of a Menagerie packet), <code>is:mv</code> (a Master Vault card: no Community card and no Vault Assault card), and the houseless kinds such as <code>is:skybeast</code>. <code>first:gr</code> gives the cards that are new in Grim Reminders.</p><h2>Directives</h2><p><code>sort:</code> takes a list of keys: name, set, house, type, rarity, power, armor, aember, enhance, artist (printings without an artist last). Each key sorts the ties of the keys before it. The number keys (power, armor, aember, enhance) sort the most first, and the other keys sort A to Z. A minus sign turns one key around: <a rel=\"nofollow\" href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(SearchURL("sort:set,-power,name"))).ResolveURL(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 75, Col: 110}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 76, Col: 110}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\"><code>sort:set,-power,name</code></a> sorts the least power first. A card without power or armor (not a creature) is last in both directions. <code>sort:random</code> shuffles the results, alone. <code>seed:</code> fixes the random order. <code>order:desc</code> reverses the whole order. <code>unique:prints</code> shows each printing. <code>limit:10</code> shows the first 10 results after the sort: <code>sort:random limit:10</code> shows 10 random cards, and the seed keeps the same 10 on a reload. The count then shows 10 of the total, and the side panel counts the whole result before the limit. Without a <code>sort:</code>, a query with a name or a bare word sorts by the best name match: the whole name, then the start of the name, then the start of a word, then the rest. The sort by house puts the cards without a house last, in groups: anomalies, the houseless kinds, then the reference cards. <code>group:anomaly</code> selects one group.</p><h2>Sidebar</h2><p>A click on a value in the sidebar adds it to the query, and a second click removes it. An Alt-click or a long press excludes the value. The arrow button next to a heading changes the order of its values: A to Z, Z to A, the most cards first, then the fewest cards first. Its hover text gives the current order. The browser keeps the order for the next visit.</p><h2>Keys</h2><table><tbody>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\"><code>sort:set,-power,name</code></a> sorts the least power first. A card without power or armor (not a creature) is last in both directions. <code>sort:random</code> shuffles the results, alone. <code>seed:</code> fixes the random order. <code>order:desc</code> reverses the whole order. <code>unique:prints</code> shows each printing. <code>limit:10</code> shows the first 10 results after the sort: <code>sort:random limit:10</code> shows 10 random cards, and the seed keeps the same 10 on a reload. The count then shows 10 of the total, and the side panel counts the whole result before the limit. Without a <code>sort:</code>, a query with a name or a bare word sorts by the best name match: the whole name, then the start of the name, then the start of a word, then the rest. The sort by house puts the cards without a house last, in groups: anomalies, the houseless kinds, the Vault Assault cards, the Community cards, then the reference cards. <code>group:anomaly</code> selects one group.</p><h2>Sidebar</h2><p>A click on a value in the sidebar adds it to the query, and a second click removes it. An Alt-click or a long press excludes the value. The arrow button next to a heading changes the order of its values: A to Z, Z to A, the most cards first, then the fewest cards first. Its hover text gives the current order. The browser keeps the order for the next visit.</p><h2>Keys</h2><table><tbody>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -317,7 +321,7 @@ func row(query, meaning string) templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(query)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 109, Col: 22}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 110, Col: 22}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
@@ -330,7 +334,7 @@ func row(query, meaning string) templ.Component {
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(meaning)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 109, Col: 49}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `syntax.templ`, Line: 110, Col: 49}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {

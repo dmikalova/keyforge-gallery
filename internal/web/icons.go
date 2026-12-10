@@ -1,6 +1,10 @@
 package web
 
-import "github.com/dmikalova/keyforge-ui/cardview"
+import (
+	"github.com/dmikalova/keyforge-ui/cardview"
+
+	"github.com/dmikalova/keyforge-gallery/internal/search"
+)
 
 // Icon is one icon image of the shared card view (keyforge-ui cardview). An
 // SVG icon draws with currentColor, so the page shows it as a CSS mask in
@@ -19,8 +23,6 @@ var (
 	HouseIcon = cardview.HouseIcon
 	// RarityIcon returns the icon of a rarity, or the zero Icon.
 	RarityIcon = cardview.RarityIcon
-	// SetIcon returns the icon of a set slug, or the zero Icon.
-	SetIcon = cardview.SetIcon
 	// TypeIcon returns the icon of a card type, or the zero Icon.
 	TypeIcon = cardview.TypeIcon
 	// StatIcon returns the icon of power, armor, or aember.
@@ -46,4 +48,14 @@ func facetIcon(group, key, label string) Icon {
 	}
 
 	return Icon{}
+}
+
+// SetIcon returns the icon of a set slug, or the zero Icon. The Community
+// sets have the Community logo. The Vault Assault set has no icon.
+func SetIcon(slug, name string) Icon {
+	if slug == search.SetCommunity2025 || slug == search.SetCommunity2026 {
+		return Icon{URL: search.CommunityLogo, Label: name}
+	}
+
+	return cardview.SetIcon(slug, name)
 }

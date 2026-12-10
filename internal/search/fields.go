@@ -128,7 +128,15 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		{
 			Name: "text", Alias: "x", Kind: query.KindText, Bare: true,
 			Strings: func(en *Entry) []string {
-				return append([]string{searchText(en.Card.Text)}, e.localTexts(en.Card.ID)...)
+				out := append([]string{searchText(en.Card.Text)}, e.localTexts(en.Card.ID)...)
+
+				// The lore and the skip cost of a Community card are card text
+				// too.
+				if v := e.variants[en.Card.ID]; v != nil {
+					out = append(out, v.Lore, v.Skip)
+				}
+
+				return out
 			},
 		},
 		{
@@ -150,7 +158,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		{
 			// group is the sort group of a card without a house (GroupOf). A
 			// card with a house has no group.
-			Name: FieldGroup, Alias: "g", Kind: query.KindEnum, Values: card.HouselessGroups,
+			Name: FieldGroup, Alias: "g", Kind: query.KindEnum, Values: groupOrder,
 			Strings: func(en *Entry) []string {
 				if !lastGroup(en.Card) {
 					return nil
@@ -197,7 +205,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			// packet:"Bot Team" are one value.
 			Name: FieldPacket, Kind: query.KindEnum, Values: e.packetNames(),
 			Strings: func(en *Entry) []string {
-				ps := e.packets[en.Card.Title]
+				ps := e.CardPackets(en.Card)
 
 				out := make([]string, len(ps))
 				for i, p := range ps {
@@ -322,10 +330,11 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 			)
 		}},
 		{Name: FlagNote, Test: func(en *Entry) bool { return len(en.Card.Notes) > 0 }},
-		{Name: FlagPacket, Test: func(en *Entry) bool { return len(e.packets[en.Card.Title]) > 0 }},
+		{Name: FlagPacket, Test: func(en *Entry) bool { return len(e.CardPackets(en.Card)) > 0 }},
+		{Name: FlagMV, Test: func(en *Entry) bool { return !IsVariant(en.Card) }},
 	}
 	known := []string{
-		FlagAnomaly, FlagReprint, FlagChanged, FlagMVError, FlagNote, FlagPacket,
+		FlagAnomaly, FlagReprint, FlagChanged, FlagMVError, FlagNote, FlagPacket, FlagMV,
 	}
 
 	for _, name := range []string{

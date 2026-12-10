@@ -177,6 +177,8 @@ func TestDecksURL(t *testing.T) {
 		{"archonpower", true},
 		{"thetide", true},
 		{"reference", false},
+		{search.GroupCommunity, false},
+		{search.GroupVaultAssault, false},
 	} {
 		c := &card.Card{ID: "x", Title: "X", Group: tc.group}
 		v := NewCardView(c, 0, search.Labels{}, func(string) (string, string) { return "", "" },

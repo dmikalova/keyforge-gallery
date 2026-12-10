@@ -1,0 +1,51 @@
+{
+  "community": [
+    {
+      "number": "001",
+      "name": "KeyForge",
+      "year": 2025,
+      "rarity": "common",
+      "category": "Game",
+      "detail": "Est. 2018",
+      "text": "This card has no effect. (This turn is played normally.)",
+      "flavor": "“Welcome to the jungle!” –Richard Garfield",
+      "skip": "This card cannot be skipped.",
+      "artist": "Ghost Galaxy",
+      "link": "https://keyforging.com/",
+      "image": "community/001-keyforge.webp"
+    },
+    {
+      "number": "074",
+      "name": "SPIRE",
+      "year": 2026,
+      "rarity": "common",
+      "text": "Reveal: Gain 3 skip tokens. (When reviewing a community card, you may spend a skip token to skip that card for free unconditionally.)",
+      "loreEntry": 1,
+      "lore": "All attempts to trace the message’s origin have failed. The preliminary results show a high likelihood of non-native influences. Further investigation is needed.\nWhoever, or more likely whatever, this SPIRE is, it is beginning to seem as though they may have done the impossible. It’s still far too early to become optimistic. Better data requires packing up the lab and moving closer to the message site.\nPerhaps a bit of good news my crèsh.",
+      "skip": "Each opponent draws a card.",
+      "writer": "Flightless Pheasant",
+      "link": "https://discord.gg/Da2nUyKdTZ",
+      "image": "community/074-spire.webp"
+    }
+  ],
+  "vaultAssault": [
+    {
+      "number": "VA01",
+      "name": "First Player",
+      "type": "title",
+      "text": "You are the first player this round.\nAt the end of this round, the player with the highest initiative becomes the first player for the next round.",
+      "artist": "Gabriela Marchioro",
+      "image": "vaultassault/va01-first-player.webp"
+    },
+    {
+      "number": "VA04",
+      "name": "Destruction",
+      "type": "boon",
+      "initiative": 3,
+      "text": "Reveal: Choose a creature or an artifact. The player to your left chooses a creature or an artifact. Destroy both chosen cards.",
+      "flavor": "The swiftest solution is often the best.",
+      "artist": "Daniel Cotter",
+      "image": "vaultassault/va04-destruction.webp"
+    }
+  ]
+}

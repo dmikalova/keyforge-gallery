@@ -160,9 +160,14 @@ templ zoomSteps() {
 // filterButton is one value in the card view, around its label. A click
 // toggles its term in the query, and an Alt-click or a long press excludes
 // it. The card view stays open with the new marks; closing it shows the new
-// results.
+// results. A value with a link and no term, such as the QR link of a
+// Community card, is a link to another site.
 templ filterButton(f Field, st search.FilterState, label templ.Component) {
-	if f.Href != "" {
+	if f.Href != "" && f.Term == "" {
+		<a class="kf-cv-value" href={ templ.SafeURL(f.Href) } target="_blank" rel="noopener nofollow">
+			@label
+		</a>
+	} else if f.Href != "" {
 		<a
 			href={ templ.SafeURL(f.Href) }
 			role="button"

@@ -27,6 +27,12 @@ func TestImageURL(t *testing.T) {
 	if got := ImageURL(""); got != "" {
 		t.Errorf("ImageURL(\"\") = %q, want empty", got)
 	}
+
+	// The image of a variant card is an absolute URL already.
+	const art = "https://storage.googleapis.com/mklv-keyforge-cards-public/images/art/a.webp"
+	if got := ImageURL(art); got != art {
+		t.Errorf("ImageURL(art) = %q, want %q", got, art)
+	}
 }
 
 // fakeBucket serves the pointer file data/latest.json and the version file

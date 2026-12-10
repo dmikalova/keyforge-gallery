@@ -193,10 +193,10 @@ func (e *Engine) count(items []Item, prints bool) Facets {
 		Houses: counts(t.houses, "h", e.labels.House, func(a, b string) int {
 			return cmp.Or(cmp.Compare(bucketRank(a), bucketRank(b)), cmp.Compare(a, b))
 		}),
-		// The four card types come first and Reference last, whatever its
-		// count.
+		// The four card types come first, then the types of the variant
+		// cards, and Reference last, whatever its count.
 		Types: counts(t.types, "t", e.labels.Type, func(a, b string) int {
-			return cmp.Or(compareBool(a == FlagReference, b == FlagReference), cmp.Compare(a, b))
+			return cmp.Or(cmp.Compare(typeRank(a), typeRank(b)), cmp.Compare(a, b))
 		}),
 		Rarities: counts(
 			t.rarities,
@@ -482,5 +482,18 @@ func (f Facets) Zeroed() Facets {
 		Aember: zero(f.Aember), Keywords: zero(f.Keywords), Abilities: zero(f.Abilities),
 		Traits: zero(f.Traits), Flags: zero(f.Flags), Enhance: zero(f.Enhance),
 		Artists: zero(f.Artists),
+	}
+}
+
+// typeRank puts the Master Vault card types first, then the types of the
+// variant cards, then the reference type.
+func typeRank(t string) int {
+	switch {
+	case t == FlagReference:
+		return 2
+	case t == TypeCommunity || slices.Contains(card.VaultAssaultTypes, t):
+		return 1
+	default:
+		return 0
 	}
 }

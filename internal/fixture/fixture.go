@@ -2,7 +2,8 @@
 // tests. It is not accurate card data: some numbers, texts, and printings are
 // made up to cover the special cases (X power, gigantic, evil twin, token
 // creature, reference card, houseless card, anomaly printing, reprints,
-// Enhance, keywords, name aliases, and Menagerie packets).
+// Enhance, keywords, name aliases, and Menagerie packets). WithVariants adds
+// the cards of the two variants.
 package fixture
 
 import (
@@ -28,6 +29,13 @@ var labelsJSON string
 //
 //go:embed testdata/packets.json
 var packetsJSON string
+
+// variantsJSON are cards of the two variants (card.Dataset.Community and
+// card.Dataset.VaultAssault): a Community card, a Community lore card, a
+// Vault Assault title, and a Vault Assault boon.
+//
+//go:embed testdata/variants.json
+var variantsJSON string
 
 // Dataset returns the hand-written dataset. Its sets are the sets of
 // sets.All that the cards use.
@@ -58,6 +66,21 @@ func Dataset() (*card.Dataset, error) {
 		if used[s.Slug] {
 			ds.Sets = append(ds.Sets, s)
 		}
+	}
+
+	return ds, nil
+}
+
+// WithVariants returns the hand-written dataset with the cards of the two
+// variants: Community and Vault Assault.
+func WithVariants() (*card.Dataset, error) {
+	ds, err := Dataset()
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal([]byte(variantsJSON), ds); err != nil {
+		return nil, fmt.Errorf("read the fixture variants: %w", err)
 	}
 
 	return ds, nil

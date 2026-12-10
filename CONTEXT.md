@@ -49,6 +49,13 @@ or is in 25% or more of the packet decks. A packet without a model is left
 out. A packet of a model that is not sure (a low confidence, or a model of
 one card) is "likely".
 
+**Variant card**:
+A card of a KeyForge variant, not a Master Vault card: a Community card (an
+unofficial variant by Bad Penny Press) or a Vault Assault card (an official
+variant). The search shows it as a card without a house, in its own set
+(Community 2025, Community 2026, Vault Assault). No deck has it. `is:mv` leaves
+the variant cards out.
+
 **Browse page**:
 A fixed page of the results of one term: `/house/dis`, `/set/grimreminders`,
 `/type/creature`, `/rarity/rare`. It has its own title, h1, and canonical

@@ -76,13 +76,25 @@ type Engine struct {
 	// local are the titles and the texts of the cards in the other
 	// languages (SetLocal).
 	local atomic.Pointer[Local]
+	// variants are the variant data of the variant cards by card ID.
+	variants map[string]*Variant
 }
 
-// New returns an engine for the dataset. The engine keeps the dataset.
+// New returns an engine for the dataset. The engine keeps the dataset. It
+// adds the variant cards (Community, Vault Assault) after the Master Vault
+// cards, as cards with one printing each.
 func New(ds *card.Dataset) (*Engine, error) {
 	setList := ds.Sets
 	if len(setList) == 0 {
 		setList = datasetSets(ds.Cards)
+	}
+
+	extra, variants := variantCards(ds)
+	cards := ds.Cards
+
+	if len(extra) > 0 {
+		cards = slices.Concat(ds.Cards, extra)
+		setList = withVariantSets(setList, extra)
 	}
 
 	e := &Engine{
@@ -93,7 +105,8 @@ func New(ds *card.Dataset) (*Engine, error) {
 		version:       ds.Version,
 		at:            ds.Generated,
 		artistAliases: aliasesByArtist(ds.ArtistAliases),
-		labels:        Labels(ds.Labels),
+		labels:        withVariantLabels(Labels(ds.Labels)),
+		variants:      variants,
 		titles:        map[string]*card.Card{},
 	}
 
@@ -102,17 +115,17 @@ func New(ds *card.Dataset) (*Engine, error) {
 		e.setRank[s.Slug] = i
 	}
 
-	e.flagTests = e.flags(ds.Cards)
+	e.flagTests = e.flags(cards)
 
-	reg, err := query.NewRegistry(e.fields(ds.Cards), e.flagTests)
+	reg, err := query.NewRegistry(e.fields(cards), e.flagTests)
 	if err != nil {
 		return nil, err
 	}
 
 	e.reg = reg
 
-	for i := range ds.Cards {
-		c := &ds.Cards[i]
+	for i := range cards {
+		c := &cards[i]
 		first := e.firstSet(c)
 		all := &Entry{Card: c, FirstSet: first}
 
@@ -510,7 +523,7 @@ func byKeys(keys []sortKey, desc bool) func(a, b Item) int {
 }
 
 // byHouse orders the cards with a house by house, then the cards without a
-// house in the order of their groups (card.HouselessGroups).
+// house in the order of their groups (groupOrder).
 func byHouse(a, b Item) int {
 	return cmp.Or(
 		cmp.Compare(groupRank(a.Card), groupRank(b.Card)),
@@ -519,7 +532,7 @@ func byHouse(a, b Item) int {
 }
 
 // groupRank is 0 for a card with a house. A card without a house ranks
-// after it, in the order of card.HouselessGroups. A card with an unknown
+// after it, in the order of groupOrder. A card with an unknown
 // group, or with no group, ranks as "houseless", or as "reference" if it is
 // a reference card.
 func groupRank(c *card.Card) int {
@@ -527,9 +540,9 @@ func groupRank(c *card.Card) int {
 		return 0
 	}
 
-	i := slices.Index(card.HouselessGroups, GroupOf(c))
+	i := slices.Index(groupOrder, GroupOf(c))
 	if i < 0 {
-		i = slices.Index(card.HouselessGroups, "houseless")
+		i = slices.Index(groupOrder, "houseless")
 	}
 
 	return 1 + i
@@ -567,7 +580,7 @@ func (e *Engine) nameScores(q *query.Query, items []Item) (map[*card.Card]int, b
 
 // byDefault orders by house and name: the cards with a house first, then
 // the cards without a house in the order of their groups
-// (card.HouselessGroups), then by set.
+// (groupOrder), then by set.
 func byDefault(a, b Item) int {
 	return cmp.Or(
 		byHouse(a, b),

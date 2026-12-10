@@ -233,6 +233,7 @@ func (s *Server) markedCard(c *card.Card, shown int, q string, t locale.Text) we
 	e := s.src.Engine()
 	cv := web.NewCardView(c, shown, e.Labels(), s.setNames, e.Card)
 	cv.Localize(c, t, e.Card)
+	cv.AddVariant(e.Variant(c.ID))
 	cv.Mark(e.Filters(q))
 	cv.Packets = web.PacketViews(c, e.CardPackets(c), e.CardByTitle)
 	s.linkBrowsePages(&cv)

@@ -191,10 +191,10 @@ func writeJPEG(w http.ResponseWriter, b []byte) {
 	_, _ = w.Write(b)
 }
 
-// dailyCard returns the card of the day of now (UTC): a card with an image,
-// picked by a hash of the date. Each day has another card.
+// dailyCard returns the card of the day of now (UTC): a Master Vault card
+// with an image, picked by a hash of the date. Each day has another card.
 func dailyCard(e *search.Engine, now time.Time) *card.Card {
-	res, err := e.Search("")
+	res, err := e.Search("is:" + search.FlagMV)
 	if err != nil || len(res.Items) == 0 {
 		return nil
 	}

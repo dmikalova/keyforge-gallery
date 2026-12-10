@@ -37,6 +37,7 @@ templ SyntaxContent() {
 					@row(`packet:"bot team"`, "A Menagerie packet: the cards of its rules, by name. packet:bot-team is the same. -packet:bot-team excludes them.")
 					@row(`r:"token creature"`, "A value with a space goes in quotes. r:tokencreature is the same.")
 					@row("h:ek r:r t:act", "The start of a value is enough when one value starts with it: house:ekwidon rarity:rare type:action. A whole value wins over a longer one. If more values start with it, the error lists them.")
+					@row("is:mv", "Only the Master Vault cards, the cards of the game. The gallery also has the cards of two variants: Community (s:cc25,cc26, t:community) and Vault Assault (s:va, t:boon,title). They are not in decks.")
 				</tbody>
 			</table>
 			<h2>The search bar</h2>
@@ -63,8 +64,8 @@ templ SyntaxContent() {
 				example a blank art box or the wrong art), <code>is:houseless</code>,
 				<code>is:reference</code>, <code>is:tokencreature</code>, <code>is:gigantic</code>,
 				<code>is:eviltwin</code>, <code>is:note</code> (a card with a note), <code>is:packet</code> (a card
-				of a Menagerie packet), and the houseless kinds
-				such as <code>is:skybeast</code>.
+				of a Menagerie packet), <code>is:mv</code> (a Master Vault card: no Community card and no
+				Vault Assault card), and the houseless kinds such as <code>is:skybeast</code>.
 				<code>first:gr</code> gives the cards that are new in Grim Reminders.
 			</p>
 			<h2>Directives</h2>
@@ -79,8 +80,8 @@ templ SyntaxContent() {
 				Without a <code>sort:</code>, a query with a name or a bare word sorts by the best name match:
 				the whole name, then the start of the name, then the start of a word, then the rest.
 				The sort by house puts the cards without a house last, in groups: anomalies, the
-				houseless kinds, then the reference cards. <code>group:anomaly</code> selects one
-				group.
+				houseless kinds, the Vault Assault cards, the Community cards, then the reference
+				cards. <code>group:anomaly</code> selects one group.
 			</p>
 			<h2>Sidebar</h2>
 			<p>

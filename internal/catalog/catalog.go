@@ -73,10 +73,11 @@ func (s *Static) WithLocales(c *locale.Catalog) *Static {
 }
 
 // ImageURL returns the absolute URL of an image path. It returns an empty
-// string for an empty path.
+// string for an empty path. An absolute URL, such as the image of a variant
+// card, stays as it is.
 func ImageURL(path string) string {
-	if path == "" {
-		return ""
+	if path == "" || strings.HasPrefix(path, "https://") {
+		return path
 	}
 
 	return card.ImageBase + path
@@ -310,6 +311,10 @@ func (l *Loader) store(ds *card.Dataset) error {
 		len(ds.Cards),
 		"sets",
 		len(ds.Sets),
+		"community",
+		len(ds.Community),
+		"vaultAssault",
+		len(ds.VaultAssault),
 	)
 
 	return nil

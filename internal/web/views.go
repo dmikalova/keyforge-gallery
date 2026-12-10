@@ -172,7 +172,7 @@ func NewTiles(items []search.Item, start int) []Tile {
 			Print:   printIndex(it.Card, it.Printing),
 			Title:   it.Card.Title,
 			Image:   catalog.ImageURL(it.Printing.Image),
-			Caption: it.Set.Code + " #" + it.Printing.Number,
+			Caption: printLabel(it.Set.Code, it.Printing.Number),
 			Index:   start + i,
 		}
 	}
@@ -378,7 +378,7 @@ func NewCardView(
 		Enhance:  enhanceFields(c.Enhance, labels),
 		Print:    shown}
 
-	if c.Group != notDeckGroup {
+	if inDecks(c) {
 		v.DecksURL = DecksURL(c.Title)
 	}
 
@@ -429,7 +429,7 @@ func NewCardView(
 		code, name := setNames(p.Set)
 		v.Prints = append(v.Prints, PrintView{
 			Index:   i,
-			Label:   code + " #" + p.Number,
+			Label:   printLabel(code, p.Number),
 			Full:    name + " #" + p.Number,
 			Name:    name + " #" + p.Number,
 			SetIcon: SetIcon(p.Set, name),
@@ -1127,6 +1127,13 @@ func typeField(c *card.Card, labels search.Labels) Field {
 // and the token creatures.
 const notDeckGroup = "reference"
 
+// inDecks reports whether a deck of Master Vault can have the card. A rules
+// reference card and a variant card (Community, Vault Assault) are in no
+// deck.
+func inDecks(c *card.Card) bool {
+	return c.Group != notDeckGroup && !search.IsVariant(c)
+}
+
 // DecksOrigin is the decks site.
 const DecksOrigin = "https://decks.keyforge.cards"
 
@@ -1136,4 +1143,70 @@ func DecksURL(title string) string {
 	q := `card(name="` + strings.ReplaceAll(title, `"`, "") + `")`
 
 	return DecksOrigin + "/?q=" + url.QueryEscape(q)
+}
+
+// AddVariant adds the facts of a variant card to the card view: the
+// initiative, the ribbons, the skip cost, the writer, the QR link, and the
+// lore before the card text. It does nothing for a Master Vault card (nil).
+func (v *CardView) AddVariant(x *search.Variant) {
+	if x == nil {
+		return
+	}
+
+	stat := func(label, value, href string) {
+		if value != "" {
+			v.Stats = append(v.Stats, Field{Label: label, Value: value, Href: href})
+		}
+	}
+
+	if x.Initiative > 0 {
+		stat("Initiative", strconv.Itoa(x.Initiative), "")
+	}
+
+	stat("Category", x.Category, "")
+	stat("Detail", x.Detail, "")
+	stat("Skip cost", x.Skip, "")
+	stat("Writer", x.Writer, "")
+	stat("Link", linkLabel(x.Link), x.Link)
+
+	if x.Lore == "" {
+		return
+	}
+
+	var lore [][]TextPart
+	if x.LoreEntry > 0 {
+		lore = append(
+			lore,
+			[]TextPart{{Text: "Lore Entry #" + strconv.Itoa(x.LoreEntry), Bold: true}},
+		)
+	}
+
+	for line := range strings.SplitSeq(x.Lore, "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			lore = append(lore, []TextPart{{Text: line}})
+		}
+	}
+
+	for i := range v.Prints {
+		v.Prints[i].Text = slices.Concat(lore, v.Prints[i].Text)
+	}
+}
+
+// linkLabel returns the host and the path of a URL, without the scheme,
+// "www." and the last slash: "https://www.example.com/" is "example.com".
+func linkLabel(u string) string {
+	s := strings.TrimPrefix(strings.TrimPrefix(u, "https://"), "http://")
+	s = strings.TrimPrefix(s, "www.")
+
+	return strings.TrimSuffix(s, "/")
+}
+
+// printLabel returns the set code and the number of a printing: "GR #239".
+// A number that starts with the set code is the label alone: "VA04".
+func printLabel(code, number string) string {
+	if code != "" && strings.HasPrefix(number, code) {
+		return number
+	}
+
+	return code + " #" + number
 }

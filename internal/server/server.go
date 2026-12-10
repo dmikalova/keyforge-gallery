@@ -205,6 +205,7 @@ func (s *Server) peek(w http.ResponseWriter, r *http.Request) {
 	shown := localPrint(c, defaultPrint(c), t)
 	cv := web.NewCardView(c, shown, e.Labels(), s.setNames, e.Card)
 	cv.Localize(c, t, e.Card)
+	cv.AddVariant(e.Variant(c.ID))
 
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
