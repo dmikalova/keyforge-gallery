@@ -89,6 +89,7 @@ func facetValues(ls []FacetLink) []facets.Value {
 			Percent:  c.Percent,
 			Icon:     facetIconOf(c.Icon),
 			Order:    c.Order,
+			Last:     c.Last,
 			Title:    toggleTitle(c),
 		})
 	}

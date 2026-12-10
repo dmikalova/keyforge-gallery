@@ -79,6 +79,8 @@ type FacetLink struct {
 	Icon Icon
 	// Order is the place of the value in the server order of its facet.
 	Order int
+	// Last keeps the value at the end of its facet in every sort order.
+	Last bool
 }
 
 // Results is the part of the search page that a new query replaces: the
@@ -266,6 +268,7 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 				Percent:  c.N * 100 / max(top, 1),
 				Icon:     facetIcon(name, c.Key, c.Label),
 				Order:    i,
+				Last:     field == search.FieldArtist && c.Value == search.ArtistNone,
 			}
 			if state != search.StateNone {
 				l.URL = SearchURL(without)
