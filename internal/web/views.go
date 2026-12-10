@@ -378,7 +378,7 @@ func NewCardView(
 		Enhance:  enhanceFields(c.Enhance, labels),
 		Print:    shown}
 
-	if !notDeckGroups[c.Group] && !c.HasFlag(search.FlagReference) {
+	if c.Group != notDeckGroup {
 		v.DecksURL = DecksURL(c.Title)
 	}
 
@@ -1121,11 +1121,11 @@ func typeField(c *card.Card, labels search.Labels) Field {
 	return f
 }
 
-// notDeckGroups are the card groups (card.Card.Group) that no deck of
-// Master Vault has: the decks search does not find them.
-var notDeckGroups = map[string]bool{
-	"archonpower": true, "prophecy": true, "thetide": true, "reference": true,
-}
+// notDeckGroup is the card group (card.Card.Group) of the rules reference
+// cards. No deck of Master Vault has them. The decks search finds the other
+// cards outside the 36, such as the prophecies, the archon powers, the tide
+// and the token creatures.
+const notDeckGroup = "reference"
 
 // DecksOrigin is the decks site.
 const DecksOrigin = "https://decks.keyforge.cards"

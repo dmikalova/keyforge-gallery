@@ -169,25 +169,20 @@ func TestDecksURL(t *testing.T) {
 
 	for _, tc := range []struct {
 		group string
-		flag  string
 		want  bool
 	}{
-		{"", "", true},
-		{"anomaly", "", true},
-		{"prophecy", "", false},
-		{"archonpower", "", false},
-		{"thetide", "", false},
-		{"", "reference", false},
+		{"", true},
+		{"anomaly", true},
+		{"prophecy", true},
+		{"archonpower", true},
+		{"thetide", true},
+		{"reference", false},
 	} {
 		c := &card.Card{ID: "x", Title: "X", Group: tc.group}
-		if tc.flag != "" {
-			c.Flags = []string{tc.flag}
-		}
-
 		v := NewCardView(c, 0, search.Labels{}, func(string) (string, string) { return "", "" },
 			func(string) *card.Card { return nil })
 		if (v.DecksURL != "") != tc.want {
-			t.Errorf("%s %s: DecksURL = %q, want link %v", tc.group, tc.flag, v.DecksURL, tc.want)
+			t.Errorf("%s: DecksURL = %q, want link %v", tc.group, v.DecksURL, tc.want)
 		}
 	}
 }
