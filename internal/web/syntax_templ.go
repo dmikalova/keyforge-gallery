@@ -157,7 +157,7 @@ func SyntaxContent() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = row("is:mv", "Only the Master Vault cards, the cards of the game. The gallery also has the cards of two variants: Community (s:cc25,cc26, t:community) and Vault Assault (s:va, t:boon,title). They are not in decks.").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = row("is:mv", "Only the Master Vault cards, the cards of the game. The gallery also has the cards of two variants: Community (s:com25,com26, t:community) and Vault Assault (s:va, t:boon,title). They are not in decks.").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

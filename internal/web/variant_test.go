@@ -21,7 +21,7 @@ func variantView(t *testing.T, x *search.Variant) CardView {
 		}},
 	}
 	v := NewCardView(c, 0, search.Labels{},
-		func(string) (string, string) { return "CC26", "Community 2026" },
+		func(string) (string, string) { return "Com26", "Community 2026" },
 		func(string) *card.Card { return nil })
 	v.AddVariant(x)
 
@@ -29,7 +29,7 @@ func variantView(t *testing.T, x *search.Variant) CardView {
 }
 
 // TestCardViewOfACommunityCard checks the facts of a Community lore card:
-// the ribbons, the skip cost, the writer, the QR link, the lore before the
+// the ribbons, the writer, the QR link, the skip box, the lore before the
 // card text, and no link to the decks.
 func TestCardViewOfACommunityCard(t *testing.T) {
 	v := variantView(t, &search.Variant{
@@ -43,7 +43,7 @@ func TestCardViewOfACommunityCard(t *testing.T) {
 		stats = append(stats, s.Label+"="+s.Value+"="+s.Href)
 	}
 
-	want := "Category=Discord= Detail=Est. 2024= Skip cost=Each opponent draws a card.= " +
+	want := "Category=Discord= Detail=Est. 2024= " +
 		"Writer=Flightless Pheasant= Link=example.com=https://www.example.com/"
 	if got := strings.Join(stats, " "); got != want {
 		t.Errorf("stats = %q, want %q", got, want)
@@ -55,6 +55,12 @@ func TestCardViewOfACommunityCard(t *testing.T) {
 		t.Errorf("text = %+v, want the lore entry, two lore lines, and the card text", text)
 	}
 
+	after := v.Prints[0].After
+	if len(after) != 1 || len(after[0]) < 3 || after[0][0].Text != "Skip:" || !after[0][0].Bold ||
+		after[0][2].Text != "Each opponent draws a card." {
+		t.Errorf("after = %+v, want the bold Skip: and the skip ability", after)
+	}
+
 	if v.DecksURL != "" {
 		t.Errorf("DecksURL = %q, want none", v.DecksURL)
 	}
@@ -63,8 +69,9 @@ func TestCardViewOfACommunityCard(t *testing.T) {
 		t.Errorf("image = %q", v.Prints[0].Image)
 	}
 
-	if v.Prints[0].SetIcon.URL != search.CommunityLogo {
-		t.Errorf("set icon = %+v, want the Community logo", v.Prints[0].SetIcon)
+	if !strings.HasSuffix(v.Prints[0].SetIcon.URL, "/set/community.svg") ||
+		!v.Prints[0].SetIcon.Mask {
+		t.Errorf("set icon = %+v, want the Community set icon", v.Prints[0].SetIcon)
 	}
 }
 

@@ -36,14 +36,14 @@ func TestVariantCardsSearch(t *testing.T) {
 	}{
 		{"group:community", []string{"community-001", "community-074"}},
 		{"g:vaultassault", []string{"va-va01", "va-va04"}},
-		{"s:cc25", []string{"community-001"}},
+		{"s:com25", []string{"community-001"}},
 		{`set:"Community 2026"`, []string{"community-074"}},
 		{"s:va", []string{"va-va01", "va-va04"}},
 		{"t:community", []string{"community-001", "community-074"}},
 		{"t:boon", []string{"va-va04"}},
 		{"t:title", []string{"va-va01"}},
 		{"#VA04", []string{"va-va04"}},
-		{"r:uncommon s:cc25,cc26", nil},
+		{"r:uncommon s:com25,com26", nil},
 		{"r:common g:community", []string{"community-001", "community-074"}},
 		// The lore and the skip cost are card text.
 		{`x:"preliminary results"`, []string{"community-074"}},
@@ -145,8 +145,8 @@ func TestVariantFacets(t *testing.T) {
 	}
 
 	wantSets := []string{
-		"CC25=Community 2025=community2025",
-		"CC26=Community 2026=community2026",
+		"Com25=Community 2025=community2025",
+		"Com26=Community 2026=community2026",
 		"VA=Vault Assault=vaultassault",
 	}
 	if got := setList[len(setList)-3:]; !slices.Equal(got, wantSets) {

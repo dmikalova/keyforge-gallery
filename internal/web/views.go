@@ -217,6 +217,14 @@ func BatchURL(q string, offset, total int) string {
 // facetTop is the number of values that a long facet shows before "more".
 const facetTop = 12
 
+// sidebarHidden are the facet values that the sidebar leaves out while the
+// query does not use them: the types and the sets of the variant cards. A
+// search still finds them, such as t:boon or s:com25.
+var sidebarHidden = map[string][]string{
+	"type": {search.TypeCommunity, "boon", "title"},
+	"set":  {search.SetCommunity2025, search.SetCommunity2026, search.SetVaultAssault},
+}
+
 // NewFacets makes the facet groups of a result. Each link toggles its term
 // in the query.
 func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
@@ -244,6 +252,10 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 
 		for i, c := range counts {
 			state, without := filters.State(c.Field, c.Value)
+			if state == search.StateNone && slices.Contains(sidebarHidden[field], c.Key) {
+				continue
+			}
+
 			l := FacetLink{
 				Label:    c.Label,
 				N:        c.N,
@@ -1146,8 +1158,9 @@ func DecksURL(title string) string {
 }
 
 // AddVariant adds the facts of a variant card to the card view: the
-// initiative, the ribbons, the skip cost, the writer, the QR link, and the
-// lore before the card text. It does nothing for a Master Vault card (nil).
+// initiative, the ribbons, the writer, the QR link, the lore before the
+// card text, and the skip ability in a box under the card text. It does
+// nothing for a Master Vault card (nil).
 func (v *CardView) AddVariant(x *search.Variant) {
 	if x == nil {
 		return
@@ -1165,9 +1178,17 @@ func (v *CardView) AddVariant(x *search.Variant) {
 
 	stat("Category", x.Category, "")
 	stat("Detail", x.Detail, "")
-	stat("Skip cost", x.Skip, "")
 	stat("Writer", x.Writer, "")
 	stat("Link", linkLabel(x.Link), x.Link)
+
+	if x.Skip != "" {
+		skip := cardview.TextLines(x.Skip, nil, v.ID)
+		skip[0] = slices.Concat([]TextPart{{Text: "Skip:", Bold: true}, {Text: " "}}, skip[0])
+
+		for i := range v.Prints {
+			v.Prints[i].After = skip
+		}
+	}
 
 	if x.Lore == "" {
 		return

@@ -51,10 +51,10 @@ func facetIcon(group, key, label string) Icon {
 }
 
 // SetIcon returns the icon of a set slug, or the zero Icon. The Community
-// sets have the Community logo. The Vault Assault set has no icon.
+// sets share the Community set icon. The Vault Assault set has no icon.
 func SetIcon(slug, name string) Icon {
 	if slug == search.SetCommunity2025 || slug == search.SetCommunity2026 {
-		return Icon{URL: search.CommunityLogo, Label: name}
+		return cardview.SetIcon("community", name)
 	}
 
 	return cardview.SetIcon(slug, name)

@@ -32,18 +32,19 @@ func variantHandler(t *testing.T) http.Handler {
 }
 
 // TestCommunityCardView checks the card view of a Community card: the
-// image, the skip cost, the QR link to the other site, the set browse page,
+// image, the skip box, the QR link to the other site, the set browse page,
 // and no row of the decks with the card.
 func TestCommunityCardView(t *testing.T) {
 	body := get(t, variantHandler(t), "/?card=community-001").Body.String()
 
 	for _, want := range []string{
 		`images/art/community/001-keyforge.webp`,
-		`This card cannot be skipped.`,
+		`class="kf-cv-text kf-cv-text-after"`,
+		`<strong>Skip:</strong> This card cannot be skipped.`,
 		`<a class="kf-cv-value" href="https://keyforging.com/" target="_blank" rel="noopener nofollow">`,
 		`keyforging.com`,
 		`href="/set/community2025"`,
-		`images/art/community/logo.webp`,
+		`images/icons/set/community.svg`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("card view has no %q", want)

@@ -51,8 +51,8 @@ const (
 // variantSets are the sets of the variant cards. They have no release
 // date, so the set facet puts them after the Master Vault sets.
 var variantSets = []sets.Set{
-	{Slug: SetCommunity2025, Code: "CC25", Name: "Community 2025"},
-	{Slug: SetCommunity2026, Code: "CC26", Name: "Community 2026"},
+	{Slug: SetCommunity2025, Code: "Com25", Name: "Community 2025"},
+	{Slug: SetCommunity2026, Code: "Com26", Name: "Community 2026"},
 	{Slug: SetVaultAssault, Code: card.VaultAssaultSet, Name: "Vault Assault"},
 }
 
@@ -66,9 +66,6 @@ var variantLabels = map[string]map[string]string{
 // ArtBase is the public URL of the shared game art (keyforge-data ADR
 // 0010). The images of the variant cards are under it.
 var ArtBase = strings.TrimSuffix(card.ImageBase, "cards/") + "art/"
-
-// CommunityLogo is the URL of the Community logo.
-var CommunityLogo = ArtBase + "community/logo.webp"
 
 // Variant is the data of a variant card that card.Card has no field for.
 // Each field is empty if the card does not print it.
