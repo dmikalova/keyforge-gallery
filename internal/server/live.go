@@ -92,6 +92,10 @@ func (s *Server) live(w http.ResponseWriter, r *http.Request) {
 		res, err = e.SearchPrefer(q, prefer(s.imageText(q, t)))
 	}
 
+	if op == opCommit {
+		s.countError(q, err)
+	}
+
 	sse := datastar.NewSSE(w, r)
 	send := func(what string, err error) bool {
 		if err != nil {

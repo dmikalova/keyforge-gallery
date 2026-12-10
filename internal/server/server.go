@@ -48,6 +48,8 @@ type Server struct {
 	browseCache browseCache
 	// tiles serves the random tile of the landing page (tile.go).
 	tiles *kfpreview.RandomTile
+	// qerrs counts the search errors that people send. Nil counts nothing.
+	qerrs *feedback.QueryErrors
 }
 
 // New returns a Server for the source. A nil logger means slog.Default.
@@ -72,6 +74,22 @@ func (s *Server) WithFeedback(h *feedback.Handler) *Server {
 	s.feedback = h
 
 	return s
+}
+
+// WithQueryErrors counts the search errors of the searches that people
+// send, and q posts the counts.
+func (s *Server) WithQueryErrors(q *feedback.QueryErrors) *Server {
+	s.qerrs = q
+
+	return s
+}
+
+// countError counts the parse error of a search that a person sent: a page
+// load or a commit. A query half typed does not count.
+func (s *Server) countError(q string, err error) {
+	if qe, ok := errors.AsType[*query.Error](err); ok {
+		s.qerrs.Add(qe.Msg, q)
+	}
 }
 
 // Handler returns the routes.
@@ -267,6 +285,8 @@ func (s *Server) queryPage(
 
 		return
 	}
+
+	s.countError(q, err)
 
 	v.Results = s.results(q, res, err, at, t)
 	if bp != nil && err == nil {

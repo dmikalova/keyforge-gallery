@@ -57,10 +57,14 @@ func run() error {
 		return err
 	}
 
+	qe := feedback.NewQueryErrors("gallery.keyforge.cards", log)
+	go qe.Run(ctx)
+
 	srv := &http.Server{
 		Addr: ":" + port,
 		Handler: server.New(src, log).
 			WithFeedback(server.Feedback(webhook, log)).
+			WithQueryErrors(qe).
 			Handler(),
 		ReadHeaderTimeout: readHeaderTimeout,
 	}
