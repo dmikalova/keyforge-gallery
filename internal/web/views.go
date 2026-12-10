@@ -314,6 +314,9 @@ type CardView struct {
 	// States are how the query uses the values, by term (Mark). A term
 	// that is not in the map is not in the query.
 	States map[string]search.FilterState
+	// DecksURL is the decks search for the decks with the card, or "" for a
+	// card that no deck has, such as a prophecy or a reference card.
+	DecksURL string
 }
 
 // Field is one labeled value of the card view. In the card view, a click on
@@ -374,6 +377,10 @@ func NewCardView(
 		Keywords: keywordFields(c.Keywords, labels),
 		Enhance:  enhanceFields(c.Enhance, labels),
 		Print:    shown}
+
+	if !notDeckGroups[c.Group] && !c.HasFlag(search.FlagReference) {
+		v.DecksURL = DecksURL(c.Title)
+	}
 
 	for _, t := range c.Traits {
 		v.Traits = append(v.Traits, Field{Value: capitalize(t), Term: search.FieldTerm("trait", t)})
@@ -1112,4 +1119,21 @@ func typeField(c *card.Card, labels search.Labels) Field {
 	f.Term = search.FieldTerm("type", strings.ToLower(c.Type))
 
 	return f
+}
+
+// notDeckGroups are the card groups (card.Card.Group) that no deck of
+// Master Vault has: the decks search does not find them.
+var notDeckGroups = map[string]bool{
+	"archonpower": true, "prophecy": true, "thetide": true, "reference": true,
+}
+
+// DecksOrigin is the decks site.
+const DecksOrigin = "https://decks.keyforge.cards"
+
+// DecksURL is the decks search for the decks with the card of the title: a
+// card query with the exact name.
+func DecksURL(title string) string {
+	q := `card(name="` + strings.ReplaceAll(title, `"`, "") + `")`
+
+	return DecksOrigin + "/?q=" + url.QueryEscape(q)
 }

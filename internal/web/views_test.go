@@ -156,3 +156,38 @@ func TestCardViewSkybeastRarity(t *testing.T) {
 		t.Errorf("rarity = %+v", r)
 	}
 }
+
+func TestDecksURL(t *testing.T) {
+	t.Parallel()
+
+	got := DecksURL(`Library "Access"`)
+	want := "https://decks.keyforge.cards/?q=card%28name%3D%22Library+Access%22%29"
+
+	if got != want {
+		t.Errorf("DecksURL = %q, want %q", got, want)
+	}
+
+	for _, tc := range []struct {
+		group string
+		flag  string
+		want  bool
+	}{
+		{"", "", true},
+		{"anomaly", "", true},
+		{"prophecy", "", false},
+		{"archonpower", "", false},
+		{"thetide", "", false},
+		{"", "reference", false},
+	} {
+		c := &card.Card{ID: "x", Title: "X", Group: tc.group}
+		if tc.flag != "" {
+			c.Flags = []string{tc.flag}
+		}
+
+		v := NewCardView(c, 0, search.Labels{}, func(string) (string, string) { return "", "" },
+			func(string) *card.Card { return nil })
+		if (v.DecksURL != "") != tc.want {
+			t.Errorf("%s %s: DecksURL = %q, want link %v", tc.group, tc.flag, v.DecksURL, tc.want)
+		}
+	}
+}

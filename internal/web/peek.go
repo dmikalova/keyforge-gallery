@@ -26,8 +26,8 @@ func PeekView(v CardView) peek.View {
 
 // zoomView is the card view of the gallery: the shared card view of
 // keyforge-ui with every printing, the filter buttons, the set filters, the
-// All Sets view, and links that open the named and the related cards in
-// place.
+// All Sets view, the link to the decks with the card, and links that open
+// the named and the related cards in place.
 func zoomView(v CardView, h1 bool) peek.View {
 	o := cardview.Options{
 		H1:        h1,
@@ -43,8 +43,10 @@ func zoomView(v CardView, h1 bool) peek.View {
 		},
 	}
 
+	o.SetsEnd = setsEnd(v)
+
 	if len(v.Prints) > 1 {
-		o.SetsEnd, o.SetsAfter = allSetsRow(), allSets(v)
+		o.SetsAfter = allSets(v)
 	}
 
 	return v.View(o)
