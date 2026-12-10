@@ -14,7 +14,7 @@ type LandingInfo struct {
 	// Count is the number of results.
 	Count int
 	// Houses and Sets are the names of the houses and the sets of the
-	// results. The sets are in release order.
+	// results. The sets are in set number order.
 	Houses, Sets []string
 }
 
@@ -51,7 +51,7 @@ func listOf(names []string, one, many string) string {
 		strings.Join(names, ", ")
 }
 
-// span returns ", from A to B" for a list of sets in release order, or "".
+// span returns ", from A to B" for a list of sets in set number order, or "".
 func span(names []string) string {
 	if len(names) < 2 {
 		return ""

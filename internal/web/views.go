@@ -54,7 +54,7 @@ type FacetGroup struct {
 	// closed list.
 	More []FacetLink
 	// Sort is the default order of the values in the page: "natural" (the
-	// server order: houses by name, sets by release, numbers) or "count".
+	// server order: houses by name, sets by set number, numbers) or "count".
 	// search.js lets the user change it.
 	Sort string
 }
@@ -1001,7 +1001,7 @@ func relatedViews(c *card.Card, find Lookup) []RelatedView {
 }
 
 // facetSort returns the default order of a facet's values in the page.
-// The houses (by name, Other last), the types, the sets (by release), the
+// The houses (by name, Other last), the types, the sets (by set number), the
 // numbers, the rarities, and the enhance icons keep the server order. The
 // rest are by count.
 func facetSort(field string) string {

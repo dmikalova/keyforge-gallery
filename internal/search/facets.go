@@ -207,10 +207,10 @@ func (e *Engine) count(items []Item, prints bool) Facets {
 				return cmp.Or(cmp.Compare(rarityRank(a), rarityRank(b)), cmp.Compare(a, b))
 			},
 		),
-		// The sets are in release order.
+		// The sets are in set number order (the Master Vault expansion), which
+		// is about the release order.
 		Sets: counts(t.sets, "s", e.setLabel, func(a, b string) int {
 			return cmp.Or(
-				cmp.Compare(e.released(a), e.released(b)),
 				cmp.Compare(e.codeIndex(a), e.codeIndex(b)),
 				cmp.Compare(a, b),
 			)
@@ -452,16 +452,6 @@ func enhanceRank(k string) int {
 	}
 
 	return len(derive.EnhanceIcons)
-}
-
-// released returns the release date of the set with the code (sets.Set
-// Released), or "~" after every date if the set has none.
-func (e *Engine) released(code string) string {
-	if j := e.codeIndex(code); j < len(e.sets) && e.sets[j].Released != "" {
-		return e.sets[j].Released
-	}
-
-	return "~"
 }
 
 // Zeroed returns the facets with every count set to 0. A query without
