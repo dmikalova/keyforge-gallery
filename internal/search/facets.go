@@ -183,9 +183,10 @@ func (e *Engine) count(items []Item, prints bool) Facets {
 		t.item(it)
 	}
 
-	// Without a named artist in the results, the artist facet has nothing
-	// to choose: it is hidden.
-	if len(t.artists) == 1 && t.artists[ArtistNone] > 0 {
+	// Without a named artist in the dataset, the artist facet has nothing
+	// to choose: it is hidden. With artists, it stays, also when the
+	// results have only "(no artist)", so art:none can be clicked off.
+	if !e.hasArtists {
 		clear(t.artists)
 	}
 

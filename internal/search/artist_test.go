@@ -114,6 +114,17 @@ func TestArtistFacetAndSort(t *testing.T) {
 		t.Errorf("artist facet = %+v", r.Facets.Artists)
 	}
 
+	// The results of art:none have no artist, but the facet stays, so the
+	// reader can click the row off again.
+	noArtist, err := e.Search("art:none")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if a := noArtist.Facets.Artists; len(a) != 1 || a[0].Value != ArtistNone {
+		t.Errorf("art:none artist facet = %+v", a)
+	}
+
 	if s, _ := e.Filters("art:none").State(FieldArtist, ArtistNone); s != StateActive {
 		t.Errorf("art:none does not mark the row without an artist")
 	}

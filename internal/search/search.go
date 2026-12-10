@@ -78,6 +78,8 @@ type Engine struct {
 	local atomic.Pointer[Local]
 	// variants are the variant data of the variant cards by card ID.
 	variants map[string]*Variant
+	// hasArtists reports whether a printing of the dataset has an artist.
+	hasArtists bool
 }
 
 // New returns an engine for the dataset. The engine keeps the dataset. It
@@ -135,6 +137,10 @@ func New(ds *card.Dataset) (*Engine, error) {
 			e.prints[c] = append(e.prints[c], &Entry{
 				Card: c, Printings: []*card.Printing{p}, FirstSet: first,
 			})
+		}
+
+		if slices.ContainsFunc(c.Printings, func(p card.Printing) bool { return p.Artist != "" }) {
+			e.hasArtists = true
 		}
 
 		e.cards = append(e.cards, all)
