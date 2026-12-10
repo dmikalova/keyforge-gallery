@@ -331,7 +331,7 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 		}},
 		{Name: FlagNote, Test: func(en *Entry) bool { return len(en.Card.Notes) > 0 }},
 		{Name: FlagPacket, Test: func(en *Entry) bool { return len(e.CardPackets(en.Card)) > 0 }},
-		{Name: FlagMV, Test: func(en *Entry) bool { return !IsVariant(en.Card) }},
+		{Name: FlagMV, Test: func(en *Entry) bool { return IsMasterVault(en.Card) }},
 	}
 	known := []string{
 		FlagAnomaly, FlagReprint, FlagChanged, FlagMVError, FlagNote, FlagPacket, FlagMV,

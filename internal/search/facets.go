@@ -284,13 +284,17 @@ func houseBucket(c *card.Card) string {
 	return HouseNone
 }
 
-// bucketRank puts the houses first and the bucket Other last.
+// bucketRank puts the Master Vault houses first, then Darkness, and the
+// bucket Other last.
 func bucketRank(b string) int {
-	if b == HouseNone {
+	switch b {
+	case HouseNone:
+		return 2
+	case HouseDarkness:
 		return 1
+	default:
+		return 0
 	}
-
-	return 0
 }
 
 // codeIndex returns the position of the set with the code, or the end.

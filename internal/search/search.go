@@ -83,8 +83,8 @@ type Engine struct {
 }
 
 // New returns an engine for the dataset. The engine keeps the dataset. It
-// adds the variant cards (Community, Vault Assault) after the Master Vault
-// cards, as cards with one printing each.
+// adds the variant cards (Community, Vault Assault) and the Certain Darkness
+// cards after the Master Vault cards, as cards with one printing each.
 func New(ds *card.Dataset) (*Engine, error) {
 	setList := ds.Sets
 	if len(setList) == 0 {
@@ -92,6 +92,7 @@ func New(ds *card.Dataset) (*Engine, error) {
 	}
 
 	extra, variants := variantCards(ds)
+	extra = append(extra, certainDarknessCards(ds)...)
 	cards := ds.Cards
 
 	if len(extra) > 0 {
@@ -529,10 +530,12 @@ func byKeys(keys []sortKey, desc bool) func(a, b Item) int {
 }
 
 // byHouse orders the cards with a house by house, then the cards without a
-// house in the order of their groups (groupOrder).
+// house in the order of their groups (groupOrder). The Darkness house is
+// not a Master Vault house, so it comes after the other houses.
 func byHouse(a, b Item) int {
 	return cmp.Or(
 		cmp.Compare(groupRank(a.Card), groupRank(b.Card)),
+		compareBool(a.Card.House == HouseDarkness, b.Card.House == HouseDarkness),
 		cmp.Compare(ParentHouse(a.Card.House), ParentHouse(b.Card.House)),
 	)
 }

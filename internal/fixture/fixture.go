@@ -3,7 +3,8 @@
 // made up to cover the special cases (X power, gigantic, evil twin, token
 // creature, reference card, houseless card, anomaly printing, reprints,
 // Enhance, keywords, name aliases, and Menagerie packets). WithVariants adds
-// the cards of the two variants.
+// the cards of the two variants, and WithCertainDarkness adds some Certain
+// Darkness cards too.
 package fixture
 
 import (
@@ -81,6 +82,27 @@ func WithVariants() (*card.Dataset, error) {
 
 	if err := json.Unmarshal([]byte(variantsJSON), ds); err != nil {
 		return nil, fmt.Errorf("read the fixture variants: %w", err)
+	}
+
+	return ds, nil
+}
+
+// certainDarknessJSON are cards of the Certain Darkness event set
+// (card.Dataset.CertainDarkness): a creature, an action, and an upgrade.
+//
+//go:embed testdata/certaindarkness.json
+var certainDarknessJSON string
+
+// WithCertainDarkness returns the dataset of WithVariants with some cards of
+// the Certain Darkness event set.
+func WithCertainDarkness() (*card.Dataset, error) {
+	ds, err := WithVariants()
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal([]byte(certainDarknessJSON), ds); err != nil {
+		return nil, fmt.Errorf("read the fixture Certain Darkness cards: %w", err)
 	}
 
 	return ds, nil

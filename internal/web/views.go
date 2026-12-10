@@ -227,6 +227,12 @@ var sidebarHidden = map[string][]string{
 	"set":  {search.SetCommunity2025, search.SetCommunity2026, search.SetVaultAssault},
 }
 
+// sidebarSolo are the facet values that the sidebar leaves out while the
+// query does not use them and other values have results too. The Darkness
+// house has only the Certain Darkness cards, so a row on every page is
+// noise. It shows when the results are all Darkness cards, such as s:cd.
+var sidebarSolo = map[string][]string{"house": {search.HouseDarkness}}
+
 // NewFacets makes the facet groups of a result. Each link toggles its term
 // in the query.
 func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
@@ -255,6 +261,11 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 		for i, c := range counts {
 			state, without := filters.State(c.Field, c.Value)
 			if state == search.StateNone && slices.Contains(sidebarHidden[field], c.Key) {
+				continue
+			}
+
+			if state == search.StateNone && len(counts) > 1 &&
+				slices.Contains(sidebarSolo[field], c.Key) {
 				continue
 			}
 
@@ -1143,10 +1154,10 @@ func typeField(c *card.Card, labels search.Labels) Field {
 const notDeckGroup = "reference"
 
 // inDecks reports whether a deck of Master Vault can have the card. A rules
-// reference card and a variant card (Community, Vault Assault) are in no
-// deck.
+// reference card, a variant card (Community, Vault Assault), and a Certain
+// Darkness card are in no deck.
 func inDecks(c *card.Card) bool {
-	return c.Group != notDeckGroup && !search.IsVariant(c)
+	return c.Group != notDeckGroup && search.IsMasterVault(c)
 }
 
 // DecksOrigin is the decks site.

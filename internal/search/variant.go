@@ -33,8 +33,8 @@ var groupOrder = func() []string {
 	return slices.Concat(card.HouselessGroups[:ref], variantGroups, card.HouselessGroups[ref:])
 }()
 
-// FlagMV marks a Master Vault card: a card that is not a variant card.
-// is:mv keeps only the cards of the game.
+// FlagMV marks a Master Vault card (IsMasterVault). is:mv leaves out the
+// variant cards and the Certain Darkness cards.
 const FlagMV = "mv"
 
 // TypeCommunity is the card type of a Community card. A Vault Assault card
@@ -48,12 +48,14 @@ const (
 	SetVaultAssault  = "vaultassault"
 )
 
-// variantSets are the sets of the variant cards. They have no release
+// variantSets are the sets that Master Vault does not have: the sets of the
+// variant cards and the Certain Darkness event set. They have no release
 // date, so the set facet puts them after the Master Vault sets.
 var variantSets = []sets.Set{
 	{Slug: SetCommunity2025, Code: "Com25", Name: "Community 2025"},
 	{Slug: SetCommunity2026, Code: "Com26", Name: "Community 2026"},
 	{Slug: SetVaultAssault, Code: card.VaultAssaultSet, Name: "Vault Assault"},
+	{Slug: SetCertainDarkness, Code: card.CertainDarknessCode, Name: card.CertainDarknessName},
 }
 
 // variantLabels are the names of the variant values that the dataset
@@ -64,7 +66,8 @@ var variantLabels = map[string]map[string]string{
 }
 
 // ArtBase is the public URL of the shared game art (keyforge-data ADR
-// 0010). The images of the variant cards are under it.
+// 0010). The images of the variant cards and of the Certain Darkness
+// cards are under it.
 var ArtBase = strings.TrimSuffix(card.ImageBase, "cards/") + "art/"
 
 // Variant is the data of a variant card that card.Card has no field for.

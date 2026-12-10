@@ -56,6 +56,13 @@ variant). The search shows it as a card without a house, in its own set
 (Community 2025, Community 2026, Vault Assault). No deck has it. `is:mv` leaves
 the variant cards out.
 
+**Certain Darkness card**:
+A card of Certain Darkness (`s:cd`), an official 2025 event set of 7 fixed
+cards. Master Vault does not have it. It is not a variant card: the search
+shows it as a card of the Darkness house, with its type, stats, and rarity.
+No deck has it. `is:mv` leaves it out. The house sidebar shows Darkness only
+when the query uses it or every result is a Darkness card.
+
 **Browse page**:
 A fixed page of the results of one term: `/house/dis`, `/set/grimreminders`,
 `/type/creature`, `/rarity/rare`. It has its own title, h1, and canonical

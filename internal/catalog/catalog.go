@@ -315,6 +315,8 @@ func (l *Loader) store(ds *card.Dataset) error {
 		len(ds.Community),
 		"vaultAssault",
 		len(ds.VaultAssault),
+		"certainDarkness",
+		len(ds.CertainDarkness),
 	)
 
 	return nil

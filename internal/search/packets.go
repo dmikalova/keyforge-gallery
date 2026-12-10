@@ -65,10 +65,10 @@ func PacketTitles(p card.Packet) []string {
 }
 
 // CardPackets returns the Menagerie packets that the card is a part of. A
-// variant card is in no packet, also when a Master Vault card has its
-// title.
+// card that is not a Master Vault card is in no packet, also when a Master
+// Vault card has its title.
 func (e *Engine) CardPackets(c *card.Card) []card.Packet {
-	if IsVariant(c) {
+	if !IsMasterVault(c) {
 		return nil
 	}
 

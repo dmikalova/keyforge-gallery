@@ -1,6 +1,7 @@
 package web
 
 import (
+	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/cardview"
 
 	"github.com/dmikalova/keyforge-gallery/internal/search"
@@ -61,8 +62,13 @@ func TypeIcon(typ, label string) Icon {
 // SetIcon returns the icon of a set slug, or the zero Icon. The Community
 // sets share the Community set icon. The Vault Assault set has no icon.
 func SetIcon(slug, name string) Icon {
-	if slug == search.SetCommunity2025 || slug == search.SetCommunity2026 {
+	switch slug {
+	case search.SetCommunity2025, search.SetCommunity2026:
 		return cardview.SetIcon("community", name)
+	case search.SetCertainDarkness:
+		// keyforge-data publishes this icon, but the icon list of cardview
+		// does not have it yet.
+		return Icon{URL: kfui.IconBase + "set/" + slug + ".svg", Mask: true, Label: name}
 	}
 
 	return cardview.SetIcon(slug, name)
