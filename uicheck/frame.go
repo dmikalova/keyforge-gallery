@@ -40,7 +40,7 @@ func (c *checker) header() {
 		const parts = [
 			mark?.href === 'https://keyforge.cards/' ? 'mark' : 'no mark link',
 			svg && svg.getAttribute('fill') === 'var(--primary-container)' ? 'themed svg' : 'no themed svg',
-			logo && logo.textContent === 'KeyForge' && getComputedStyle(logo).fontFamily.includes('TeutonFett') ? 'logo' : 'no logo',
+			logo && logo.textContent === 'keyforge.cards' && getComputedStyle(logo).fontFamily.includes('TeutonFett') ? 'logo' : 'no logo',
 			name === 'Cards' ? 'Cards' : 'name ' + name,
 			h.querySelector('.mk-brand')?.getAttribute('href') === '/' ? 'home' : 'no home',
 			h.querySelector('.mk-middle #q') ? 'search' : 'no search',
@@ -76,9 +76,9 @@ func (c *checker) header() {
 		shown := c.eval(
 			`(() => { const m = document.getElementById('mk-menu'); return m.matches(':popover-open') + ' ' + [...m.querySelectorAll('.mk-item')].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()).join('|') })()`,
 		)
-		c.expect("menu button opens the menu with the page items first",
-			shown == "true Random card|Download JSON|Feedback|About|Theme" ||
-				shown == "true Random card|Download JSON|About|Theme",
+		c.expect("menu button opens the menu with Sign in, then the page items",
+			shown == "true Sign in|Random card|Download JSON|Feedback|About|Theme" ||
+				shown == "true Sign in|Random card|Download JSON|About|Theme",
 			shown)
 		c.shot("menu")
 		c.eval(`(() => { document.getElementById('mk-menu').hidePopover(); return '' })()`)
@@ -100,7 +100,11 @@ func (c *checker) header() {
 	desk := c.eval(
 		`[...document.querySelectorAll('#mk-menu .mk-item')].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()).join('|')`,
 	)
-	c.expect("desk menu holds the download", strings.HasPrefix(desk, "Download JSON|"), desk)
+	c.expect(
+		"desk menu holds Sign in and the download",
+		strings.HasPrefix(desk, "Sign in|Download JSON|"),
+		desk,
+	)
 	c.eval(`(() => { document.getElementById('mk-menu').hidePopover(); return '' })()`)
 
 	c.must(chromedp.Run(c.ctx, emulation.SetDeviceMetricsOverride(700, c.w.h, 1, false)))
@@ -183,7 +187,7 @@ func (c *checker) aboutDialog() {
 	c.jsClick(`#mk-menu [data-mk-open="mk-about"]`)
 
 	got := c.eval(
-		`(() => { const d = document.getElementById('mk-about'); if (!d.open) return 'closed'; const t = d.innerText; return ['Ghost Galaxy', 'kf-theme-mode', 'kfsearch.facetsort', 'does not track', 'Master Vault', 'Source code'].filter(w => !t.includes(w)).join(',') || 'all' })()`,
+		`(() => { const d = document.getElementById('mk-about'); if (!d.open) return 'closed'; const t = d.innerText; return ['Ghost Galaxy', 'Privacy policy', 'Terms of use', 'Master Vault', 'Source code'].filter(w => !t.includes(w)).join(',') || 'all' })()`,
 	)
 	c.expect("About shows the credits, privacy, disclaimer and source", got == "all", got)
 	c.shot("about")
