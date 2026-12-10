@@ -11,7 +11,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/a-h/templ"
 	"github.com/dmikalova/keyforge-data/card"
@@ -242,11 +241,10 @@ func (s *Server) queryPage(
 	}
 
 	// A search shows a collage of its results. The plain search page shows
-	// the card of the day: its URL changes each day, so a chat app shows
-	// another card each day.
+	// a random card, so a chat app shows another card for each new link.
 	if strings.TrimSpace(q) != "" {
 		v.Collage = siteURL(r) + "/og.jpg?" + collageParams(q, s.seed())
-	} else if d := dailyCard(e, time.Now()); d != nil {
+	} else if d := previewCard(e, rand.Uint64()); d != nil {
 		v.Collage = siteURL(r) + web.CardPageURL(d.ID) + "/og.jpg"
 		v.CollageAlt = d.Title + ", a KeyForge card, with its text"
 	}

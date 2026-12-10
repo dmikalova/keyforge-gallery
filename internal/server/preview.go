@@ -1,14 +1,11 @@
 package server
 
 import (
-	"hash/fnv"
-	"io"
 	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/dmikalova/keyforge-data/card"
 
@@ -191,17 +188,14 @@ func writeJPEG(w http.ResponseWriter, b []byte) {
 	_, _ = w.Write(b)
 }
 
-// dailyCard returns the card of the day of now (UTC): a Master Vault card
-// with an image, picked by a hash of the date. Each day has another card.
-func dailyCard(e *search.Engine, now time.Time) *card.Card {
+// previewCard returns a Master Vault card with an image, picked by pick.
+func previewCard(e *search.Engine, pick uint64) *card.Card {
 	res, err := e.Search("is:" + search.FlagMV)
 	if err != nil || len(res.Items) == 0 {
 		return nil
 	}
 
-	h := fnv.New64a()
-	_, _ = io.WriteString(h, now.UTC().Format(time.DateOnly))
-	start := int(h.Sum64() % uint64(len(res.Items)))
+	start := int(pick % uint64(len(res.Items)))
 
 	for i := range res.Items {
 		it := res.Items[(start+i)%len(res.Items)]

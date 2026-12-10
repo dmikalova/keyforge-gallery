@@ -23,8 +23,6 @@ var (
 	HouseIcon = cardview.HouseIcon
 	// RarityIcon returns the icon of a rarity, or the zero Icon.
 	RarityIcon = cardview.RarityIcon
-	// TypeIcon returns the icon of a card type, or the zero Icon.
-	TypeIcon = cardview.TypeIcon
 	// StatIcon returns the icon of power, armor, or aember.
 	StatIcon = cardview.StatIcon
 	// EnhanceIcon returns the icon of an enhance key: a bonus icon, or the
@@ -48,6 +46,16 @@ func facetIcon(group, key, label string) Icon {
 	}
 
 	return Icon{}
+}
+
+// TypeIcon returns the icon of a card type, or the zero Icon. The Community
+// type has the Community set icon.
+func TypeIcon(typ, label string) Icon {
+	if typ == search.TypeCommunity {
+		return cardview.SetIcon("community", label)
+	}
+
+	return cardview.TypeIcon(typ, label)
 }
 
 // SetIcon returns the icon of a set slug, or the zero Icon. The Community

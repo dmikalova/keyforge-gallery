@@ -9,7 +9,6 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/dmikalova/keyforge-data/card"
 
@@ -668,9 +667,9 @@ func testSource(t *testing.T) *catalog.Static {
 	return src
 }
 
-// TestDailyCard checks that a day has one card with an image, and that the
-// days do not all have the same card.
-func TestDailyCard(t *testing.T) {
+// TestPreviewCard checks that a pick gives one card with an image, and that
+// the picks do not all give the same card.
+func TestPreviewCard(t *testing.T) {
 	ds, err := fixture.Dataset()
 	if err != nil {
 		t.Fatal(err)
@@ -682,22 +681,20 @@ func TestDailyCard(t *testing.T) {
 	}
 
 	e := src.Engine()
-	day := time.Date(2026, 12, 4, 15, 0, 0, 0, time.UTC)
-
-	a := dailyCard(e, day)
-	if a == nil || dailyCard(e, day.Add(time.Hour)) != a {
-		t.Fatalf("the card of a day is %v, not one card", a)
+	a := previewCard(e, 7)
+	if a == nil || previewCard(e, 7) != a {
+		t.Fatalf("pick 7 gave %v, not one card", a)
 	}
 
 	seen := map[string]bool{}
 	for i := range 10 {
-		if c := dailyCard(e, day.AddDate(0, 0, i)); c != nil {
+		if c := previewCard(e, uint64(i)); c != nil {
 			seen[c.ID] = true
 		}
 	}
 
 	if len(seen) < 2 {
-		t.Errorf("10 days gave %d cards", len(seen))
+		t.Errorf("10 picks gave %d cards", len(seen))
 	}
 }
 

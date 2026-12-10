@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
@@ -97,10 +96,9 @@ func TestDailyCardIsAMasterVaultCard(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	day := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
 	for i := range 60 {
-		if c := dailyCard(src.Engine(), day.AddDate(0, 0, i)); c == nil || search.IsVariant(c) {
-			t.Errorf("day %d: the card of the day is %+v", i, c)
+		if c := previewCard(src.Engine(), uint64(i)); c == nil || search.IsVariant(c) {
+			t.Errorf("pick %d: the preview card is %+v", i, c)
 		}
 	}
 }
