@@ -5,7 +5,6 @@ import (
 	"embed"
 	"io/fs"
 	"net/http"
-	"slices"
 
 	"github.com/a-h/templ"
 	kfui "github.com/dmikalova/keyforge-ui"
@@ -28,12 +27,6 @@ var Static = func() fs.FS {
 	return sub
 }()
 
-// The localStorage keys of search.js. The About dialog lists them.
-var storage = []layout.Entry{
-	{Name: "kfsearch.size, kfsearch.cols", Purpose: "the card size that you chose"},
-	{Name: "kfsearch.facetsort", Purpose: "the order of the values in each facet"},
-}
-
 // Site is the frame of every page: the header, the dialogs, the themes, and
 // the static files. kfui.Themes builds the themes. Its test fails on a theme
 // below the contrast minimums, so a bad theme cannot get here.
@@ -53,9 +46,6 @@ var Site = func() *layout.Site {
 			kfui.CreditEmoji,
 			kfui.CreditDatastar,
 		},
-		Storage: storage,
-		// The server sets the languages of each request (Lang).
-		Languages: true,
 		// WithFeedback turns the form off when the server has no webhook.
 		Feedback: true,
 		Help: layout.Help{
@@ -91,13 +81,6 @@ var Site = func() *layout.Site {
 func WithFeedback(on bool) *layout.Site {
 	s := *Site
 	s.Feedback = on
-
-	if !on {
-		s.About.Privacy.Server = slices.DeleteFunc(
-			slices.Clone(s.About.Privacy.Server),
-			func(l string) bool { return l == kfui.ServerFeedback },
-		)
-	}
 
 	return &s
 }

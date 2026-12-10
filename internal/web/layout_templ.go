@@ -132,7 +132,7 @@ func aboutText() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<p>The card gallery shows every KeyForge card. Type a query in the search bar, such as <code>h:dis t:action</code>, and the results change as you type. Click a value in the side panel to add it to the query. Click a card to see all its printings, its text and its related cards.</p><p><a href=\"/syntax\">Search examples</a> lists every field of the query. Press <kbd>?</kbd> to open them on any page.</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<p>The card gallery shows every KeyForge card. Type a query in the search bar, such as <code>h:dis t:action</code>, and the results change as you type. Click a value in the side panel to add it to the query. Click a card to see all its printings, its text and its related cards.</p><p><a href=\"/syntax\">Search examples</a> lists every field of the query. Press <kbd>?</kbd> on any page to open it.</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
