@@ -370,11 +370,7 @@ func NewCardView(
 			Icon: HouseIcon(houseIconKey(c), labels.House(search.ParentHouse(search.HouseOf(c)))),
 			Term: search.FieldTerm("house", search.ParentHouse(search.HouseOf(c))),
 		},
-		Type: Field{
-			Label: "Type", Value: labels.Type(c.Type),
-			Icon: TypeIcon(c.Type, labels.Type(c.Type)),
-			Term: search.FieldTerm("type", strings.ToLower(c.Type)),
-		},
+		Type:     typeField(c, labels),
 		Keywords: keywordFields(c.Keywords, labels),
 		Enhance:  enhanceFields(c.Enhance, labels),
 		Print:    shown}
@@ -1106,4 +1102,14 @@ func PacketViews(
 	}
 
 	return out
+}
+
+// typeField is the type of c: a reference card shows the kind of its group,
+// such as "Prophecy" (cardview.TypeValue). The filter is the card type.
+func typeField(c *card.Card, labels search.Labels) Field {
+	f := cardview.TypeValue(c.Type, c.Group, labels.Type(c.Type))
+	f.Label = "Type"
+	f.Term = search.FieldTerm("type", strings.ToLower(c.Type))
+
+	return f
 }
