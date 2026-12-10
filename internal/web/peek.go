@@ -2,23 +2,26 @@ package web
 
 import (
 	"net/url"
-	"strconv"
 
 	"github.com/a-h/templ"
-	"github.com/dmikalova/keyforge-data/card"
-	kfui "github.com/dmikalova/keyforge-ui"
 	"github.com/dmikalova/keyforge-ui/cardview"
 	"github.com/dmikalova/mklv-ui/peek"
 )
 
-// PeekSections are the sections of the hover peek of a related card or a
-// card name in the card view: the line and the card text.
-const PeekSections = kfui.SectionLine | kfui.SectionText
-
 // PeekPath is the path of the card view fragment of a card, for the hover
 // peek in the gallery.
 func PeekPath(id string) string {
-	return "/peek/" + url.PathEscape(id) + "?s=" + url.QueryEscape(PeekSections.String())
+	return "/peek/" + url.PathEscape(id)
+}
+
+// PeekView is the card view of the peek fragment (kfui.PeekURL): the
+// standard card view of keyforge-ui (cardview.Standard), as the deck pages
+// show it. It has no related cards and no Menagerie packets: the card page
+// shows them.
+func PeekView(v CardView) peek.View {
+	v.Related, v.Packets = nil, nil
+
+	return v.View(cardview.Standard())
 }
 
 // zoomView is the card view of the gallery: the shared card view of
@@ -57,57 +60,4 @@ func cardLink(id string) templ.Attributes {
 		"data-mk-peek":       PeekPath(id),
 		"data-mk-peek-touch": "none",
 	}
-}
-
-// PeekCard is the card c, with its printing shown, for the card view of
-// another site (kfui.PeekURL). cv is the card view of the gallery, for the
-// labels and the icons.
-func PeekCard(c *card.Card, shown int, cv CardView) kfui.Card {
-	k := kfui.Card{
-		ID:     c.ID,
-		Title:  cv.Title,
-		House:  cv.House.Value,
-		Type:   cv.Type.Value,
-		Traits: c.Traits,
-		Text:   c.Text,
-		Image:  cv.Current().Image,
-		Notes:  cv.Notes,
-	}
-
-	if !cv.House.Icon.Mask {
-		k.HouseIcon = cv.House.Icon.URL
-	}
-
-	if c.Power != nil {
-		k.Power = c.Power.String()
-		k.Armor = strconv.Itoa(c.Armor)
-	}
-
-	if c.Aember > 0 {
-		k.Aember = strconv.Itoa(c.Aember)
-	}
-
-	if shown >= 0 && shown < len(c.Printings) {
-		p := c.Printings[shown]
-		k.Rarity = rarityLabel(printRarity(c, p))
-		k.Flavor = p.Flavor
-
-		if p.Text != "" {
-			k.Text = p.Text
-		}
-	}
-
-	if cv.LocalText != "" {
-		k.Text = cv.LocalText
-	}
-
-	if cv.LocalFlavor != "" {
-		k.Flavor = cv.LocalFlavor
-	}
-
-	if cv.LocalTraits != nil {
-		k.Traits = cv.LocalTraits
-	}
-
-	return k
 }

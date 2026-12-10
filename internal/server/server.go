@@ -187,9 +187,9 @@ func (s *Server) cardPage(w http.ResponseWriter, r *http.Request) {
 
 // peek answers with the card view of one card as an HTML fragment, for the
 // hover peek and the dialog of mklv-ui peek on the keyforge.cards sites
-// (kfui.PeekURL). The key is a card ID or a card title. ?s= names the
-// sections (kfui.ParseSections). The default is kfui.Compact. Every site may
-// read it, so it allows any origin.
+// (kfui.PeekURL). The key is a card ID or a card title. The view is the
+// standard card view (web.PeekView). Every site may read it, so it allows
+// any origin.
 func (s *Server) peek(w http.ResponseWriter, r *http.Request) {
 	e := s.src.Engine()
 
@@ -199,11 +199,6 @@ func (s *Server) peek(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no card", http.StatusNotFound)
 
 		return
-	}
-
-	sections := kfui.Compact
-	if v := r.URL.Query().Get("s"); v != "" {
-		sections = kfui.ParseSections(v)
 	}
 
 	t := s.peekText(w, r)
@@ -216,7 +211,7 @@ func (s *Server) peek(w http.ResponseWriter, r *http.Request) {
 	h.Set("Access-Control-Allow-Origin", "*")
 	h.Set("Cache-Control", "public, max-age=3600")
 
-	if err := peek.Card(web.PeekCard(c, shown, cv).View(sections)).
+	if err := peek.Card(web.PeekView(cv)).
 		Render(r.Context(), w); err != nil {
 		s.log.Error("peek", "card", c.ID, "err", err)
 	}

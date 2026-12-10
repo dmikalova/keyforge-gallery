@@ -27,23 +27,29 @@ func TestPeekFragment(t *testing.T) {
 		for _, want := range []string{
 			`<div class="mk-card">`,
 			`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll</a></h2>`,
-			`class="mk-card-line"`,
+			`<dl class="kf-cv-facts">`,
+			`<div class="kf-cv-text">`,
 		} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: no %s in\n%s", key, want, body)
 			}
 		}
 
-		if strings.Contains(body, "<html") || strings.Contains(body, "mk-card-text") {
-			t.Errorf("%s: the compact fragment has a page or the text:\n%s", key, body)
+		for _, notWant := range []string{"<html", "kf-cv-sets", "kf-cv-related"} {
+			if strings.Contains(body, notWant) {
+				t.Errorf("%s: the standard fragment has %s:\n%s", key, notWant, body)
+			}
 		}
 	}
 }
 
-func TestPeekSections(t *testing.T) {
-	body := get(t, handler(t), "/peek/troll-brobnar?s=text").Body.String()
-	if !strings.Contains(body, `class="mk-card-text"`) || strings.Contains(body, "mk-card-line") {
-		t.Errorf("?s=text gives\n%s", body)
+// TestPeekOldSections checks that a peek URL with the sections of the old
+// card view (?s=) gives the standard view.
+func TestPeekOldSections(t *testing.T) {
+	body := get(t, handler(t), "/peek/troll-brobnar?s=line").Body.String()
+	if !strings.Contains(body, `<dl class="kf-cv-facts">`) ||
+		strings.Contains(body, "mk-card-line") {
+		t.Errorf("?s=line gives\n%s", body)
 	}
 }
 
