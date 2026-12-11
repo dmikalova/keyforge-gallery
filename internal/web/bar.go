@@ -1,8 +1,6 @@
 package web
 
 import (
-	"net/http"
-
 	"github.com/a-h/templ"
 	"github.com/dmikalova/mklv-ui/layout"
 )
@@ -40,14 +38,3 @@ func QueryError(msg string) templ.Component { return layout.QueryError(msg) }
 // ResultsID is the id of the results of the search page: the target of
 // the skip link at the top of the page.
 const ResultsID = "result-list"
-
-// NotFoundHandler serves the 404 page in the page shell, with the search
-// bar of the other pages. seed picks the example query of the bar.
-func NotFoundHandler(feedback bool, seed func() uint64) http.Handler {
-	s := WithFeedback(feedback)
-	s.NotFoundPage = func(*http.Request) layout.Page {
-		return layout.Page{Middle: SearchBar(PageView{Example: Example(seed())}, false), Wide: true}
-	}
-
-	return layout.NotFoundHandler(s)
-}

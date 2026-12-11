@@ -698,17 +698,30 @@ func TestPreviewCard(t *testing.T) {
 	}
 }
 
-// TestNotFoundKeepsTheBar checks that the 404 page has the search bar of
-// the other pages, with its example hint, and no canonical link.
+// TestNotFoundKeepsTheBar checks that the 404 page is the search page with
+// the notice: the search bar with its example hint and the words of the
+// path, the status 404, a noindex and no canonical link.
 func TestNotFoundKeepsTheBar(t *testing.T) {
-	for _, path := range []string{"/no-such-page", "/card/no-such-card"} {
-		body := get(t, handler(t), path).Body.String()
+	for path, words := range map[string]string{
+		"/no-such-page":        "no such page",
+		"/card/no-such-card":   "no such card",
+		"/house/no-such-house": "no such house",
+	} {
+		w := get(t, handler(t), path)
+		if w.Code != http.StatusNotFound {
+			t.Errorf("%s: status %d", path, w.Code)
+		}
+
+		body := w.Body.String()
 
 		for _, want := range []string{
 			`<form id="bar" class="mk-query" action="/"`,
 			`placeholder="Try ` + web.Example(42) + `"`,
 			`<ul id="ac" class="ac" role="listbox"`,
-			`<a class="mk-skip" href="#mk-content">Skip to content</a>`,
+			`<a class="mk-skip" href="#` + web.ResultsID + `">Skip to results</a>`,
+			`<p class="mk-not-found-note">Page not found</p>`,
+			`<meta name="robots" content="noindex">`,
+			`value="` + words + `"`,
 		} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: no %q", path, want)

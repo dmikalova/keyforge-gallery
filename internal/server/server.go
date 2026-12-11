@@ -18,6 +18,7 @@ import (
 	kfui "github.com/dmikalova/keyforge-ui"
 	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 	"github.com/dmikalova/mklv-ui/feedback"
+	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/peek"
 	"github.com/dmikalova/mklv-ui/robots"
 	"github.com/dmikalova/mklv-ui/sitemap"
@@ -140,8 +141,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET "+sitemap.Path, sm)
 	mux.Handle("GET "+sitemap.PartPattern, sm)
 
-	// Every other path gets the 404 page in the page shell.
-	mux.Handle("GET /", web.NotFoundHandler(s.feedback.Enabled(), s.seed))
+	// Every other path gets the 404 page: the search page with a notice.
+	mux.HandleFunc("GET /", s.notFound)
 
 	return limit(compress.Wrap(securityHeaders(mux), compress.Default))
 }
@@ -170,7 +171,7 @@ func queryOf(r *http.Request) string {
 // view of the card, so a link to a card and a reload with the card view open
 // work.
 func (s *Server) page(w http.ResponseWriter, r *http.Request) {
-	if to := s.browseRedirect(r); to != "" {
+	if to := s.browseRedirect(r); to != "" && !layout.IsNotFound(r.Context()) {
 		http.Redirect(w, r, to, http.StatusMovedPermanently)
 
 		return
@@ -194,7 +195,7 @@ func (s *Server) cardPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		web.NotFoundHandler(s.feedback.Enabled(), s.seed).ServeHTTP(w, r)
+		s.notFoundWith(w, r, layout.PathWords(r.PathValue("id")))
 
 		return
 	}
@@ -286,7 +287,13 @@ func (s *Server) queryPage(
 		return
 	}
 
-	s.countError(q, err)
+	if layout.IsNotFound(r.Context()) {
+		// The words of a 404 path are not a search of the reader. The bar
+		// shows them as they are.
+		v.Query = q
+	} else {
+		s.countError(q, err)
+	}
 
 	v.Results = s.results(q, res, err, at, t)
 	if bp != nil && err == nil {
