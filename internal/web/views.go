@@ -1,7 +1,6 @@
 package web
 
 import (
-	"cmp"
 	"encoding/json"
 	"maps"
 	"net/url"
@@ -10,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
-	"github.com/dmikalova/keyforge-data/derive"
 	"github.com/dmikalova/keyforge-ui/cardview"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
@@ -533,32 +531,10 @@ func keywordFields(m map[string]int, labels search.Labels) []Field {
 	return out
 }
 
-// enhanceFields returns the enhance icons as filters with their icons:
-// enhance:aember=2. The bonus icons come first, then the houses.
+// enhanceFields returns the enhance icons as filters: enhance:aember=2.
+// The row shows each icon once for each enhancement (cardview.EnhanceValues).
 func enhanceFields(m map[string]int, labels search.Labels) []Field {
-	var out []Field
-
-	rank := func(k string) int {
-		if i := slices.Index(derive.EnhanceIcons, k); i >= 0 {
-			return i
-		}
-
-		return len(derive.EnhanceIcons)
-	}
-
-	keys := slices.SortedFunc(maps.Keys(m), func(a, b string) int {
-		return cmp.Or(cmp.Compare(rank(a), rank(b)), cmp.Compare(a, b))
-	})
-
-	for _, k := range keys {
-		out = append(out, Field{
-			Value: labels.Enhance(k) + " ×" + strconv.Itoa(m[k]),
-			Icon:  EnhanceIcon(k, labels.Enhance(k)),
-			Term:  "enhance:" + k + "=" + strconv.Itoa(m[k]),
-		})
-	}
-
-	return out
+	return cardview.EnhanceValues(m, labels.Enhance)
 }
 
 // Mark sets the state of each value from the query's filters.
