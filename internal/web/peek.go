@@ -43,9 +43,12 @@ func zoomView(v CardView, h1 bool) peek.View {
 		},
 	}
 
-	o.SetsEnd = setsEnd(v)
+	if v.DecksURL != "" {
+		o.SetsBefore = decksRow(v.DecksURL)
+	}
 
 	if len(v.Prints) > 1 {
+		o.SetsEnd = allSetsRow()
 		o.SetsAfter = allSets(v)
 	}
 
