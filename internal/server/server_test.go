@@ -50,7 +50,9 @@ func TestPageShowsResultsAndFacets(t *testing.T) {
 	body := w.Body.String()
 
 	for _, want := range []string{
-		`id="q" name="q" type="search" value="house:brobnar sort:name"`,
+		`<textarea id="q" name="q"`,
+		`role="searchbox"`,
+		`>house:brobnar sort:name</textarea>`,
 		`data-signals="{&#34;q&#34;:&#34;house:brobnar sort:name&#34;}"`,
 		`class="tile"`,
 		`ageofascension/001.webp`,
@@ -214,7 +216,7 @@ func TestSyntaxAndHealth(t *testing.T) {
 
 func TestSearchBarIsPlainText(t *testing.T) {
 	body := get(t, handler(t), "/?q="+url.QueryEscape("n:troll h:brobnar")).Body.String()
-	if !strings.Contains(body, `value="name:troll and house:brobnar"`) {
+	if !strings.Contains(body, `>name:troll and house:brobnar</textarea>`) {
 		t.Error("the search bar does not hold the query text")
 	}
 
@@ -721,7 +723,7 @@ func TestNotFoundKeepsTheBar(t *testing.T) {
 			`<a class="mk-skip" href="#` + web.ResultsID + `">Skip to results</a>`,
 			`<p class="mk-not-found-note">Page not found</p>`,
 			`<meta name="robots" content="noindex">`,
-			`value="` + words + `"`,
+			`>` + words + `</textarea>`,
 		} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: no %q", path, want)
@@ -742,7 +744,7 @@ func TestPacketSearch(t *testing.T) {
 	body := get(t, h, "/?q="+url.QueryEscape("packet:big-brutes")).Body.String()
 
 	for _, want := range []string{
-		`value="packet:&#34;big brutes&#34;"`,
+		`>packet:&#34;big brutes&#34;</textarea>`,
 		`<p id="count" class="count" role="status" aria-atomic="true"><strong>5`,
 		`<span class="mk-facet-label"> Menagerie packet</span>`,
 		`&#34;name&#34;:&#34;packet&#34;`,

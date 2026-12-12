@@ -45,7 +45,7 @@ func TestBrowsePages(t *testing.T) {
 			`<link rel="canonical" href="` + canon + `">`,
 			`<meta property="og:url" content="` + canon + `">`,
 			`<meta name="description" content="Browse all `,
-			`value="` + tc.query + `"`,
+			`>` + tc.query + `</textarea>`,
 			tc.intro,
 		} {
 			if !strings.Contains(body, want) {
