@@ -471,6 +471,8 @@ func NewCardView(
 		if p.Text != "" {
 			v.Prints[i].Text = textLines(p.Text, c)
 			v.Prints[i].Diff = DiffParts(search.PlainText(p.Text), search.PlainText(c.Text))
+		} else if p.Wording != "" {
+			v.Prints[i].Text = textLines(p.Wording, c)
 		}
 
 		if p.House != "" {
