@@ -485,16 +485,16 @@ func NewCardView(
 			v.Prints[i].Name += " · " + labels.House(p.House)
 		}
 
-		if from := artFrom(c, p); from != "" {
-			v.Prints[i].ArtFrom, _ = setNames(from)
-			v.Prints[i].Name += " · Maverick: art from " + v.Prints[i].ArtFrom
-		}
-
 		if p.Artist != "" {
 			v.Prints[i].Artist = Field{Value: p.Artist, Term: ArtistTerm(p.Artist)}
 		}
 
 		for _, e := range p.Errors {
+			// The gallery does not show the maverick marking of a printing.
+			if e == card.ErrGreyFrame {
+				continue
+			}
+
 			v.Prints[i].Errors = append(v.Prints[i].Errors, capitalize(e))
 		}
 
@@ -912,24 +912,6 @@ func CardPageURL(id string) string {
 // the names of other cards as links, and the icon tokens as icons.
 func textLines(text string, c *card.Card) [][]TextPart {
 	return cardview.TextLines(text, mentionsOf(c.Mentions), c.ID)
-}
-
-// artFrom returns the set of the printing whose image a maverick printing
-// shows: Master Vault has only maverick images of it, so keyforge-data
-// gives it the image of the card's newest normal printing. It returns "" for
-// a printing that is not a maverick or that keeps its own image.
-func artFrom(c *card.Card, p card.Printing) string {
-	if !p.Maverick || p.Image == "" {
-		return ""
-	}
-
-	for _, o := range slices.Backward(c.Printings) {
-		if !o.Maverick && o.Image == p.Image {
-			return o.Set
-		}
-	}
-
-	return ""
 }
 
 // relationRank is the precedence of a thread of related cards: a card that

@@ -93,22 +93,25 @@ func TestThumbSkipsMaverickPrintings(t *testing.T) {
 	}
 }
 
-// TestArtFrom checks the set that a maverick printing borrows its art from.
-func TestArtFrom(t *testing.T) {
+// TestPrintsShowNoMaverickMark checks that a maverick printing has no art
+// note and no grey frame error, and that other errors stay.
+func TestPrintsShowNoMaverickMark(t *testing.T) {
 	c := &card.Card{Printings: []card.Printing{
-		{Set: "grimreminders", Image: "grimreminders/155.webp"},
-		{Set: "menagerie", Image: "grimreminders/155.webp", Maverick: true},
-		{Set: "vaultmasters2024", Image: "vaultmasters2024/229.webp", Maverick: true},
+		{Set: "grimreminders", Number: "155", Image: "grimreminders/155.webp"},
+		{
+			Set: "menagerie", Number: "233", Image: "grimreminders/155.webp", Maverick: true,
+			Errors: []string{card.ErrGreyFrame, "blank art box"},
+		},
 	}}
-	if got := artFrom(c, c.Printings[1]); got != "grimreminders" {
-		t.Errorf("artFrom(menagerie) = %q, want grimreminders", got)
+	v := NewCardView(c, 0, nil,
+		func(string) (string, string) { return "Men", "Menagerie" },
+		func(string) *card.Card { return nil })
+	p := v.Prints[1]
+	if p.ArtFrom != "" || strings.Contains(p.Name, "Maverick") {
+		t.Errorf("print = %q / %q, want no maverick mark", p.ArtFrom, p.Name)
 	}
-	if got := artFrom(c, c.Printings[0]); got != "" {
-		t.Errorf("artFrom(a normal printing) = %q, want none", got)
-	}
-	// A maverick printing that keeps its own image borrows nothing.
-	if got := artFrom(c, c.Printings[2]); got != "" {
-		t.Errorf("artFrom(own image) = %q, want none", got)
+	if len(p.Errors) != 1 || p.Errors[0] != "Blank art box" {
+		t.Errorf("errors = %v, want only the blank art box", p.Errors)
 	}
 }
 
