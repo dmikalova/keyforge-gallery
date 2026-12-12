@@ -17,15 +17,25 @@ type seg struct {
 	pts []float32
 }
 
-// powerOutline is the power badge of the card frame (power-badge.svg): a
-// square and the same square turned 45 degrees, as one eight-point outline.
+// powerOutline is the power badge of the card frame (power-badge.svg): the
+// outline of the +1 power bonus icon.
 var powerOutline = []seg{
-	{'M', []float32{38, 20}},
-	{'L', []float32{32.6, 25.4}}, {'L', []float32{32.6, 32.6}}, {'L', []float32{25.4, 32.6}},
-	{'L', []float32{20, 38}}, {'L', []float32{14.6, 32.6}}, {'L', []float32{7.4, 32.6}},
-	{'L', []float32{7.4, 25.4}}, {'L', []float32{2, 20}}, {'L', []float32{7.4, 14.6}},
-	{'L', []float32{7.4, 7.4}}, {'L', []float32{14.6, 7.4}}, {'L', []float32{20, 2}},
-	{'L', []float32{25.4, 7.4}}, {'L', []float32{32.6, 7.4}}, {'L', []float32{32.6, 14.6}},
+	{'M', []float32{15.79, 3.52}}, {'Q', []float32{20, -0.68, 24.21, 3.52}},
+	{'L', []float32{26.96, 6.28}}, {'Q', []float32{27.77, 7.08, 28.91, 7.08}},
+	{'L', []float32{31.02, 7.08}}, {'Q', []float32{32.92, 7.08, 32.92, 8.98}},
+	{'L', []float32{32.92, 11.09}}, {'Q', []float32{32.92, 12.23, 33.72, 13.04}},
+	{'L', []float32{36.48, 15.79}}, {'Q', []float32{40.68, 20, 36.48, 24.21}},
+	{'L', []float32{33.72, 26.96}}, {'Q', []float32{32.92, 27.77, 32.92, 28.91}},
+	{'L', []float32{32.92, 31.02}}, {'Q', []float32{32.92, 32.92, 31.02, 32.92}},
+	{'L', []float32{28.91, 32.92}}, {'Q', []float32{27.77, 32.92, 26.96, 33.72}},
+	{'L', []float32{24.21, 36.48}}, {'Q', []float32{20, 40.68, 15.79, 36.48}},
+	{'L', []float32{13.04, 33.72}}, {'Q', []float32{12.23, 32.92, 11.09, 32.92}},
+	{'L', []float32{8.98, 32.92}}, {'Q', []float32{7.08, 32.92, 7.08, 31.02}},
+	{'L', []float32{7.08, 28.91}}, {'Q', []float32{7.08, 27.77, 6.28, 26.96}},
+	{'L', []float32{3.52, 24.21}}, {'Q', []float32{-0.68, 20, 3.52, 15.79}},
+	{'L', []float32{6.28, 13.04}}, {'Q', []float32{7.08, 12.23, 7.08, 11.09}},
+	{'L', []float32{7.08, 8.98}}, {'Q', []float32{7.08, 7.08, 8.98, 7.08}},
+	{'L', []float32{11.09, 7.08}}, {'Q', []float32{12.23, 7.08, 13.04, 6.28}},
 }
 
 // armorOutline is the armor badge of the card frame (armor-badge.svg): a
