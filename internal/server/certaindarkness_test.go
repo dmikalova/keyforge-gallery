@@ -65,7 +65,7 @@ func TestCertainDarknessCardView(t *testing.T) {
 		}
 	}
 
-	if strings.Contains(body, "Decks with this card") {
+	if strings.Contains(body, "https://decks.keyforge.cards/?q=") {
 		t.Error("the card view of a Certain Darkness card links to the decks")
 	}
 }

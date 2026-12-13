@@ -631,7 +631,8 @@ func TestSEO(t *testing.T) {
 		card,
 		"<h1",
 	); n != 1 ||
-		!strings.Contains(card, `<h1 class="mk-card-title">Troll</h1>`) {
+		!strings.Contains(card, `<h1 class="mk-card-title"><a `) ||
+		!strings.Contains(card, `rel="noopener">Troll<svg class="mk-card-ext"`) {
 		t.Errorf("the card page has %d h1, or the card name is not the h1", n)
 	}
 

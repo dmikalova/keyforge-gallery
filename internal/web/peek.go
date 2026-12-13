@@ -43,16 +43,19 @@ func zoomView(v CardView, h1 bool) peek.View {
 		},
 	}
 
-	if v.DecksURL != "" {
-		o.SetsBefore = decksRow(v.DecksURL)
-	}
-
 	if len(v.Prints) > 1 {
 		o.SetsEnd = allSetsRow()
 		o.SetsAfter = allSets(v)
 	}
 
-	return v.View(o)
+	pv := v.View(o)
+
+	// The card name opens the decks with the card, in a new tab.
+	if v.DecksURL != "" {
+		pv.TitleURL, pv.TitleNewTab = v.DecksURL, true
+	}
+
+	return pv
 }
 
 // cardLink is the link of a card name or a related card in the card view:

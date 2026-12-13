@@ -26,7 +26,7 @@ func TestPeekFragment(t *testing.T) {
 		body := w.Body.String()
 		for _, want := range []string{
 			`<div class="mk-card">`,
-			`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll</a></h2>`,
+			`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
 			`<dl class="kf-cv-facts">`,
 			`<div class="kf-cv-text">`,
 		} {
@@ -69,6 +69,18 @@ func TestCardPageByTitle(t *testing.T) {
 
 	if w := get(t, handler(t), "/card/no-such-card"); w.Code != http.StatusNotFound {
 		t.Errorf("unknown card: status %d", w.Code)
+	}
+}
+
+// TestCardTitleLinksToDecks checks that the card name of a card page opens
+// the decks with the card in a new tab, with the external link icon.
+func TestCardTitleLinksToDecks(t *testing.T) {
+	body := get(t, handler(t), "/card/troll-brobnar").Body.String()
+	want := `<h1 class="mk-card-title"><a href="https://decks.keyforge.cards/?q=card%28name%3D%22Troll%22%29" ` +
+		`target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`
+
+	if !strings.Contains(body, want) {
+		t.Errorf("no decks link on the card name in %s", body)
 	}
 }
 
