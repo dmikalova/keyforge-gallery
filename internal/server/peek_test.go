@@ -73,11 +73,12 @@ func TestCardPageByTitle(t *testing.T) {
 }
 
 // TestCardTitleLinksToDecks checks that the card name of a card page opens
-// the decks with the card in a new tab, with the external link icon.
+// the decks with the card in a new tab, with the deck list icon.
 func TestCardTitleLinksToDecks(t *testing.T) {
 	body := get(t, handler(t), "/card/troll-brobnar").Body.String()
 	want := `<h1 class="mk-card-title"><a href="https://decks.keyforge.cards/?q=card%28name%3D%22Troll%22%29" ` +
-		`target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`
+		`target="_blank" rel="noopener" title="Decks with this card">Troll<svg viewBox="0 0 40 40" ` +
+		`aria-hidden="true" class="mk-card-ext decks-title-icon"`
 
 	if !strings.Contains(body, want) {
 		t.Errorf("no decks link on the card name in %s", body)

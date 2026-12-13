@@ -521,7 +521,7 @@ func keywordFields(m map[string]int, labels search.Labels) []Field {
 	var out []Field
 
 	for _, k := range slices.Sorted(maps.Keys(m)) {
-		f := Field{Value: labels.Keyword(k), Term: "keyword:" + k}
+		f := Field{Value: labels.Keyword(k), Term: "keyword:" + k, Icon: KeywordIcon(k)}
 		if m[k] > 0 {
 			f.Value += " " + strconv.Itoa(m[k])
 			f.Term += "=" + strconv.Itoa(m[k])

@@ -53,6 +53,10 @@ func zoomView(v CardView, h1 bool) peek.View {
 	// The card name opens the decks with the card, in a new tab.
 	if v.DecksURL != "" {
 		pv.TitleURL, pv.TitleNewTab = v.DecksURL, true
+		pv.TitleIcon = cardview.DecklistIcon(
+			templ.Attributes{"class": "mk-card-ext decks-title-icon"},
+		)
+		pv.TitleHint = "Decks with this card"
 	}
 
 	return pv

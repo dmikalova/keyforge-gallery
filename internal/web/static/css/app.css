@@ -647,3 +647,11 @@ select:focus {
 .empty-results li + li {
   margin-top: 0.25rem;
 }
+
+/* The deck list icon after the card name, which opens the decks with the
+   card. It has its own colors, so it shows at full strength. */
+.mk-card-title .decks-title-icon {
+  width: 0.9em;
+  height: 0.9em;
+  opacity: 1;
+}
