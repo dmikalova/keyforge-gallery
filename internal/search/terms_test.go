@@ -92,6 +92,12 @@ func TestAbilityFieldAndFacets(t *testing.T) {
 	if k := res.Facets.Keywords[0]; k.Key != k.Value {
 		t.Errorf("keyword key %q, want %q", k.Key, k.Value)
 	}
+
+	if len(res.Facets.Abilities) > 0 {
+		if a := res.Facets.Abilities[0]; a.Key != a.Value {
+			t.Errorf("ability key %q, want %q", a.Key, a.Value)
+		}
+	}
 }
 
 // TestFacetsSortAbilitiesAndFlagsByCount checks that the ability and flag

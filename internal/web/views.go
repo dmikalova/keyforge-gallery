@@ -413,6 +413,7 @@ func NewCardView(
 	for _, a := range c.Abilities {
 		v.Abilities = append(v.Abilities, Field{
 			Value: labels.Ability(a), Term: search.FieldTerm("ability", a),
+			Icon: AbilityIcon(a),
 		})
 	}
 

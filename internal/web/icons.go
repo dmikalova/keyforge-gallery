@@ -46,6 +46,8 @@ func facetIcon(group, key, label string) Icon {
 		return EnhanceIcon(key, label)
 	case "Keyword":
 		return KeywordIcon(key)
+	case "Ability":
+		return AbilityIcon(key)
 	}
 
 	return Icon{}
@@ -54,6 +56,15 @@ func facetIcon(group, key, label string) Icon {
 // KeywordIcon returns the icon of a keyword slug, or the zero Icon.
 func KeywordIcon(slug string) Icon {
 	if u := kfui.KeywordIcon(slug); u != "" {
+		return Icon{URL: u, Mask: true}
+	}
+
+	return Icon{}
+}
+
+// AbilityIcon returns the icon of an ability trigger slug, or the zero Icon.
+func AbilityIcon(slug string) Icon {
+	if u := kfui.AbilityIcon(slug); u != "" {
 		return Icon{URL: u, Mask: true}
 	}
 
