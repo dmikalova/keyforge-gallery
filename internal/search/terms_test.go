@@ -88,6 +88,10 @@ func TestAbilityFieldAndFacets(t *testing.T) {
 	if k := res.Facets.Keywords[0]; k.Term != "k:"+k.Value {
 		t.Errorf("keyword term %q", k.Term)
 	}
+	// The sidebar finds the keyword icon by the key.
+	if k := res.Facets.Keywords[0]; k.Key != k.Value {
+		t.Errorf("keyword key %q, want %q", k.Key, k.Value)
+	}
 }
 
 // TestFacetsSortAbilitiesAndFlagsByCount checks that the ability and flag

@@ -23,8 +23,8 @@ type Count struct {
 	Field string
 	// Term is the query term that selects the value, for example "h:brobnar".
 	Term string
-	// Key names the icon of the value: the house, type, or set slug, or the
-	// rarity. It is empty for a value without an icon.
+	// Key names the icon of the value: the house, type, set, keyword, or
+	// ability slug, or the rarity. It is empty for a value without an icon.
 	Key string
 }
 
@@ -230,7 +230,7 @@ func (e *Engine) count(items []Item, prints bool) Facets {
 		}),
 	}
 
-	for _, cs := range [][]Count{f.Houses, f.Types, f.Rarities, f.Enhance} {
+	for _, cs := range [][]Count{f.Houses, f.Types, f.Rarities, f.Enhance, f.Keywords, f.Abilities} {
 		for i := range cs {
 			cs[i].Key = cs[i].Value
 		}
