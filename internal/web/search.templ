@@ -145,16 +145,20 @@ templ zoomDialog(v CardView, id string, h1 bool) {
 	</div>
 }
 
-// zoomSteps are the buttons that open the result before and after the open
-// card, as in the dialog of the shared card view (mklv-ui peek). search.js
-// shows them when the card is in the results.
+// zoomSteps are the step bar of the card view: the buttons that open the
+// result before and after the open card, and the place of the card in the
+// results, as in the dialog of the shared card view (mklv-ui peek).
+// search.js shows the bar when the card is in the results.
 templ zoomSteps() {
+	<div class="zoom-bar" hidden>
 	<button type="button" class="mk-peek-step mk-peek-prev" aria-label="Previous" title="Previous" hidden>
 		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
 	</button>
+	<span class="zoom-count"></span>
 	<button type="button" class="mk-peek-step mk-peek-next" aria-label="Next" title="Next" hidden>
 		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
 	</button>
+	</div>
 }
 
 // filterButton is one value in the card view, around its label. A click
@@ -296,7 +300,7 @@ templ funnelIcon() {
 // read again.
 templ summary(r Results) {
 	<div class="summary">
-		<p id="count" class="count" role="status" aria-atomic="true">
+		<p id="count" class="count" role="status" aria-atomic="true" data-count={ itoa(r.Count) }>
 			<strong>{ commas(r.Count) }</strong>
 			if r.Total > r.Count {
 				of { commas(r.Total) }

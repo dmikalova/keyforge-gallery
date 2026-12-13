@@ -226,22 +226,27 @@
     return true;
   };
 
-  // updateSteps shows the step buttons of the card view, and hides the one
-  // at either end of the results. A card page without results hides both.
+  // updateSteps shows the step bar of the card view with the place of the
+  // card in the results, and hides the button at either end of the
+  // results. A card page without results hides the bar.
   const updateSteps = () => {
     const z = zoom();
     if (!z) return;
     const all = tiles();
     const i = all.findIndex((t) => t.dataset.id === z.dataset.card);
-    const prev = z.querySelector(".mk-peek-prev");
-    const next = z.querySelector(".mk-peek-next");
-    // Set an attribute only when it changes, so the observer of the
-    // attribute does not call this again.
+    // The results load in batches: the count of the search is the total.
+    const n = Math.max(all.length, Number($("count")?.dataset.count) || 0);
+    // Set an attribute or a text only when it changes, so the observer of
+    // the view does not call this again.
     const set = (b, h) => {
       if (b && b.hidden !== h) b.hidden = h;
     };
-    set(prev, i <= 0);
-    set(next, i < 0 || i >= all.length - 1);
+    set(z.querySelector(".zoom-bar"), i < 0 || n < 2);
+    set(z.querySelector(".mk-peek-prev"), i <= 0);
+    set(z.querySelector(".mk-peek-next"), i < 0 || i >= all.length - 1);
+    const count = z.querySelector(".zoom-count");
+    const text = i < 0 ? "" : `${i + 1} / ${n.toLocaleString("en-US")}`;
+    if (count && count.textContent !== text) count.textContent = text;
   };
 
   // A swipe to the left or the right in the card view steps through the

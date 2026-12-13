@@ -262,52 +262,87 @@ main {
   font-size: 1.5em;
 }
 
-/* The step buttons (peek.css) sit on the sides of the card view, in its
-   middle, as in the dialog of the deck pages. On a phone they are at the
-   bottom corners of the screen, over the card view. A swipe steps too. */
-.zoom-box > .mk-peek-step {
-  position: absolute;
-  top: 50%;
-  z-index: 1;
-  transform: translateY(-50%);
+/* The step bar (peek.css) is under the card view on a phone: the previous
+   button, the place of the card in the results, and the next button. It
+   sticks to the bottom of the screen while the view scrolls. On a wide
+   screen the buttons sit on the sides of the card view, in its middle, as
+   in the dialog of the deck pages. A swipe steps too. */
+.zoom-box {
+  flex-direction: column;
 }
 
-.zoom-box > .mk-peek-prev {
-  left: 0.5rem;
+.zoom-bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-top: 1px solid var(--outline-variant);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--surface);
 }
 
-.zoom-box > .mk-peek-next {
-  right: 0.5rem;
-}
-
-@media (min-width: 54rem) {
-  .zoom-box > .mk-peek-prev {
-    left: -1.25rem;
-  }
-
-  .zoom-box > .mk-peek-next {
-    right: -1.25rem;
-  }
-}
-
-.zoom-box > .mk-peek-step[hidden] {
+.zoom-bar[hidden] {
   display: none;
 }
 
-@media (max-width: 720px) {
-  .zoom-box > .mk-peek-step {
-    position: fixed;
-    top: auto;
-    bottom: 0.75rem;
-    transform: none;
+.zoom-box:has(> .zoom-bar:not([hidden])) > .mk-card {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.zoom-bar .mk-peek-prev {
+  grid-column: 1;
+}
+
+.zoom-count {
+  grid-column: 2;
+  justify-self: center;
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-bar .mk-peek-next {
+  grid-column: 3;
+}
+
+.zoom-bar .mk-peek-step[hidden] {
+  display: none;
+}
+
+@media (min-width: 54rem) {
+  .zoom-box {
+    flex-direction: row;
   }
 
-  .zoom-box > .mk-peek-prev {
-    left: 0.75rem;
+  .zoom-bar {
+    display: contents;
   }
 
-  .zoom-box > .mk-peek-next {
-    right: 0.75rem;
+  .zoom-count {
+    display: none;
+  }
+
+  .zoom-box:has(> .zoom-bar:not([hidden])) > .mk-card {
+    border-radius: var(--radius);
+  }
+
+  .zoom-bar .mk-peek-step {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+  }
+
+  .zoom-bar .mk-peek-prev {
+    left: -1.25rem;
+  }
+
+  .zoom-bar .mk-peek-next {
+    right: -1.25rem;
   }
 }
 
@@ -447,7 +482,9 @@ main {
 @media (max-width: 720px) {
   .zoom {
     align-items: flex-start;
-    padding: 8px;
+    /* No bottom padding: the step bar sticks to the bottom edge, so no
+       text of the card view shows under it. */
+    padding: 8px 8px 0;
   }
 
   .zoom-box {

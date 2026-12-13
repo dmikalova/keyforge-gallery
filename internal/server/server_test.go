@@ -63,7 +63,7 @@ func TestPageShowsResultsAndFacets(t *testing.T) {
 		`id="sentinel"`,
 		// The count is a polite live region, and the skip link jumps to the
 		// results.
-		`<p id="count" class="count" role="status" aria-atomic="true">`,
+		`<p id="count" class="count" role="status" aria-atomic="true" data-count="`,
 		`<a class="mk-skip" href="#result-list">Skip to results</a>`,
 		`<section id="result-list" class="results">`,
 	} {
@@ -746,7 +746,7 @@ func TestPacketSearch(t *testing.T) {
 
 	for _, want := range []string{
 		`>packet:&#34;big brutes&#34;</textarea>`,
-		`<p id="count" class="count" role="status" aria-atomic="true"><strong>5`,
+		`<p id="count" class="count" role="status" aria-atomic="true" data-count="5"><strong>5`,
 		`<span class="mk-facet-label"> Menagerie packet</span>`,
 		`&#34;name&#34;:&#34;packet&#34;`,
 		`&#34;values&#34;:[&#34;bigbrutes&#34;]`,

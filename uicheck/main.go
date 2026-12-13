@@ -335,6 +335,19 @@ func (c *checker) cardSteps() {
 		c.eval(state),
 	)
 
+	count := c.eval(`document.querySelector('#zoom .zoom-count')?.textContent || ''`)
+	c.expect("the step bar shows the place of the card", strings.HasPrefix(count, "1 / "), count)
+
+	if c.w.mobile {
+		// The bar sticks to the bottom of the screen, under the card view.
+		bar := c.eval(
+			`(() => { const r = document.querySelector('#zoom .zoom-bar').getBoundingClientRect(); ` +
+				`return r.height > 0 && r.bottom <= innerHeight + 1 ? 'ok' : r.top + ' ' + r.bottom + ' ' + innerHeight })()`,
+		)
+		c.expect("the step bar is on the screen", bar == "ok", bar)
+		c.shot("card-steps")
+	}
+
 	first := c.eval(`document.getElementById('zoom').dataset.card`)
 	c.jsClick("#zoom .mk-peek-next")
 	c.waitFor("Next opens the second result",
