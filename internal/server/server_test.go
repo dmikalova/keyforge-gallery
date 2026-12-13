@@ -14,6 +14,7 @@ import (
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
+	"github.com/dmikalova/keyforge-gallery/internal/search"
 	"github.com/dmikalova/keyforge-gallery/internal/web"
 )
 
@@ -161,6 +162,24 @@ func TestExportHasImageURLs(t *testing.T) {
 
 	if w := get(t, handler(t), "/api/cards?q=hose:dis"); w.Code != http.StatusBadRequest {
 		t.Errorf("bad query status %d, want 400", w.Code)
+	}
+}
+
+func TestComplete(t *testing.T) {
+	w := get(t, handler(t), "/api/complete")
+
+	var out search.Completions
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+
+	names := map[string]bool{}
+	for _, f := range out.Fields {
+		names[f.Name] = true
+	}
+
+	if w.Code != http.StatusOK || !names["house"] || !names["name"] {
+		t.Fatalf("status %d, fields %v", w.Code, names)
 	}
 }
 
@@ -323,6 +342,7 @@ func TestRobots(t *testing.T) {
 		{"/?q=" + url.QueryEscape("house:brobnar sort:name"), "noindex, nofollow, noai, noimageai"},
 		{"/batch?offset=0", "noindex, nofollow, noai, noimageai"},
 		{"/api/cards", "noindex, nofollow, noai, noimageai"},
+		{"/api/complete", "noindex, nofollow, noai, noimageai"},
 	} {
 		if got := get(t, h, c.target).Header().Get("X-Robots-Tag"); got != c.tag {
 			t.Errorf("%s: X-Robots-Tag = %q, want %q", c.target, got, c.tag)

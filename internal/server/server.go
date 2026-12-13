@@ -124,6 +124,7 @@ func (s *Server) Handler() http.Handler {
 		s.render(w, r, web.SyntaxHelp())
 	})
 	mux.HandleFunc("GET /api/cards", s.export)
+	mux.HandleFunc("GET /api/complete", s.complete)
 	if s.feedback.Enabled() {
 		mux.Handle("POST /api/feedback", s.feedback)
 	} else {
@@ -485,6 +486,15 @@ func toExport(p *card.Printing) exportPrinting {
 		Artist:   p.Artist,
 		House:    p.House,
 	}
+}
+
+// complete writes the fields and values of the card query language, the
+// same data as the completions of the search bar. The KF Cards Discord bot
+// suggests them in /card.
+func (s *Server) complete(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_ = json.NewEncoder(w).Encode(s.src.Engine().Completions())
 }
 
 // export writes the results as JSON, with absolute image URLs.
