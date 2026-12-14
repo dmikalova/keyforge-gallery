@@ -48,7 +48,7 @@ func TestCardRulings(t *testing.T) {
 		"/card/troll-brobnar",
 	).Body.String(); strings.Contains(
 		body,
-		"kf-cv-rulings",
+		`class="kf-cv-related kf-cv-rulings"`,
 	) {
 		t.Error("a site without the feed shows rulings")
 	}
