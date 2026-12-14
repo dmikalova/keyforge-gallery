@@ -9,9 +9,24 @@ title = "Search examples"
 # The empty search bar shows one of these as its hint ("Try house:dis"),
 # at random on each page load. Each must fit the bar on a 390px phone.
 hints = [
-  "house:dis", "h:brobnar", "power>=5", "p:x", "k:elusive", "k:assault>=2", "t:artifact",
-  "tr:knight", "ab:reap", "a>=2", "ar>=1", "s:wc", "r:rare", "x:steal", "fl:smash",
-  "en:capture>=1", "is:gigantic", "n:anthony",
+  "house:dis",
+  "h:brobnar",
+  "power>=5",
+  "p:x",
+  "k:elusive",
+  "k:assault>=2",
+  "t:artifact",
+  "tr:knight",
+  "ab:reap",
+  "a>=2",
+  "ar>=1",
+  "s:wc",
+  "r:rare",
+  "x:steal",
+  "fl:smash",
+  "en:capture>=1",
+  "is:gigantic",
+  "n:anthony",
 ]
 
 [[section]]

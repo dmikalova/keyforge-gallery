@@ -17,8 +17,8 @@ body {
   background: var(--surface);
   color: var(--on-surface);
   font-family:
-    "Noto Color Emoji First", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Oxygen, Ubuntu, sans-serif, "Noto Color Emoji";
+    "Noto Color Emoji First", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+    sans-serif, "Noto Color Emoji";
   line-height: 1.4;
   min-height: 100vh;
   display: flex;
@@ -79,7 +79,6 @@ main {
   padding: 0.75rem 16px;
 }
 
-
 .error {
   border: 1px solid var(--error);
   border-radius: var(--radius);
@@ -119,10 +118,11 @@ main {
   height: 24px;
   border-radius: 0;
   background: linear-gradient(
-    to right,
-    var(--primary) var(--fill, 33%),
-    var(--card) var(--fill, 33%)
-  ) center / 100% 6px no-repeat;
+      to right,
+      var(--primary) var(--fill, 33%),
+      var(--card) var(--fill, 33%)
+    )
+    center / 100% 6px no-repeat;
   cursor: pointer;
 }
 
@@ -422,7 +422,6 @@ main {
   .facets .summary .size {
     flex: 1;
   }
-
 }
 
 /* The autocomplete list of the search bar. */
@@ -649,7 +648,6 @@ a.set-filter {
   display: block;
 }
 
-
 /* A text box and a list box show the focus mark of mklv-ui on any focus,
    also on a click. */
 textarea:focus,
@@ -657,8 +655,6 @@ select:focus {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-
-
 
 /* The search examples in the Help dialog of mklv-ui. The dialog has its own
    title, so the text needs no heading of its own. */
@@ -669,7 +665,6 @@ select:focus {
 .mk-help-content .syntax table {
   font-size: 0.9rem;
 }
-
 
 /* The text of a query without results. */
 .empty-results {

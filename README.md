@@ -28,9 +28,16 @@ is a fan project and is not affiliated with Ghost Galaxy.
 | `GET /static/*`   | The embedded CSS, JS, fonts, and images                       |
 | `GET /health`     | The dataset version and card count, as JSON                   |
 
-Run it locally with `go run ./cmd/search` and open <http://localhost:8080>.
-Without `DATASET_URL`, it serves the hand-written fixture. With the real data:
+Run it locally with `mage dev` and open <http://localhost:8080>. It builds
+the site again after each change in `internal/` or `cmd/` and reloads the open
+pages. Set `DEV_PORT` to use another port. Without `DATASET_URL`, it serves the
+hand-written fixture. With the real data:
 
 ```sh
-DATASET_URL=https://storage.googleapis.com/mklv-keyforge-cards-public/data/latest.json go run ./cmd/search
+DATASET_URL=https://storage.googleapis.com/mklv-keyforge-cards-public/data/latest.json mage dev
 ```
+
+The text of the search examples page (`/syntax`) is in
+`internal/web/syntax.toml`. Run `mage dev`, open
+<http://localhost:8080/syntax>, and edit the file: the page reloads on each
+save.

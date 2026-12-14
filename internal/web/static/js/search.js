@@ -5,7 +5,7 @@
   // A page without the search page frame, such as the 404 page, needs
   // nothing of this file.
   if (!document.documentElement.dataset.size) return;
-  "use strict";
+  ("use strict");
 
   const sizeKey = "kfsearch.size";
   // The desk range of the slider comes from the page (web.SizeData):
@@ -180,9 +180,7 @@
     const z = zoom();
     const img = $("zoom-img");
     if (img && btn.dataset.img) img.src = btn.dataset.img;
-    for (const f of z.querySelectorAll(
-      ".kf-cv-facts [data-print], .kf-cv-text[data-print]",
-    )) {
+    for (const f of z.querySelectorAll(".kf-cv-facts [data-print], .kf-cv-text[data-print]")) {
       f.hidden = f.dataset.print !== btn.dataset.print;
     }
     // A house button marks itself and its set row. The set row keeps the
@@ -194,8 +192,12 @@
       main.dataset.img = btn.dataset.img;
     }
     for (const b of z.querySelectorAll(".kf-cv-print[data-print]")) {
-      const on = b === btn || (b === main && b.closest("li") === row) ||
-        (btn === main && b.classList.contains("kf-cv-variant") && b.dataset.print === btn.dataset.print);
+      const on =
+        b === btn ||
+        (b === main && b.closest("li") === row) ||
+        (btn === main &&
+          b.classList.contains("kf-cv-variant") &&
+          b.dataset.print === btn.dataset.print);
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
       if (on) b.setAttribute("aria-current", "true");
@@ -211,9 +213,10 @@
     const z = zoom();
     if (!z || z.hidden) return false;
     const all = tiles();
-    let i = opener && document.contains(opener) && opener.dataset.id === z.dataset.card
-      ? all.indexOf(opener)
-      : all.findIndex((t) => t.dataset.id === z.dataset.card);
+    let i =
+      opener && document.contains(opener) && opener.dataset.id === z.dataset.card
+        ? all.indexOf(opener)
+        : all.findIndex((t) => t.dataset.id === z.dataset.card);
     if (i < 0) return false;
     i += d;
     if (i < 0 || i >= all.length) return false;
@@ -252,20 +255,28 @@
   // A swipe to the left or the right in the card view steps through the
   // results. A pinch-zoomed page pans instead.
   let swipe = null;
-  document.addEventListener("touchstart", (e) => {
-    const z = zoom();
-    swipe = null;
-    if (!z || z.hidden || e.touches.length !== 1 || !z.contains(e.target)) return;
-    if ((window.visualViewport?.scale || 1) > 1.01) return;
-    swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
-  document.addEventListener("touchend", (e) => {
-    if (!swipe || e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - swipe.x;
-    const dy = e.changedTouches[0].clientY - swipe.y;
-    swipe = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) stepCard(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      const z = zoom();
+      swipe = null;
+      if (!z || z.hidden || e.touches.length !== 1 || !z.contains(e.target)) return;
+      if ((window.visualViewport?.scale || 1) > 1.01) return;
+      swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    "touchend",
+    (e) => {
+      if (!swipe || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - swipe.x;
+      const dy = e.changedTouches[0].clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) stepCard(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
 
   window.addEventListener("popstate", () => {
     const id = cardParam();
@@ -322,9 +333,10 @@
       if (id && cardParam() !== id && !fromHistory) {
         // depth counts the card entries since the results, so closing can go
         // back to the results in one step.
-        const depth = wasOpen && history.state && history.state.kfcard
-          ? (history.state.depth || 1) + (stepping ? 0 : 1)
-          : 1;
+        const depth =
+          wasOpen && history.state && history.state.kfcard
+            ? (history.state.depth || 1) + (stepping ? 0 : 1)
+            : 1;
         // A step to the next result replaces the card entry: back goes to
         // the results, not through every card on the way.
         if (stepping && wasOpen) history.replaceState({ kfcard: true, depth }, "", withCard(id));
@@ -449,7 +461,12 @@
     ]
       .map(([o, note]) => ({ text: o, insert: base + o, note, num: true }))
       .concat([
-        { text: ":2..4", insert: rangeBase, note: "A range: type the low and the high number", num: true },
+        {
+          text: ":2..4",
+          insert: rangeBase,
+          note: "A range: type the low and the high number",
+          num: true,
+        },
       ]);
 
   // norm is a value without case and punctuation, as the query compares it.
@@ -509,9 +526,12 @@
       // wc, whose label is "Worlds Collide".
       const label = (v) => (f.labels && f.labels[v]) || "";
       const starts = f.values.filter((v) => fold(v).startsWith(p) || fold(label(v)).startsWith(p));
-      const has = f.values.filter((v) => !starts.includes(v) &&
-        (fold(v).includes(p) || fold(label(v)).includes(p)));
-      items = starts.concat(has).filter((v) => fold(v) !== p)
+      const has = f.values.filter(
+        (v) => !starts.includes(v) && (fold(v).includes(p) || fold(label(v)).includes(p)),
+      );
+      items = starts
+        .concat(has)
+        .filter((v) => fold(v) !== p)
         .map((v) => ({ text: v, insert: v, note: label(v), icon: f.icons && f.icons[v] }));
       from = start + neg + vs;
     } else {
@@ -610,8 +630,7 @@
     all[i].scrollIntoView({ block: "nearest" });
   };
 
-  const typing = (el) =>
-    el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+  const typing = (el) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
 
   const keys = {
     ArrowLeft: () => move(-1, 0),
@@ -643,42 +662,46 @@
 
   // The search bar's keys run in the capture phase, before Datastar's
   // Enter handler, so the autocomplete list can take Enter and Tab.
-  document.addEventListener("keydown", (e) => {
-    if (e.target !== input()) return;
-    const stop = () => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    };
-    // A search input clears its text on Escape. Esc here only closes the
-    // list, or leaves the bar, so the query stays.
-    if (e.key === "Escape") e.preventDefault();
-    const open = !$("ac")?.hidden && ac.items.length > 0;
-    if (open) {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.target !== input()) return;
+      const stop = () => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      };
+      // A search input clears its text on Escape. Esc here only closes the
+      // list, or leaves the bar, so the query stays.
+      if (e.key === "Escape") e.preventDefault();
+      const open = !$("ac")?.hidden && ac.items.length > 0;
+      if (open) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          stop();
+          const d = e.key === "ArrowDown" ? 1 : -1;
+          const n = ac.items.length;
+          ac.at = ac.at < 0 ? (d > 0 ? 0 : n - 1) : (ac.at + d + n) % n;
+          render();
+          return;
+        }
+        if (e.key === "Tab" || (e.key === "Enter" && ac.at >= 0)) {
+          stop();
+          accept(Math.max(ac.at, 0));
+          return;
+        }
+        if (e.key === "Enter") closeAC();
+        if (e.key === "Escape") {
+          stop();
+          closeAC();
+          return;
+        }
+      } else if (e.key === "ArrowDown") {
+        // ArrowDown opens a closed list.
         stop();
-        const d = e.key === "ArrowDown" ? 1 : -1;
-        const n = ac.items.length;
-        ac.at = ac.at < 0 ? (d > 0 ? 0 : n - 1) : (ac.at + d + n) % n;
-        render();
-        return;
+        suggest();
       }
-      if (e.key === "Tab" || (e.key === "Enter" && ac.at >= 0)) {
-        stop();
-        accept(Math.max(ac.at, 0));
-        return;
-      }
-      if (e.key === "Enter") closeAC();
-      if (e.key === "Escape") {
-        stop();
-        closeAC();
-        return;
-      }
-    } else if (e.key === "ArrowDown") {
-      // ArrowDown opens a closed list.
-      stop();
-      suggest();
-    }
-  }, true);
+    },
+    true,
+  );
 
   document.addEventListener("keydown", (e) => {
     // ui.js of mklv-ui runs first. A key that it took is done.
@@ -846,9 +869,13 @@
   // again when the fonts and images are loaded, unless the user moved.
   let moved = false;
   for (const ev of ["wheel", "touchmove", "keydown", "mousedown"]) {
-    window.addEventListener(ev, () => {
-      moved = true;
-    }, { passive: true, once: true });
+    window.addEventListener(
+      ev,
+      () => {
+        moved = true;
+      },
+      { passive: true, once: true },
+    );
   }
 
   // restorePlace scrolls the tile at=N to the top, under the header. If the

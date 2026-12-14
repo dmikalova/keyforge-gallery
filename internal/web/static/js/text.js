@@ -9,18 +9,18 @@ globalThis.kfText = (() => {
   const pairs = {
     "’": "'",
     "‘": "'",
-    "ʼ": "'",
+    ʼ: "'",
     "“": '"',
     "”": '"',
-    "Æ": "ae",
-    "æ": "ae",
-    "Œ": "oe",
-    "œ": "oe",
-    "ß": "ss",
-    "Ø": "o",
-    "ø": "o",
-    "Ł": "l",
-    "ł": "l",
+    Æ: "ae",
+    æ: "ae",
+    Œ: "oe",
+    œ: "oe",
+    ß: "ss",
+    Ø: "o",
+    ø: "o",
+    Ł: "l",
+    ł: "l",
     "×": "x",
     "‐": "-",
     "‑": "-",
@@ -37,7 +37,8 @@ globalThis.kfText = (() => {
   // fold returns the text in lower case without diacritics: "Fábio" is
   // "fabio", "Æmber" is "aember", and "Ol’" is "ol'".
   const fold = (s) =>
-    s.replace(pairRe, (c) => pairs[c])
+    s
+      .replace(pairRe, (c) => pairs[c])
       .normalize("NFD")
       .replace(/\p{Mn}/gu, "")
       .normalize("NFC")
