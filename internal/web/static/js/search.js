@@ -694,6 +694,12 @@
           closeAC();
           return;
         }
+      } else if (e.key === "Escape") {
+        // Esc steps out: the list, a dialog beside the page (ui.js closes
+        // it), the card view, then the bar.
+        if (document.querySelector("dialog[open][data-mk-beside]")) return;
+        stop();
+        if (!closeZoom()) input().blur();
       } else if (e.key === "ArrowDown") {
         // ArrowDown opens a closed list.
         stop();

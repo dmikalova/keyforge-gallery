@@ -242,6 +242,19 @@ func (c *checker) loadFocus() {
 	c.wait(300 * time.Millisecond)
 	got = c.eval(`document.getElementById('ac')?.hidden ? 'closed' : 'open'`)
 	c.expect("a key in the bar opens the list", got == "open", got)
+
+	// Esc steps out of the bar: the first closes the list, the second
+	// leaves the bar, and the query stays.
+	state := `(document.activeElement?.id || 'none') + ' ' + ` +
+		`(document.getElementById('ac')?.hidden ? 'closed' : 'open') + ' ' + document.getElementById('q').value`
+	c.must(chromedp.Run(c.ctx, chromedp.KeyEvent(kb.Escape)))
+	c.wait(200 * time.Millisecond)
+	got = c.eval(state)
+	c.expect("the first Esc closes the list", got == "q closed h", got)
+	c.must(chromedp.Run(c.ctx, chromedp.KeyEvent(kb.Escape)))
+	c.wait(200 * time.Millisecond)
+	got = c.eval(state)
+	c.expect("the second Esc leaves the bar", got == "none closed h", got)
 }
 
 func (c *checker) marked(name string) string {
