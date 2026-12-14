@@ -91,8 +91,8 @@ func (s *Server) collage(w http.ResponseWriter, r *http.Request) {
 	writeJPEG(w, b)
 }
 
-// gridCards is the most cards in a grid (GET /grid.jpg): 4 rows of 4.
-const gridCards = 16
+// gridCards is the most cards in a grid (GET /grid.jpg): 3 rows of 6.
+const gridCards = 18
 
 // grid serves the card images of the first results of a query in rows
 // (GET /grid.jpg?q=), for the /card command of the KF Cards Discord bot.

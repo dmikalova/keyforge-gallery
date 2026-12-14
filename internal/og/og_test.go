@@ -140,7 +140,7 @@ func TestGrid(t *testing.T) {
 
 	var urls []string
 
-	for i := range 6 {
+	for i := range 8 {
 		u := string(rune('a'+i)) + ".webp"
 		urls = append(urls, u)
 		r.cards.put(u, image.NewRGBA(image.Rect(0, 0, 30, 42)))
@@ -151,6 +151,7 @@ func TestGrid(t *testing.T) {
 		cols, rows int
 	}{
 		{urls[:1], 1, 1},
+		{urls[:6], GridColumns, 1},
 		{urls, GridColumns, 2},
 		{append(urls[:3:3], "http://127.0.0.1:1/x.webp"), 3, 1},
 	} {

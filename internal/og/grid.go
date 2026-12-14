@@ -11,7 +11,7 @@ import (
 
 // The cells of a grid: one card image in each, in rows of GridColumns.
 const (
-	GridColumns = 4
+	GridColumns = 6
 	gridCellW   = 300
 	gridCellH   = 420
 	gridGap     = 12
@@ -21,7 +21,7 @@ const (
 var errNoCards = errors.New("og: no card image of the grid loaded")
 
 // gridLimit is the largest grid JPEG, in bytes.
-const gridLimit = 600 << 10
+const gridLimit = 900 << 10
 
 // Grid returns the JPEG of the card images in rows, left to right, over the
 // background color of the site look. A card image that does not load is
