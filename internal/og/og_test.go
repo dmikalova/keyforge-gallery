@@ -129,3 +129,50 @@ func TestTileSpec(t *testing.T) {
 		t.Error("a card image that does not load: want an error")
 	}
 }
+
+// TestGrid checks the rows of a grid, and that a card image that does not
+// load is left out.
+func TestGrid(t *testing.T) {
+	r, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var urls []string
+
+	for i := range 6 {
+		u := string(rune('a'+i)) + ".webp"
+		urls = append(urls, u)
+		r.cards.put(u, image.NewRGBA(image.Rect(0, 0, 30, 42)))
+	}
+
+	for _, tc := range []struct {
+		urls       []string
+		cols, rows int
+	}{
+		{urls[:1], 1, 1},
+		{urls, GridColumns, 2},
+		{append(urls[:3:3], "http://127.0.0.1:1/x.webp"), 3, 1},
+	} {
+		b, err := r.Grid(context.Background(), strings.Join(tc.urls, " "), tc.urls)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		img, err := jpeg.Decode(bytes.NewReader(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		wantW := tc.cols*gridCellW + (tc.cols+1)*gridGap
+		wantH := tc.rows*gridCellH + (tc.rows+1)*gridGap
+
+		if s := img.Bounds().Size(); s.X != wantW || s.Y != wantH {
+			t.Errorf("%d cards: size %v, want %dx%d", len(tc.urls), s, wantW, wantH)
+		}
+	}
+
+	if _, err := r.Grid(context.Background(), "none", nil); err == nil {
+		t.Error("no cards: want an error")
+	}
+}

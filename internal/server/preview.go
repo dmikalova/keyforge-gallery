@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"math/rand/v2"
 	"net/http"
 	"net/url"
@@ -82,6 +83,62 @@ func (s *Server) collage(w http.ResponseWriter, r *http.Request) {
 	b, err := s.og.Collage(r.Context(), key, subtitle, urls)
 	if err != nil {
 		s.log.Warn("draw a collage", "error", err)
+		http.Error(w, "no image", http.StatusInternalServerError)
+
+		return
+	}
+
+	writeJPEG(w, b)
+}
+
+// gridCards is the most cards in a grid (GET /grid.jpg): 4 rows of 4.
+const gridCards = 16
+
+// grid serves the card images of the first results of a query in rows
+// (GET /grid.jpg?q=), for the /card command of the KF Cards Discord bot.
+// The cards are in the order of the search page.
+func (s *Server) grid(w http.ResponseWriter, r *http.Request) {
+	if s.og == nil {
+		http.NotFound(w, r)
+
+		return
+	}
+
+	q := queryOf(r)
+	e := s.src.Engine()
+
+	res, err := e.Search(q)
+	if errors.Is(err, search.ErrNoSeed) {
+		res, err = e.Search(search.WithSeed(q, s.seed()))
+	}
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+
+		return
+	}
+
+	var urls []string
+
+	for _, it := range res.Items {
+		if u := catalog.ImageURL(it.Printing.Image); u != "" {
+			urls = append(urls, u)
+		}
+
+		if len(urls) == gridCards {
+			break
+		}
+	}
+
+	if len(urls) == 0 {
+		http.NotFound(w, r)
+
+		return
+	}
+
+	b, err := s.og.Grid(r.Context(), e.Version()+" "+canonical(e, q), urls)
+	if err != nil {
+		s.log.Warn("draw a grid", "error", err)
 		http.Error(w, "no image", http.StatusInternalServerError)
 
 		return
