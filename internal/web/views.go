@@ -572,60 +572,6 @@ func capitalize(s string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-// syntaxField is one row of the field table on the syntax page.
-type syntaxField struct {
-	Name, Alias, Example, Notes string
-}
-
-var syntaxFields = []syntaxField{
-	{
-		"name",
-		"n",
-		"n:anthony",
-		"Part of the name. Spaces and punctuation do not matter. Also matches the aliases.",
-	},
-	{"text", "x", `x:"steal 2"`, "The card text."},
-	{"flavor", "fl", "fl:smash", "The flavor text."},
-	{"house", "h", "h:staralliance", "h:none gives the cards without a house."},
-	{"set", "s", "s:gr", "The set code, slug, or name."},
-	{"first", "", "first:gr", "The set of the card's first printing."},
-	{"type", "t", "t:artifact", ""},
-	{"rarity", "r", "r:rare", ""},
-	{"keyword", "k", "k:assault>=2", "A keyword, with an optional number."},
-	{
-		"ability", "ab", "ab:reap,fight",
-		"An ability trigger: play, reap, fight, action, omni, destroyed, beforefight, " +
-			"leavesplay, scrap. After Fight counts as fight, and After Reap as reap.",
-	},
-	{"trait", "tr", "tr:giant", ""},
-	{
-		"packet", "", "packet:bot-team",
-		"A Menagerie packet: the cards of its rules. Case, spaces, and punctuation do not " +
-			"matter: packet:\"Bot Team\" is the same. is:packet gives the cards of any packet.",
-	},
-	{"number", "#", "#001", "The collector number. #S01 works too."},
-	{"power", "p", "p:x", "p:x gives the cards with X power."},
-	{"armor", "ar", "ar>=1", ""},
-	{"aember", "a", "a>=2", "The bonus aember."},
-	{"enhance", "en", "en:capture>=1", "The Enhance icons, in total or by icon."},
-	{
-		"note",
-		"",
-		"note:maverick",
-		"The notes of a card about its decks. is:note gives the cards with a note.",
-	},
-	{
-		"artist", "art", "art:fabio",
-		"The artist of a printing. Accents do not matter: art:fabio finds Fábio Perez. " +
-			"artist:none gives the printings without an artist.",
-	},
-	{
-		"language", "lang", "lang:ru",
-		"The languages of a printing on Master Vault: a translated title, text or image. " +
-			"lang:ru gives the cards with a Russian image, also without Russian text.",
-	},
-}
-
 // PageTitle returns the page title of a query.
 func PageTitle(q string) string {
 	if q == "" {
@@ -677,20 +623,12 @@ func FirstCount(at, total int) int {
 	return min(n, total)
 }
 
-// examples are the one-term queries that the empty search bar shows as a
-// hint, one at random on each page load.
-var examples = []string{
-	"house:dis", "h:brobnar", "power>=5", "p:x", "k:elusive", "k:assault>=2", "t:artifact",
-	"tr:knight", "ab:reap", "a>=2", "ar>=1", "s:wc", "r:rare", "x:steal", "fl:smash",
-	"en:capture>=1", "is:gigantic", "n:anthony",
-}
-
 // ExampleCount returns the number of example queries.
-func ExampleCount() int { return len(examples) }
+func ExampleCount() int { return len(syntaxDoc.Hints) }
 
 // Example returns one example query for the seed.
 func Example(seed uint64) string {
-	return examples[seed%uint64(len(examples))]
+	return syntaxDoc.Hints[seed%uint64(len(syntaxDoc.Hints))]
 }
 
 func toggleTitle(c FacetLink) string {

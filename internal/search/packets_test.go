@@ -162,7 +162,7 @@ func TestPacketCompletions(t *testing.T) {
 			continue
 		}
 
-		if !slices.Equal(f.Values, []string{"bigbrutes"}) ||
+		if !slices.Equal(f.Values, []string{"bigbrutes", "botteam"}) ||
 			f.Labels["bigbrutes"] != "Big Brutes" ||
 			!f.List ||
 			f.Desc == "" {

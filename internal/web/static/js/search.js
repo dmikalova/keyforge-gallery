@@ -760,9 +760,14 @@
   });
 
   // A focus, a click, or a caret move in the bar opens the list for the
-  // word at the caret.
+  // word at the caret. The focus of the page load (data-mk-focus) does not:
+  // the list opens after the first key or press of the reader.
+  let acted = false;
+  const act = () => (acted = true);
+  document.addEventListener("keydown", act, true);
+  document.addEventListener("pointerdown", act, true);
   document.addEventListener("focusin", (e) => {
-    if (e.target.id === "q") suggest();
+    if (e.target.id === "q" && acted) suggest();
   });
   document.addEventListener("mouseup", (e) => {
     if (e.target.id === "q") suggest();

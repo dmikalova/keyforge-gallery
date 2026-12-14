@@ -392,6 +392,14 @@ func TestEveryExampleIsAQuery(t *testing.T) {
 			t.Errorf("example %q: %v", q, err)
 		}
 	}
+
+	// The field examples and the links of the search examples page are
+	// searches too.
+	for _, q := range web.SyntaxQueries() {
+		if _, err := src.Engine().Search(q); err != nil {
+			t.Errorf("syntax page query %q: %v", q, err)
+		}
+	}
 }
 
 func TestManifestMakesAnInstallableApp(t *testing.T) {
@@ -769,7 +777,7 @@ func TestPacketSearch(t *testing.T) {
 		`<p id="count" class="count" role="status" aria-atomic="true" data-count="5"><strong>5`,
 		`<span class="mk-facet-label"> Menagerie packet</span>`,
 		`&#34;name&#34;:&#34;packet&#34;`,
-		`&#34;values&#34;:[&#34;bigbrutes&#34;]`,
+		`&#34;values&#34;:[&#34;bigbrutes&#34;,&#34;botteam&#34;]`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("packet page has no %q", want)

@@ -16,5 +16,13 @@
     "confidence": "none",
     "cards": [{ "title": "Ghostform", "weight": 1 }],
     "decks": 3
+  },
+  {
+    "name": "Bot Team",
+    "description": "The packet of the search examples page.",
+    "confidence": "high",
+    "cards": [{ "title": "Troll", "weight": 1 }],
+    "decks": 5,
+    "minScore": 1
   }
 ]

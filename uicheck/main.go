@@ -106,6 +106,7 @@ func run(base, out string, w width) bool {
 	c.scheme("dark")
 
 	c.pageRenders()
+	c.loadFocus()
 	c.marks()
 	c.slider()
 	c.sliderKeepsItsPlace()
@@ -228,6 +229,21 @@ func (c *checker) pageRenders() {
 }
 
 // marked returns "label=state" for each marked row of a facet.
+// loadFocus checks that the search page puts the caret in the bar on a
+// screen with a mouse, without the completion list. A key opens the list.
+func (c *checker) loadFocus() {
+	c.open("/")
+	got := c.eval(`(document.activeElement?.id || 'none') + ' ' + ` +
+		`(document.getElementById('ac')?.hidden ? 'closed' : 'open')`)
+	// The headless browser has a mouse at each width, so the narrow page
+	// focuses the bar too. A phone skips the focus by its media query.
+	c.expect("the search page focuses the bar without the list", got == "q closed", got)
+	c.must(chromedp.Run(c.ctx, chromedp.SendKeys("#q", "h")))
+	c.wait(300 * time.Millisecond)
+	got = c.eval(`document.getElementById('ac')?.hidden ? 'closed' : 'open'`)
+	c.expect("a key in the bar opens the list", got == "open", got)
+}
+
 func (c *checker) marked(name string) string {
 	return c.eval(
 		`(() => { const sec = [...document.querySelectorAll('.mk-facet')].find(s => s.querySelector('h2')?.innerText.trim().toLowerCase() === '` + name + `'); if (!sec) return 'none'; return [...sec.querySelectorAll('a.active, a.excluded')].map(a => a.querySelector('.mk-facet-label').innerText.trim() + '=' + (a.classList.contains('active') ? 'active' : 'excluded')).join('|') })()`,

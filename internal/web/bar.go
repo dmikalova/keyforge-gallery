@@ -24,6 +24,8 @@ func SearchBar(v PageView, live bool) templ.Component {
 	}
 
 	if live {
+		// A card page opens with the card view, which keeps the keys.
+		b.Focus = v.Card == nil
 		b.Form = templ.Attributes{"data-on:submit__prevent": action("commit")}
 		b.Input["data-bind:q"] = true
 		b.Input["data-on:input__debounce.250ms"] = action("type")
