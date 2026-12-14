@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/dmikalova/keyforge-data/rulingsfeed"
 	"github.com/dmikalova/mklv-ui/feedback"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
@@ -60,12 +61,27 @@ func run() error {
 	qe := feedback.NewQueryErrors("gallery.keyforge.cards", log)
 	go qe.Run(ctx)
 
+	h := server.New(src, log).
+		WithFeedback(server.Feedback(webhook, log)).
+		WithQueryErrors(qe)
+
+	// The card views show the published rulings that learn writes to the
+	// public bucket. Local work with the fixture reads no live file, unless
+	// RULINGS_URL is set.
+	if url := rulingsURL(); url != "" {
+		rl := rulingsfeed.NewLoader(url, log)
+		if err := rl.Refresh(ctx); err != nil {
+			log.Warn("read the rulings feed", "url", url, "error", err)
+		}
+
+		go rl.Run(ctx)
+
+		h = h.WithRulings(rl)
+	}
+
 	srv := &http.Server{
-		Addr: ":" + port,
-		Handler: server.New(src, log).
-			WithFeedback(server.Feedback(webhook, log)).
-			WithQueryErrors(qe).
-			Handler(),
+		Addr:              ":" + port,
+		Handler:           h.Handler(),
 		ReadHeaderTimeout: readHeaderTimeout,
 	}
 
@@ -94,6 +110,20 @@ func run() error {
 	}
 
 	return nil
+}
+
+// rulingsURL is RULINGS_URL, or the live rulings feed when the site reads
+// the live dataset, or "" for local work with the fixture.
+func rulingsURL() string {
+	if url := os.Getenv("RULINGS_URL"); url != "" {
+		return url
+	}
+
+	if os.Getenv("DATASET_URL") != "" {
+		return rulingsfeed.URL
+	}
+
+	return ""
 }
 
 // source returns the dataset source. DATASET_URL is the URL of the pointer

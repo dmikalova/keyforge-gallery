@@ -15,6 +15,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/query"
+	"github.com/dmikalova/keyforge-data/rulingsfeed"
 	kfui "github.com/dmikalova/keyforge-ui"
 	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 	"github.com/dmikalova/mklv-ui/feedback"
@@ -51,6 +52,14 @@ type Server struct {
 	tiles *kfpreview.RandomTile
 	// qerrs counts the search errors that people send. Nil counts nothing.
 	qerrs *feedback.QueryErrors
+	// rulings gives the published rulings of the cards. Nil shows none.
+	rulings Rulings
+}
+
+// Rulings gives the newest index of the published rulings, such as
+// rulingsfeed.Loader. A nil index has no rulings.
+type Rulings interface {
+	Current() *rulingsfeed.Index
 }
 
 // New returns a Server for the source. A nil logger means slog.Default.
@@ -75,6 +84,20 @@ func (s *Server) WithFeedback(h *feedback.Handler) *Server {
 	s.feedback = h
 
 	return s
+}
+
+// WithRulings shows the published rulings of each card in its card view.
+func (s *Server) WithRulings(r Rulings) *Server {
+	s.rulings = r
+
+	return s
+}
+
+// addRulings puts the published rulings of the card in its card view.
+func (s *Server) addRulings(cv *web.CardView) {
+	if s.rulings != nil {
+		cv.Rulings = web.RulingViews(s.rulings.Current().Card(cv.ID))
+	}
 }
 
 // WithQueryErrors counts the search errors of the searches that people
@@ -226,6 +249,7 @@ func (s *Server) peek(w http.ResponseWriter, r *http.Request) {
 	cv := web.NewCardView(c, shown, e.Labels(), s.setNames, e.Card)
 	cv.Localize(c, t, e.Card)
 	cv.AddVariant(e.Variant(c.ID))
+	s.addRulings(&cv)
 
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")

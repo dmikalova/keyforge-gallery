@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/rulingsfeed"
 	"github.com/dmikalova/keyforge-ui/cardview"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
@@ -341,6 +342,19 @@ type CardView struct {
 	// DecksURL is the decks search for the decks with the card, or "" for a
 	// card that no deck has, such as a prophecy or a reference card.
 	DecksURL string
+}
+
+// RulingViews makes the rulings of the card view from the published rulings
+// of a card.
+func RulingViews(rs []rulingsfeed.Ruling) []cardview.Ruling {
+	out := make([]cardview.Ruling, 0, len(rs))
+	for _, r := range rs {
+		out = append(out, cardview.Ruling{
+			Kind: r.Kind, Question: r.Question, Answer: r.Answer, Date: r.Date, Source: r.Source,
+		})
+	}
+
+	return out
 }
 
 // Field is one labeled value of the card view. In the card view, a click on

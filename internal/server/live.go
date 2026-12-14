@@ -240,6 +240,7 @@ func (s *Server) markedCard(c *card.Card, shown int, q string, t locale.Text) we
 	cv.AddVariant(e.Variant(c.ID))
 	cv.Mark(e.Filters(q))
 	cv.Packets = web.PacketViews(c, e.CardPackets(c), e.CardByTitle)
+	s.addRulings(&cv)
 	s.linkBrowsePages(&cv)
 
 	return cv
