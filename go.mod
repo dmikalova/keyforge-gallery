@@ -6,8 +6,8 @@ toolchain go1.27.5
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/dmikalova/keyforge-data v1.209.0
-	github.com/dmikalova/keyforge-ui v0.78.0
+	github.com/dmikalova/keyforge-data v1.210.0
+	github.com/dmikalova/keyforge-ui v0.79.0
 	github.com/dmikalova/login v1.17.1
 	github.com/dmikalova/mklv-ui v0.70.0
 	github.com/dmikalova/project-standards v1.51.0

@@ -26,8 +26,9 @@ func TestCardRulings(t *testing.T) {
 	}
 
 	f, err := rulingsfeed.Parse([]byte(`{"version":1,"rulings":[
-		{"id":"f1","kind":"faq","authority":"mbr","question":"Does Troll heal?","answer":"Yes.",
-		 "answerWiki":"Yes.","cards":["troll-brobnar"],"date":"2019-01-19"}]}`))
+		{"id":"f1","kind":"faq","authority":"mbr","question":"Does Troll heal?","answer":"Yes, as Ogre does.",
+		 "answerWiki":"Yes, as [[Ogre]] does.","cards":["troll-brobnar"],"date":"2019-01-19",
+		 "mentions":[{"id":"ogre-brobnar","title":"Ogre"}]}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,6 +40,11 @@ func TestCardRulings(t *testing.T) {
 		if !strings.Contains(body, "<strong>Q:</strong> Does Troll heal?") ||
 			!strings.Contains(body, ">FAQ<") {
 			t.Errorf("%s has no ruling", path)
+		}
+
+		if !strings.Contains(body, `as <a class="kf-cv-mention"`) ||
+			!strings.Contains(body, `>Ogre</a> does.`) {
+			t.Errorf("%s does not link the card name in the ruling", path)
 		}
 	}
 

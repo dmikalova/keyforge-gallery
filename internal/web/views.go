@@ -351,7 +351,21 @@ func RulingViews(rs []rulingsfeed.Ruling) []cardview.Ruling {
 	for _, r := range rs {
 		out = append(out, cardview.Ruling{
 			Kind: r.Kind, Question: r.Question, Answer: r.Answer, Date: r.Date, Source: r.Source,
+			Mentions: mentionViews(r.Mentions),
 		})
+	}
+
+	return out
+}
+
+func mentionViews(ms []rulingsfeed.Mention) []cardview.Mention {
+	if len(ms) == 0 {
+		return nil
+	}
+
+	out := make([]cardview.Mention, 0, len(ms))
+	for _, m := range ms {
+		out = append(out, cardview.Mention{ID: m.ID, Title: m.Title})
 	}
 
 	return out
