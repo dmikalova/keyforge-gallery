@@ -591,7 +591,7 @@ func TestFrame(t *testing.T) {
 	page := get(t, h, "/").Body.String()
 	for _, want := range []string{
 		`<a class="mk-mark" href="https://keyforge.cards"`,
-		`<span class="mk-name">Cards</span>`,
+		`<span class="mk-name">Gallery</span>`,
 		`id="random" class="mk-icon-btn"`,
 		`id="dl-item"`,
 		`<link rel="canonical" href="https://gallery.keyforge.cards/">`,

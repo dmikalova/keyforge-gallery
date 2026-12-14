@@ -41,7 +41,7 @@ func (c *checker) header() {
 			mark?.href === 'https://keyforge.cards/' ? 'mark' : 'no mark link',
 			svg && svg.getAttribute('fill') === 'var(--primary-container)' ? 'themed svg' : 'no themed svg',
 			logo && logo.textContent === 'KF Cards' && getComputedStyle(logo).fontFamily.includes('TeutonFett') && logo.nextElementSibling?.classList.contains('mk-brand-sep') ? 'logo' : 'no logo',
-			name === 'Cards' ? 'Cards' : 'name ' + name,
+			name === 'Gallery' ? 'Gallery' : 'name ' + name,
 			h.querySelector('.mk-brand')?.getAttribute('href') === '/' ? 'home' : 'no home',
 			h.querySelector('.mk-middle #q') ? 'search' : 'no search',
 			h.querySelector('#mk-menu-button') ? 'menu' : 'no menu',
@@ -50,7 +50,7 @@ func (c *checker) header() {
 		return parts.join(' ');
 	})()`)
 	c.expect("header has the mark, logo, name, search and menu",
-		got == "mark themed svg logo Cards home search menu sticky", got)
+		got == "mark themed svg logo Gallery home search menu sticky", got)
 
 	// The mark takes the colors of the theme at once.
 	fill := func() string {
