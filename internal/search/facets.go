@@ -385,7 +385,7 @@ func (e *Engine) setLabel(code string) string {
 // facetFields maps the alias of each facet field to its full name.
 var facetFields = map[string]string{
 	"h": "house", "t": "type", "r": "rarity", "s": "set", "p": "power", "ar": "armor",
-	"a": "aember", "k": "keyword", "ab": "ability", "tr": "trait", "art": "artist",
+	"a": FieldAmber, "k": "keyword", "ab": "ability", "tr": "trait", "art": "artist",
 	"is": "is", "en": "enhance",
 }
 

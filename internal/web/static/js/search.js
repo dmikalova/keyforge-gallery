@@ -935,4 +935,26 @@
     document.fonts?.ready.then(restorePlace);
   });
   window.addEventListener("load", restorePlace);
+
+  // The sort button of the field table of the search examples sorts the
+  // rows A to Z, and back to the order of the file. The Help dialog loads
+  // the table after the page, so the handler is on the document.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.(".syntax-sort");
+    const body = btn?.closest("table")?.tBodies[0];
+    if (!body) return;
+    const mode = btn.dataset.mode === "alpha" ? "natural" : "alpha";
+    const rows = [...body.rows].sort((a, b) =>
+      mode === "alpha"
+        ? a.dataset.name.localeCompare(b.dataset.name)
+        : Number(a.dataset.o) - Number(b.dataset.o),
+    );
+    body.append(...rows);
+    btn.dataset.mode = mode;
+    btn.querySelector(".mk-facet-mode").dataset.mode = mode;
+    btn.title =
+      mode === "alpha"
+        ? "Sorted A to Z. Click to sort in the default order"
+        : "Sorted in the default order. Click to sort A to Z";
+  });
 })();

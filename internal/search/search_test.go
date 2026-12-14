@@ -467,3 +467,19 @@ func TestLanguageOf(t *testing.T) {
 		}
 	}
 }
+
+// TestAmberFindsAember checks that "amber" and "aember" find the text Æmber,
+// as a word, a phrase and a name.
+func TestAmberFindsAember(t *testing.T) {
+	e := engine(t)
+	for _, q := range []string{`dark amber`, `"dark amber"`, `"dark aember"`, `n:"dark amber"`, `n:dark amber`} {
+		r, err := e.Search(q)
+		if err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+
+		if got := ids(r); !slices.Contains(got, "dark-aember-vault") {
+			t.Errorf("%s = %q, want dark-aember-vault", q, got)
+		}
+	}
+}

@@ -42,7 +42,7 @@ func TestFiltersState(t *testing.T) {
 		{"p>=5", "power", "6", StateActive, ""},
 		{"p>=5", "power", "4", StateNone, ""},
 		{"p:x", "power", "X", StateActive, ""},
-		{"a:1", "aember", "1", StateActive, ""},
+		{"a:1", "amber", "1", StateActive, ""},
 		// Keywords with or without a comparison, and the other enums.
 		{"k:elusive", "keyword", "elusive", StateActive, ""},
 		{"keyword:assault>=2", "keyword", "assault", StateActive, ""},

@@ -305,7 +305,7 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 		group("Set", "set", f.Sets, false),
 		group("Power", "power", f.Power, false),
 		group("Armor", "armor", f.Armor, false),
-		group("Æmber", "aember", f.Aember, false),
+		group("Æmber", search.FieldAmber, f.Aember, false),
 		group("Enhance", "enhance", f.Enhance, false),
 		group("Keyword", "keyword", f.Keywords, false),
 		group("Ability", "ability", f.Abilities, false),
@@ -444,7 +444,7 @@ func NewCardView(
 	if c.Aember > 0 {
 		v.Stats = append(v.Stats, Field{
 			Label: "Æmber", Value: strconv.Itoa(c.Aember), Icon: StatIcon("Æmber"),
-			Term: "aember=" + strconv.Itoa(c.Aember),
+			Term: search.FieldAmber + "=" + strconv.Itoa(c.Aember),
 		})
 	}
 
@@ -624,11 +624,11 @@ func FirstCount(at, total int) int {
 }
 
 // ExampleCount returns the number of example queries.
-func ExampleCount() int { return len(syntaxDoc.Hints) }
+func ExampleCount() int { return len(hints) }
 
 // Example returns one example query for the seed.
 func Example(seed uint64) string {
-	return syntaxDoc.Hints[seed%uint64(len(syntaxDoc.Hints))]
+	return hints[seed%uint64(len(hints))]
 }
 
 func toggleTitle(c FacetLink) string {
@@ -916,7 +916,7 @@ func relatedViews(c *card.Card, find Lookup) []RelatedView {
 // rest are by count.
 func facetSort(field string) string {
 	switch field {
-	case "house", "type", "set", "power", "armor", "aember", "rarity", "enhance":
+	case "house", "type", "set", "power", "armor", search.FieldAmber, "rarity", "enhance":
 		return "natural"
 	}
 
@@ -945,7 +945,7 @@ type SortLink struct {
 // sortLabels are the names of the sort keys in the sort panel.
 var sortLabels = map[string]string{
 	"name": "Name", "house": "House", "set": "Set", "type": "Type", "rarity": "Rarity",
-	"power": "Power", "armor": "Armor", "aember": "Æmber", "enhance": "Enhance",
+	"power": "Power", "armor": "Armor", search.FieldAmber: "Æmber", "enhance": "Enhance",
 	"artist": "Artist",
 }
 

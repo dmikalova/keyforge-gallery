@@ -1,158 +1,75 @@
 # The search examples page of the card gallery (/syntax and the Help
 # dialog). Each [[section]] is one part of the page, in order. In a text,
 # `x` is code, and [`q`] is the query q as a link to its search. A blank
-# line starts a new paragraph. A test runs every hint, field example and
-# link as a search, so a typo fails the build.
-
+# line starts a new paragraph. A row term is a query, and the page shows it
+# as a link. A row with an icon shows the icon in place of a query.
+#
+# The empty search bar shows one hint ("Try house:dis") at random on each
+# page load. The hints are the field examples and the row terms that fit
+# the bar on a 390px phone, plus the optional `hints` list. A section with
+# `nohints = true` gives no hints.
+#
+# A test runs every row term, field example and link as a search, so a typo
+# fails the build. Another test checks that each field, flag and directive
+# of the site has a row.
 title = "Search examples"
-
-# The empty search bar shows one of these as its hint ("Try house:dis"),
-# at random on each page load. Each must fit the bar on a 390px phone.
-hints = [
-  "house:dis",
-  "h:brobnar",
-  "power>=5",
-  "p:x",
-  "k:elusive",
-  "k:assault>=2",
-  "t:artifact",
-  "tr:knight",
-  "ab:reap",
-  "a>=2",
-  "ar>=1",
-  "s:wc",
-  "r:rare",
-  "x:steal",
-  "fl:smash",
-  "en:capture>=1",
-  "is:gigantic",
-  "n:anthony",
-]
 
 [[section]]
 text = """
-Type terms in the query box. Terms next to each other must all match. A term
-matches a card if one of the card's printings matches it. Each card shows its
-newest printing that the set, rarity, number, and flavor terms select.
+Use the search bar to filter KeyForge cards by their attributes, such as house,
+power, keywords, type, set, rarity, and more. Search terms can also be added by
+clicking on attributes in the side panel or card view.
 """
-columns = ["Query", "Meaning"]
+
+[[section]]
+title = "Quick Examples"
+columns = ["Example", "Explanation"]
 
 [[section.row]]
 term = "troll"
-text = "A bare word searches the name, the text, and the flavor text."
+text = "A fuzzy search across the card name and text."
 
 [[section.row]]
-term = "a b, a and b"
-text = "Both terms match."
+term = '"steal 2 amber"'
+text = "An exact search."
 
 [[section.row]]
-term = "a or b"
-text = "One of the terms matches."
+term = "name:\"scrivener favian\""
+text = "Search the card name for an exact match."
 
 [[section.row]]
-term = "not a, -a"
-text = "The term does not match."
+term = "set:\"Age of Ascension\""
+text = "Search for cards in the specified set."
 
 [[section.row]]
-term = "( )"
-text = "Group terms: `(h:dis or h:mars) t:action`."
+term = "set:aoa"
+text = "Search for cards in the specified set by its short code."
 
 [[section.row]]
-term = '"steal 2"'
-text = "An exact phrase."
+term = "type:creature"
+text = "Search for cards of the specified type."
 
 [[section.row]]
-term = "n:scrivener favian"
-text = """
-The bare words right after a name term are part of the name:
-`name:"scrivener favian"`. A bare word after another term searches on its own.
-"""
+term = "set:toc and type:upgrade"
+text = "Search for upgrades in Tokens of Change."
 
 [[section.row]]
-term = "p>=3, p:2..4"
-text = "Compare a number with = != < <= > >=, or give a range."
+term = "set:as or set:gr"
+text = "Search for cards in either Æmber Skies or Grim Reminders."
 
 [[section.row]]
-term = "k:assault>=2, k:assault:2..4"
-text = "Compare the number of a keyword or an enhance icon."
+term = "not rarity:common"
+text = "Search for cards that are not of the specified rarity."
 
 [[section.row]]
-term = "k:assault=0, k:assault<2"
-text = """
-A card without the keyword has the value 0, so these find the cards without
-assault too. `k:assault` alone, `>0`, and `!=0` find the cards with it. A
-keyword without a number, such as elusive, counts as 1.
-"""
-
-[[section.row]]
-term = "s:aoa,wc"
-text = """
-A comma list: one of the values matches. It works for set, house, type, rarity,
-trait, packet, keyword, ability, and is.
-"""
-
-[[section.row]]
-term = "s:aoa s:wc"
-text = "A card with a printing in AoA and a printing in WC."
-
-[[section.row]]
-term = "s:aoa -s:wc"
-text = "A card in AoA that is not in WC."
-
-[[section.row]]
-term = 'set:"Worlds Collide"'
-text = "A set by its code (wc), its slug (worldscollide), or its full name."
-
-[[section.row]]
-term = 'packet:"bot team"'
-text = """
-A Menagerie packet: the cards of its rules, by name. `packet:bot-team` is the
-same. `-packet:bot-team` excludes them.
-"""
-
-[[section.row]]
-term = 'r:"token creature"'
-text = "A value with a space goes in quotes. `r:tokencreature` is the same."
+term = "(set:dt and set:cc) or armor>4"
+text = "Group terms together with parentheses."
 
 [[section.row]]
 term = "h:ek r:r t:act"
 text = """
-The start of a value is enough when one value starts with it:
-`house:ekwidon rarity:rare type:action`. A whole value wins over a longer one.
-If more values start with it, the error lists them.
-"""
-
-[[section.row]]
-term = "is:mv"
-text = """
-Only the Master Vault cards, the cards of the game. The gallery also has the
-cards of two variants: Community (`s:com25,com26`, `t:community`) and Vault
-Assault (`s:va`, `t:boon,title`). They are not in decks.
-"""
-
-[[section]]
-title = "The search bar"
-text = """
-The results change as you type. Click the search bar to see every field. After
-`field:`, the list shows the values of the field. After a field or a keyword
-that takes a number, such as `power:` or `keyword:assault`, the list shows the
-comparisons = != < <= > >= and the range form. The list completes the word at
-the caret, also in the middle of the query. Use the arrow keys to choose, Tab
-or Enter to take a suggestion, and Esc to close the list. Enter without a
-chosen suggestion runs the query.
-
-Enter also writes the query in full: the full field names, the set slugs, and
-an `and` between the terms. `s:men n:scrivener` becomes
-`set:menagerie and name:scrivener`. Enter fixes a space after the colon
-(`set: men`), a missing `)` at the end, an extra `)`, and an extra comma in a
-list.
-
-A click on a value in the side panel adds its term. The side panel marks each
-value that the query filters on, in any spelling: h:dis and house:Dis mark Dis,
-and s:wc, set:worldscollide, and set:"Worlds Collide" mark Worlds Collide. A
-click on a marked value removes that filter, or only that value from a comma
-list. A value that the query excludes, such as -h:dis, is struck through, and a
-click removes the exclusion.
+It is not necessary to write the full value. The start is enough when the term
+is unique and will automatically be expanded.
 """
 
 [[section]]
@@ -161,87 +78,151 @@ fields = true
 
 [[section]]
 title = "Flags"
+text = "`is:` selects the cards with a flag."
+columns = ["Flag", "Meaning"]
+
+[[section.row]]
+term = "is:anomaly"
+text = "A card with an anomaly printing."
+
+[[section.row]]
+term = "is:reprint"
+text = "A card in more than one set."
+
+[[section.row]]
+term = "is:changed"
+text = "A printing with other card text than the newest printing."
+
+[[section.row]]
+term = "is:mverror"
 text = """
-`is:anomaly` (a card with an anomaly printing), `is:reprint` (a card in more
-than one set), `is:changed` (a printing with other card text than the newest
-printing), `is:mverror` (a printing with a Master Vault data error, for example
-a blank art box or the wrong art), `is:houseless`, `is:reference`,
-`is:tokencreature`, `is:gigantic`, `is:eviltwin`, `is:note` (a card with a
-note), `is:packet` (a card of a Menagerie packet), `is:mv` (a Master Vault
-card: no Community card and no Vault Assault card), and the houseless kinds
-such as `is:skybeast`. `first:gr` gives the cards that are new in Grim
-Reminders.
+A printing with a Master Vault data error, for example a blank art box or the
+wrong art.
 """
+
+[[section.row]]
+term = "is:houseless"
+text = "A card without a house."
+
+[[section.row]]
+term = "is:skybeast"
+text = "A card of a houseless kind. The other kinds, such as `is:revenant`, work the same."
+
+[[section.row]]
+term = "is:reference"
+text = "A reference card, such as a rules card."
+
+[[section.row]]
+term = "is:tokencreature"
+text = "A token creature."
+
+[[section.row]]
+term = "is:gigantic"
+text = "One half of a gigantic creature."
+
+[[section.row]]
+term = "is:eviltwin"
+text = "An evil twin card."
+
+[[section.row]]
+term = "is:note"
+text = "A card with a note about its decks."
+
+[[section.row]]
+term = "is:packet"
+text = "A card of a Menagerie packet."
+
+[[section.row]]
+term = "is:mv"
+text = "A Master Vault card: no Community card and no Vault Assault card."
 
 [[section]]
 title = "Directives"
 text = """
-`sort:` takes a list of keys: name, set, house, type, rarity, power, armor,
-aember, enhance, artist (printings without an artist last). Each key sorts the
-ties of the keys before it. The number keys (power, armor, aember, enhance)
-sort the most first, and the other keys sort A to Z. A minus sign turns one key
-around: [`sort:set,-power,name`] sorts the least power first. A card without
-power or armor (not a creature) is last in both directions. `sort:random`
-shuffles the results, alone. `seed:` fixes the random order. `order:desc`
-reverses the whole order. `unique:prints` shows each printing. `limit:10` shows
-the first 10 results after the sort: `sort:random limit:10` shows 10 random
-cards, and the seed keeps the same 10 on a reload. The count then shows 10 of
-the total, and the side panel counts the whole result before the limit.
+A directive changes the order or the number of the results. It selects no
+cards.
+"""
+columns = ["Directive", "Meaning"]
+# A directive selects no cards, so it is no hint.
+nohints = true
+
+[[section.row]]
+term = "sort:power"
+text = """
+Sort by a list of keys: name, set, house, type, rarity, power, armor, amber,
+enhance, artist (printings without an artist last). The number keys sort the
+most first, and the other keys sort A to Z.
+"""
+
+[[section.row]]
+term = "sort:set,-power,name"
+text = """
+Each key sorts the ties of the keys before it. A minus sign turns one key
+around. A card without power or armor (not a creature) is last in both
+directions.
+"""
+
+[[section.row]]
+term = "sort:random"
+text = "Shuffle the results. It takes no other key."
+
+[[section.row]]
+term = "sort:random seed:7"
+text = "Fix the random order, so a reload keeps it."
+
+[[section.row]]
+term = "order:desc"
+text = "Reverse the whole order."
+
+[[section.row]]
+term = "unique:prints"
+text = "Show each printing, not each card."
+
+[[section.row]]
+term = "sort:random limit:10"
+text = """
+Show the first 10 results after the sort. The count then shows 10 of the total,
+and the side panel counts the whole result before the limit.
+"""
+
+[[section]]
+text = """
 Without a `sort:`, a query with a name or a bare word sorts by the best name
 match: the whole name, then the start of the name, then the start of a word,
 then the rest. The sort by house puts the cards without a house last, in
 groups: anomalies, the houseless kinds, the Vault Assault cards, the Community
-cards, then the reference cards. `group:anomaly` selects one group.
+cards, then the reference cards.
 """
 
 [[section]]
 title = "Sidebar"
 text = """
 A click on a value in the sidebar adds it to the query, and a second click
-removes it. An Alt-click or a long press excludes the value. The arrow button
-next to a heading changes the order of its values: A to Z, Z to A, the most
-cards first, then the fewest cards first. Its hover text gives the current
-order. The browser keeps the order for the next visit.
+removes it. An Alt-click or a long press excludes the value. The order button
+next to a heading changes the order of its values. Its hover text gives the
+current order. The browser keeps the order for the next visit.
 """
-
-[[section]]
-title = "Keys"
+columns = ["Icon", "Order"]
 
 [[section.row]]
-term = "/"
-text = "Go to the query box."
+icon = "natural"
+text = "The default order of the values, such as the set order."
 
 [[section.row]]
-term = "Esc"
-text = "Close the card, or leave the query box."
+icon = "alpha"
+text = "A to Z."
 
 [[section.row]]
-term = "arrows, h j k l"
-text = "Move between cards."
+icon = "ralpha"
+text = "Z to A."
 
 [[section.row]]
-term = "Enter"
-text = "Open the card."
+icon = "count"
+text = "The most cards first."
 
 [[section.row]]
-term = "r"
-text = "Show a random card from the results."
-
-[[section.row]]
-term = "+ -"
-text = "Make the cards larger or smaller."
-
-[[section.row]]
-term = "⌘A, Ctrl+A"
-text = "In the query box, select the whole query as text, to copy it."
-
-[[section.row]]
-term = "Tab, Enter"
-text = "Take the suggestion of the autocomplete list."
-
-[[section.row]]
-term = "?"
-text = "Show the search examples."
+icon = "rcount"
+text = "The fewest cards first."
 
 # The field table. examples are links to their search.
 
@@ -270,6 +251,16 @@ examples = ["h:staralliance"]
 notes = "`h:none` gives the cards without a house."
 
 [[field]]
+name = "group"
+alias = "g"
+examples = ["g:anomaly"]
+notes = """
+The group of a card without a house: anomaly, a houseless kind such as
+skybeast, archonpower, prophecy, thetide, vaultassault, community, or
+reference.
+"""
+
+[[field]]
 name = "set"
 alias = "s"
 examples = ["s:gr"]
@@ -278,7 +269,7 @@ notes = "The set code, slug, or name."
 [[field]]
 name = "first"
 examples = ["first:gr"]
-notes = "The set of the card's first printing."
+notes = "The set of the card's first printing: the cards that are new in the set."
 
 [[field]]
 name = "type"
@@ -337,10 +328,10 @@ alias = "ar"
 examples = ["ar>=1"]
 
 [[field]]
-name = "aember"
+name = "amber"
 alias = "a"
 examples = ["a>=2"]
-notes = "The bonus aember."
+notes = "The bonus æmber. `aember` works too."
 
 [[field]]
 name = "enhance"

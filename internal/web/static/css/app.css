@@ -375,7 +375,39 @@ main {
 /* Syntax page */
 
 .syntax {
-  max-width: 820px;
+  max-width: 1040px;
+}
+
+/* A query stays on one line on a wide screen, and the text next to it
+   wraps. */
+@media (min-width: 721px) {
+  .syntax td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* Tap targets: each query link of a row is 24px tall (WCAG 2.5.8). */
+.syntax td:first-child > a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+.syntax-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.syntax-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .syntax h1,

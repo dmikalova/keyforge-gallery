@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -396,9 +398,58 @@ func TestEveryExampleIsAQuery(t *testing.T) {
 	// The field examples and the links of the search examples page are
 	// searches too.
 	for _, q := range web.SyntaxQueries() {
-		if _, err := src.Engine().Search(q); err != nil {
+		// The server adds a seed to sort:random, as on a link.
+		_, err := src.Engine().Search(q)
+		if errors.Is(err, search.ErrNoSeed) {
+			_, err = src.Engine().Search(search.WithSeed(q, 1))
+		}
+
+		if err != nil {
 			t.Errorf("syntax page query %q: %v", q, err)
 		}
+	}
+}
+
+// TestSyntaxCoversTheLanguage checks that the search examples page has a
+// row for each field, flag and directive of the engine, and knows each
+// icon that a row names.
+func TestSyntaxCoversTheLanguage(t *testing.T) {
+	ds, err := fixture.Dataset()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	src, err := catalog.NewStatic(ds)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	directives := map[string]bool{
+		search.DirSort: true, search.DirOrder: true, search.DirUnique: true,
+		search.DirSeed: true, search.DirLimit: true,
+	}
+	flags := strings.Join(web.SyntaxRows("Flags"), " ") + " "
+	dirs := " " + strings.Join(web.SyntaxRows("Directives"), " ")
+
+	for _, f := range src.Engine().Completions().Fields {
+		switch {
+		case f.Name == "is":
+			for _, v := range f.Values {
+				if !strings.Contains(flags, "is:"+v+" ") {
+					t.Errorf("the Flags table has no row for is:%s", v)
+				}
+			}
+		case directives[f.Name]:
+			if !strings.Contains(dirs, " "+f.Name+":") {
+				t.Errorf("the Directives table has no row for %s:", f.Name)
+			}
+		case !slices.Contains(web.SyntaxFields(), f.Name):
+			t.Errorf("the field table has no row for %s", f.Name)
+		}
+	}
+
+	if bad := web.SyntaxIcons(); len(bad) > 0 {
+		t.Errorf("unknown icons %q", bad)
 	}
 }
 

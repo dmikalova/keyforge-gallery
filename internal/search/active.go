@@ -181,7 +181,7 @@ func withoutListValue(n query.Node, j int) query.Node {
 }
 
 // numberFields are the facet fields with numbers.
-var numberFields = map[string]bool{"power": true, "armor": true, "aember": true}
+var numberFields = map[string]bool{"power": true, "armor": true, FieldAmber: true}
 
 // matchFacet reports whether a term filters on the facet value. Spellings
 // of one value match: aliases, case, set codes, slugs, and names. A number

@@ -57,6 +57,10 @@ func (e *Engine) Completions() Completions {
 	out := Completions{Version: e.version}
 
 	for _, f := range e.reg.Fields() {
+		if f.Hidden {
+			continue
+		}
+
 		cf := CompleteField{Name: f.Name, Alias: f.Alias, Desc: fieldDocs[f.Name]}
 		cf.Num = f.Kind == query.KindNumber || f.Name == "enhance"
 		cf.NumKeys = numericKeys(f)
@@ -109,7 +113,7 @@ var fieldDocs = map[string]string{
 	query.NumberField: "Collector number",
 	"power":           "Power, or x",
 	"armor":           "Armor",
-	"aember":          "Bonus æmber",
+	FieldAmber:        "Bonus æmber",
 	"enhance":         "Enhance icons: enhance:damage>=1",
 	query.FlagField:   "Flag: anomaly, reprint, houseless, packet",
 	FieldNote:         "Note text: note:maverick",

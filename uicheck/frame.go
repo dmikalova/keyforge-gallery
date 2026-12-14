@@ -235,6 +235,38 @@ func (c *checker) helpDialog() {
 	c.expect("the bar takes the keys while the help is open", got == "true h:dis", got)
 	c.shot("help")
 
+	// The URL names the open dialog, so a reload opens it again.
+	c.expect("the URL names the open help",
+		strings.Contains(c.eval(`location.search`), "dialog=mk-help"), c.eval(`location.search`))
+	c.must(chromedp.Run(c.ctx, chromedp.Reload()))
+	c.waitFor(
+		"help loads after a reload",
+		`document.querySelector('#mk-help .syntax table') !== null`,
+	)
+	got = c.eval(
+		`document.getElementById('mk-help').open + ' ' + document.getElementById('q').value`,
+	)
+	// The server writes the query of the URL in its canonical form.
+	c.expect("a reload opens the help again, with the query", got == "true house:dis", got)
+
+	// The sort button of the field table sorts the fields A to Z and back.
+	first := `document.querySelector('#mk-help .syntax-fields tbody tr').dataset.name`
+	before := c.eval(first)
+	c.jsClick("#mk-help .syntax-sort")
+	sorted := c.eval(first)
+	c.jsClick("#mk-help .syntax-sort")
+	c.expect("the field sort goes A to Z and back",
+		before == "name" && sorted == "ability" && c.eval(first) == "name",
+		before+" "+sorted+" "+c.eval(first))
+
+	// A row term is a link to its search, and an order icon shows.
+	got = c.eval(`(() => {
+		const d = document.getElementById('mk-help');
+		const icon = d.querySelector('.syntax-icon').getBoundingClientRect();
+		return [d.querySelector('td a[href*="is%3Aanomaly"], td a[href*="is:anomaly"]') !== null, icon.width > 0].join(' ');
+	})()`)
+	c.expect("a flag row links to its search, an order icon shows", got == "true true", got)
+
 	// Esc closes the help and unlocks the page.
 	c.eval(
 		`(() => { document.getElementById('q').dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); return '' })()`,

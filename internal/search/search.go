@@ -187,6 +187,8 @@ func (e *Engine) Parse(src string) (*query.Query, error) {
 		return nil, err
 	}
 
+	renameAmber(q.Root)
+
 	if err := normalizeSort(q); err != nil {
 		return nil, err
 	}
@@ -196,6 +198,27 @@ func (e *Engine) Parse(src string) (*query.Query, error) {
 	}
 
 	return q, nil
+}
+
+// renameAmber writes the old field name aember as amber, so the canonical
+// form and the sidebar know one name.
+func renameAmber(n query.Node) {
+	switch n := n.(type) {
+	case *query.And:
+		for _, c := range n.Children {
+			renameAmber(c)
+		}
+	case *query.Or:
+		for _, c := range n.Children {
+			renameAmber(c)
+		}
+	case *query.Not:
+		renameAmber(n.Child)
+	case *query.Term:
+		if n.Field == oldAmber {
+			n.Field = FieldAmber
+		}
+	}
 }
 
 // Search parses and runs a query. A parse error is a *query.Error.
@@ -613,9 +636,9 @@ var sorters = map[string]func(a, b Item) int{
 	"rarity": func(a, b Item) int {
 		return cmp.Compare(rarityRank(a.Printing.Rarity), rarityRank(b.Printing.Rarity))
 	},
-	"power":  func(a, b Item) int { return cmp.Compare(powerRank(a.Card), powerRank(b.Card)) },
-	"armor":  func(a, b Item) int { return cmp.Compare(a.Card.Armor, b.Card.Armor) },
-	"aember": func(a, b Item) int { return cmp.Compare(a.Card.Aember, b.Card.Aember) },
+	"power":    func(a, b Item) int { return cmp.Compare(powerRank(a.Card), powerRank(b.Card)) },
+	"armor":    func(a, b Item) int { return cmp.Compare(a.Card.Armor, b.Card.Armor) },
+	FieldAmber: func(a, b Item) int { return cmp.Compare(a.Card.Aember, b.Card.Aember) },
 	"enhance": func(a, b Item) int {
 		return cmp.Compare(total(a.Card.Enhance), total(b.Card.Enhance))
 	},

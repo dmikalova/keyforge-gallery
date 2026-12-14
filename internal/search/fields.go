@@ -66,9 +66,16 @@ const (
 
 // The sort keys of the sort directive.
 var sortKeys = []string{
-	"name", "set", "house", "type", "rarity", "power", "armor", "aember", "enhance", "artist",
+	"name", "set", "house", "type", "rarity", "power", "armor", FieldAmber, "enhance", "artist",
 	"random",
 }
+
+// FieldAmber is the field of the bonus æmber of a card. oldAmber is its
+// old name, which a query can still use.
+const (
+	FieldAmber = "amber"
+	oldAmber   = "aember"
+)
 
 // FieldNote is the field of the note text of a card.
 const FieldNote = "note"
@@ -248,7 +255,12 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			},
 		},
 		{
-			Name: "aember", Alias: "a", Kind: query.KindNumber,
+			Name: FieldAmber, Alias: "a", Kind: query.KindNumber,
+			Numbers: func(en *Entry) []query.Num { return []query.Num{{N: en.Card.Aember}} },
+		},
+		{
+			// Parse renames the old spelling to amber.
+			Name: oldAmber, Kind: query.KindNumber, Hidden: true,
 			Numbers: func(en *Entry) []query.Num { return []query.Num{{N: en.Card.Aember}} },
 		},
 		{

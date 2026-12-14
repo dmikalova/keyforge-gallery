@@ -9,6 +9,28 @@ import (
 	"github.com/dmikalova/keyforge-data/query"
 )
 
+// TestAmberIsTheFieldName checks that the old name aember still works, and
+// that the canonical form and the completions name only amber.
+func TestAmberIsTheFieldName(t *testing.T) {
+	e := engine(t)
+	for in, want := range map[string]string{
+		"aember>=2":         "amber>=2",
+		"a:1":               "amber:1",
+		"-(aember:0 h:dis)": "-(amber:0 and house:dis)",
+	} {
+		q, err := e.Parse(in)
+		if err != nil || q.String() != want {
+			t.Errorf("Parse(%q) = %v, %v, want %q", in, q, err, want)
+		}
+	}
+
+	for _, f := range e.Completions().Fields {
+		if f.Name == oldAmber {
+			t.Error("the completions list the old name aember")
+		}
+	}
+}
+
 func TestSortListIsCanonical(t *testing.T) {
 	e := engine(t)
 	cases := map[string]string{
@@ -17,6 +39,7 @@ func TestSortListIsCanonical(t *testing.T) {
 		"h:dis sort:type,house":      "house:dis sort:type,house",
 		"sort:random seed:4":         "sort:random seed:4",
 		"sort:house,type,power,name": "sort:house,type,power,name",
+		"sort:aember,name":           "sort:amber,name",
 	}
 
 	for in, want := range cases {

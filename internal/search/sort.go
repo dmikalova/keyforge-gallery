@@ -126,6 +126,9 @@ func parseSort(d query.Directive) ([]sortKey, error) {
 
 		raw, desc := strings.CutPrefix(part, "-")
 		name := query.Normalize(raw)
+		if name == oldAmber {
+			name = FieldAmber
+		}
 
 		if !slices.Contains(sortKeys, name) {
 			return nil, fail(fmt.Sprintf("%q is not a sort key", raw), closestKey(name))
@@ -187,7 +190,7 @@ func levenshtein(a, b string) int {
 // numberKeys are the sort keys of numbers. They sort most first, and
 // "-power" sorts least first. The other keys sort A to Z.
 var numberKeys = map[string]bool{
-	"power": true, "armor": true, "aember": true, "enhance": true,
+	"power": true, "armor": true, FieldAmber: true, "enhance": true,
 }
 
 // nullKeys report whether a result has no value for a sort key: a card
@@ -207,7 +210,7 @@ func noStats(it Item) bool {
 // SortKeys are the sort keys that the sort panel of the page offers, in its
 // order. sort:random has its own button.
 var SortKeys = []string{
-	"name", "house", "set", "type", "rarity", "power", "armor", "aember", "enhance", "artist",
+	"name", "house", "set", "type", "rarity", "power", "armor", FieldAmber, "enhance", "artist",
 }
 
 // IsNumberKey reports whether a sort key sorts numbers, most first.
