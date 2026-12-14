@@ -11,6 +11,14 @@ import (
 // SortRandom is the sort key that shuffles the results with the seed.
 const SortRandom = "random"
 
+// SortDefault is the sort key of the order without a sort directive. A
+// query can name it, so a link can show that order.
+const SortDefault = "default"
+
+// alone reports whether a sort key must be the only key: random and
+// default are whole orders, not one key of a list.
+func alone(name string) bool { return name == SortRandom || name == SortDefault }
+
 // sortKey is one key of a sort list.
 type sortKey struct {
 	name string
@@ -83,14 +91,15 @@ func normalizeSort(q *query.Query) error {
 		}
 	}
 
-	if slices.ContainsFunc(keys, func(k sortKey) bool { return k.name == SortRandom }) &&
+	if i := slices.IndexFunc(keys, func(k sortKey) bool { return alone(k.name) }); i >= 0 &&
 		len(keys) > 1 {
-		i := slices.IndexFunc(out, func(o query.Directive) bool { return o.Name == DirSort })
+		name := keys[i].name
+		d := slices.IndexFunc(out, func(o query.Directive) bool { return o.Name == DirSort })
 
 		return &query.Error{
-			Pos:     out[i].Pos,
-			Msg:     "sort:random cannot be in a list or descending",
-			Suggest: SortRandom,
+			Pos:     out[d].Pos,
+			Msg:     "sort:" + name + " cannot be in a list or descending",
+			Suggest: name,
 		}
 	}
 
@@ -141,9 +150,11 @@ func parseSort(d query.Directive) ([]sortKey, error) {
 		keys = append(keys, sortKey{name: name, desc: desc})
 	}
 
-	if slices.ContainsFunc(keys, func(k sortKey) bool { return k.name == SortRandom }) &&
-		(len(keys) > 1 || keys[0].desc) {
-		return nil, fail("sort:random cannot be in a list or descending", SortRandom)
+	if i := slices.IndexFunc(keys, func(k sortKey) bool { return alone(k.name) }); i >= 0 &&
+		(len(keys) > 1 || keys[i].desc) {
+		name := keys[i].name
+
+		return nil, fail("sort:"+name+" cannot be in a list or descending", name)
 	}
 
 	return keys, nil
@@ -235,6 +246,11 @@ func (e *Engine) SortList(src string) []SortKey {
 
 	var out []SortKey
 	for _, k := range sortList(v) {
+		// sort:default is the order of no keys.
+		if k.name == SortDefault {
+			continue
+		}
+
 		out = append(out, SortKey{Name: k.name, Turned: k.desc})
 	}
 

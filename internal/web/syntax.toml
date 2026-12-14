@@ -62,8 +62,11 @@ term = "not rarity:common"
 text = "Search for cards that are not of the specified rarity."
 
 [[section.row]]
-term = "(set:dt and set:cc) or armor>4"
-text = "Group terms together with parentheses."
+term = "(set:dt or set:cc) t:creature"
+text = """
+Group terms together with parentheses: the creatures of Dark Tidings or
+Crucible Clash. Without them, `and` comes before `or`.
+"""
 
 [[section.row]]
 term = "h:ek r:r t:act"
@@ -163,6 +166,17 @@ directions.
 """
 
 [[section.row]]
+term = "sort:default"
+text = """
+The order without a `sort:`. A query with a name or a bare word sorts by the
+best name match: the whole name, then the start of the name, then the start of
+a word, then the rest. Other queries sort by house, then by name. The
+sort by house puts the cards without a house last, in groups: anomalies, the
+houseless kinds, the Vault Assault cards, the Community cards, then the
+reference cards.
+"""
+
+[[section.row]]
 term = "sort:random"
 text = "Shuffle the results. It takes no other key."
 
@@ -183,15 +197,6 @@ term = "sort:random limit:10"
 text = """
 Show the first 10 results after the sort. The count then shows 10 of the total,
 and the side panel counts the whole result before the limit.
-"""
-
-[[section]]
-text = """
-Without a `sort:`, a query with a name or a bare word sorts by the best name
-match: the whole name, then the start of the name, then the start of a word,
-then the rest. The sort by house puts the cards without a house last, in
-groups: anomalies, the houseless kinds, the Vault Assault cards, the Community
-cards, then the reference cards.
 """
 
 [[section]]
@@ -337,7 +342,7 @@ notes = "The bonus æmber. `aember` works too."
 name = "enhance"
 alias = "en"
 examples = ["en:capture>=1"]
-notes = "The Enhance icons, in total or by icon."
+notes = "The Enhance icons, in total or by icon: amber, capture, damage, draw, discard, power, or a house."
 
 [[field]]
 name = "note"

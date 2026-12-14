@@ -67,7 +67,7 @@ const (
 // The sort keys of the sort directive.
 var sortKeys = []string{
 	"name", "set", "house", "type", "rarity", "power", "armor", FieldAmber, "enhance", "artist",
-	"random",
+	SortRandom, SortDefault,
 }
 
 // FieldAmber is the field of the bonus æmber of a card. oldAmber is its
@@ -265,10 +265,14 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		},
 		{
 			// The keys are the enhance icons, the houses, and "house", the sum
-			// of the houses: en:house>=2.
+			// of the houses: en:house>=2. The dataset names the æmber icon
+			// aember, so the key amber is a group of that one key, and the
+			// canonical form writes aember as amber.
 			Name: "enhance", Alias: "en", Kind: query.KindKeyed,
-			Values: derive.EnhanceKeys(), KeyGroups: derive.EnhanceGroups(),
-			Keyed: func(en *Entry) map[string]int { return en.Card.Enhance },
+			Values:    enhanceKeys(),
+			Canon:     map[string]string{oldAmber: FieldAmber},
+			KeyGroups: enhanceGroups(),
+			Keyed:     func(en *Entry) map[string]int { return en.Card.Enhance },
 		},
 		{
 			// The artist of each printing, folded for search: "artist:fabio"
@@ -472,4 +476,26 @@ func ParentHouse(h string) string {
 	}
 
 	return h
+}
+
+// enhanceKeys are the keys of the enhance field: amber in the place of
+// aember, and aember last, so the parser still takes it.
+func enhanceKeys() []string {
+	out := derive.EnhanceKeys()
+	for i, k := range out {
+		if k == oldAmber {
+			out[i] = FieldAmber
+		}
+	}
+
+	return append(out, oldAmber)
+}
+
+// enhanceGroups are the key groups of the enhance field: the houses, and
+// amber for the aember key of the dataset.
+func enhanceGroups() map[string][]string {
+	out := derive.EnhanceGroups()
+	out[FieldAmber] = []string{oldAmber}
+
+	return out
 }

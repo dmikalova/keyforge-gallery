@@ -56,6 +56,10 @@ func (l Labels) Keyword(k string) string {
 // Enhance returns the name of an enhance key: an icon ("Capture"), "house"
 // ("Any house"), or a house name.
 func (l Labels) Enhance(k string) string {
+	if k == FieldAmber {
+		k = oldAmber
+	}
+
 	if s, ok := l[labelEnhance][k]; ok && s != "" {
 		return s
 	}

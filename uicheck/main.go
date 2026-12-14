@@ -120,6 +120,10 @@ func run(base, out string, w width) bool {
 	c.tileLinks()
 	c.flagsAndChips()
 	c.activeHighlight()
+
+	if !w.mobile {
+		c.longPress()
+	}
 	c.typeOrder()
 	c.limit()
 	c.redemption()
@@ -840,6 +844,35 @@ func (c *checker) activeHighlight() {
 	got = c.activeRow("flags")
 	c.expect("highlight after a click", strings.HasPrefix(got, label+"|no-x|filled"), got)
 	c.shot("active")
+}
+
+// longPress checks that a long press on a sidebar value excludes it at
+// once, and that the release adds no second toggle.
+func (c *checker) longPress() {
+	c.search("")
+	label, _ := c.facetRow("house")
+	box := c.eval(
+		`(() => { const a = document.querySelector('.mk-facet a[data-check="1"]'); a.scrollIntoView({block: 'center'}); const r = a.getBoundingClientRect(); return (r.left + r.width / 2) + ' ' + (r.top + r.height / 2) })()`,
+	)
+
+	var x, y float64
+	if _, err := fmt.Sscan(box, &x, &y); err != nil {
+		c.fail("long press target", box)
+
+		return
+	}
+
+	press := func(t input.MouseType) chromedp.Action {
+		return input.DispatchMouseEvent(t, x, y).WithButton(input.Left).WithClickCount(1)
+	}
+	c.must(chromedp.Run(c.ctx, press(input.MousePressed)))
+	c.wait(900 * time.Millisecond)
+	c.must(chromedp.Run(c.ctx, press(input.MouseReleased)))
+	c.wait(1500 * time.Millisecond)
+
+	q := c.eval(`new URLSearchParams(location.search).get('q') || ''`)
+	c.expect("a long press on "+label+" excludes it", strings.HasPrefix(q, "-house:"), q)
+	c.search("")
 }
 
 // typeOrder checks that Reference is the last type.

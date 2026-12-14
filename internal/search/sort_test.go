@@ -17,6 +17,8 @@ func TestAmberIsTheFieldName(t *testing.T) {
 		"aember>=2":         "amber>=2",
 		"a:1":               "amber:1",
 		"-(aember:0 h:dis)": "-(amber:0 and house:dis)",
+		"en:aember=1":       "enhance:amber=1",
+		"en:amber":          "enhance:amber",
 	} {
 		q, err := e.Parse(in)
 		if err != nil || q.String() != want {
@@ -28,6 +30,37 @@ func TestAmberIsTheFieldName(t *testing.T) {
 		if f.Name == oldAmber {
 			t.Error("the completions list the old name aember")
 		}
+	}
+}
+
+// TestSortDefault checks that sort:default gives the order of a query
+// without a sort directive, and that it takes no other key.
+func TestSortDefault(t *testing.T) {
+	e := engine(t)
+	for _, q := range []string{"troll", "h:dis", ""} {
+		plain, err := e.Search(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		def, err := e.Search(q + " sort:default")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if !slices.Equal(ids(plain), ids(def)) {
+			t.Errorf("%q sort:default = %q, want %q", q, ids(def), ids(plain))
+		}
+	}
+
+	for _, q := range []string{"sort:default,name", "sort:-default"} {
+		if _, err := e.Parse(q); err == nil {
+			t.Errorf("%s parses", q)
+		}
+	}
+
+	if got := e.SortList("sort:default"); len(got) != 0 {
+		t.Errorf("SortList(sort:default) = %v", got)
 	}
 }
 

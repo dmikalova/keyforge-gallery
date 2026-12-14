@@ -64,7 +64,7 @@ func New(src catalog.Source, log *slog.Logger) *Server {
 		log.Warn("the link preview images are off", "error", err)
 	}
 
-	s := &Server{src: src, log: log, seed: rand.Uint64, og: r}
+	s := &Server{src: src, log: log, seed: shortSeed, og: r}
 	s.tiles = kfpreview.NewRandomTile(s.tileSpec, tileCacheSize, log)
 
 	return s
@@ -650,3 +650,7 @@ func (s *Server) setNames(slug string) (string, string) {
 
 	return slug, slug
 }
+
+// shortSeed returns a seed of four digits for sort:random. A seed is only
+// there to keep one order on a reload, so a short one is easier to read.
+func shortSeed() uint64 { return 1000 + rand.Uint64N(9000) }

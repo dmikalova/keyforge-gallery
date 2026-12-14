@@ -243,6 +243,11 @@ func (e *Engine) enumValues(f query.FieldInfo) ([]string, map[string]string) {
 
 	for _, v := range f.Values {
 		n := query.Normalize(v)
+		// An old spelling, such as aember for amber, is not offered.
+		if c, ok := f.Canon[n]; ok && c != n {
+			continue
+		}
+
 		// The factions of a house (Elders) are not offered: the site shows
 		// them as their house.
 		if _, faction := HouseParents[n]; faction && f.Name == "house" {

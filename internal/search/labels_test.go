@@ -99,7 +99,8 @@ func TestEnhanceFacetAndValues(t *testing.T) {
 			continue
 		}
 
-		if !slices.Contains(f.Values, "aember") || !slices.Contains(f.Values, "power") ||
+		if !slices.Contains(f.Values, "amber") || slices.Contains(f.Values, "aember") ||
+			!slices.Contains(f.Values, "power") ||
 			!slices.Contains(f.Values, "house") ||
 			!slices.Contains(f.Values, "sanctum") ||
 			f.Labels["sanctum"] != "Sanctum" {

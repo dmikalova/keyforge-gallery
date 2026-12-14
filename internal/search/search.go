@@ -478,6 +478,10 @@ func (e *Engine) sortItems(q *query.Query, items []Item) error {
 	desc := isDirective(q, DirOrder, "desc")
 	keys := sortList(value)
 
+	if len(keys) == 1 && keys[0].name == SortDefault {
+		hasSort, keys = false, nil
+	}
+
 	if len(keys) == 1 && keys[0].name == SortRandom {
 		v, ok := q.Directive(DirSeed)
 		if !ok {

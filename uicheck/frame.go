@@ -64,21 +64,20 @@ func (c *checker) header() {
 	c.eval(`(() => { mklvTheme.set('default'); return '' })()`)
 
 	if c.w.mobile {
-		// At the top of the page the header shows the ? button only. The
-		// page icons are in the menu, and the help item is in the menu
-		// after a scroll down.
+		// The phone header shows the page icons and the ? button, as the
+		// desk header does, and the menu has no copy of them.
 		shownIcons := c.eval(
 			`[...document.querySelectorAll('.mk-actions .mk-icon-btn')].filter(e => e.checkVisibility()).map(e => e.id || e.className.split(' ').pop()).join(',')`,
 		)
-		c.expect("phone header shows the help and hides the page icons",
-			shownIcons == "mk-help-btn", shownIcons)
+		c.expect("phone header shows the page icons and the help",
+			shownIcons == "random,mk-help-btn", shownIcons)
 		c.click("#mk-menu-button")
 		shown := c.eval(
 			`(() => { const m = document.getElementById('mk-menu'); return m.matches(':popover-open') + ' ' + [...m.querySelectorAll('.mk-item')].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()).join('|') })()`,
 		)
 		c.expect("menu button opens the menu with Sign in, then the page items",
-			shown == "true Sign in|Random card|Download JSON|Feedback|About|Theme" ||
-				shown == "true Sign in|Random card|Download JSON|About|Theme",
+			shown == "true Sign in|Download JSON|Feedback|About|Theme" ||
+				shown == "true Sign in|Download JSON|About|Theme",
 			shown)
 		c.shot("menu")
 		c.eval(`(() => { document.getElementById('mk-menu').hidePopover(); return '' })()`)
@@ -109,11 +108,15 @@ func (c *checker) header() {
 
 	c.must(chromedp.Run(c.ctx, emulation.SetDeviceMetricsOverride(700, c.w.h, 1, false)))
 	c.wait(300 * time.Millisecond)
-	folded := c.eval(
-		`getComputedStyle(document.querySelector('#random')).display + ' ' + getComputedStyle(document.querySelector('.mk-page-items')).display + ' ' + document.querySelector('.mk-help-btn').checkVisibility()`,
-	)
-	c.expect("below 720px the page icons move into the menu, the help stays",
-		folded == "none flex true", folded)
+	// Below 720px the header has two lines: the name and the buttons, then
+	// the search bar on its own line. No button is beside the search bar.
+	folded := c.eval(`(() => {
+		const q = document.getElementById('q').getBoundingClientRect();
+		const m = document.getElementById('mk-menu-button').getBoundingClientRect();
+		return [document.querySelector('#random').checkVisibility(), document.querySelector('.mk-help-btn').checkVisibility(), q.top >= m.bottom].join(' ');
+	})()`)
+	c.expect("below 720px the buttons stay, and the search bar has its own line",
+		folded == "true true true", folded)
 	c.must(chromedp.Run(c.ctx, emulation.SetDeviceMetricsOverride(c.w.w, c.w.h, 2, false)))
 	c.wait(300 * time.Millisecond)
 }
@@ -267,6 +270,16 @@ func (c *checker) helpDialog() {
 	})()`)
 	c.expect("a flag row links to its search, an order icon shows", got == "true true", got)
 
+	// A click on an example adds it to the query, and the help stays open.
+	c.jsClick(`#mk-help td a[href*="is%3Aanomaly"]`)
+	c.wait(1500 * time.Millisecond)
+	got = c.eval(
+		`document.getElementById('mk-help').open + ' ' + document.getElementById('q').value`,
+	)
+	c.expect("an example click adds to the query, the help stays open",
+		strings.HasPrefix(got, "true ") && strings.Contains(got, "house:dis") &&
+			strings.Contains(got, "is:anomaly"), got)
+
 	// Esc closes the help and unlocks the page.
 	c.eval(
 		`(() => { document.getElementById('q').dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); return '' })()`,
@@ -277,8 +290,8 @@ func (c *checker) helpDialog() {
 	)
 	c.expect("Esc closes the help and unlocks the page", got == "false false", got)
 
-	// At the top of the page the ? button in the header opens the help, and
-	// the menu has no help item, on a phone too.
+	// The ? button in the header opens the help, and the menu has no help
+	// item, on a phone too.
 	got = c.eval(`(() => {
 		const b = document.querySelector('.mk-help-btn');
 		const item = document.querySelector('#mk-menu .mk-beside-item');
@@ -365,31 +378,29 @@ func (c *checker) notFound() {
 	c.shot("404")
 }
 
-// scrolledHeader checks that the phone header is one line after a scroll
-// down, and that it stays at the top.
+// scrolledHeader checks that the phone header keeps its shape after a
+// scroll down: the name and the buttons, and the search bar under them, at
+// the top of the screen.
 func (c *checker) scrolledHeader() {
 	c.search("")
 	c.eval(`(() => { window.scrollTo(0, 900); return '' })()`)
 	c.wait(400 * time.Millisecond)
-	got := c.eval(
-		`(() => { const b = document.querySelector('.mk-brand'); const q = document.getElementById('q').getBoundingClientRect(); const m = document.getElementById('mk-menu-button').getBoundingClientRect(); const h = document.getElementById('mk-header').getBoundingClientRect(); return (b.offsetParent === null ? 'hidden' : 'shown') + ' ' + (Math.abs((q.top + q.bottom) / 2 - (m.top + m.bottom) / 2) < 6 ? 'inline' : 'apart') + ' ' + (Math.abs(h.top) < 1 ? 'top' : 'moved ' + h.top) })()`,
-	)
-	c.expect("scrolled phone header is one line at the top", got == "hidden inline top", got)
-	got = c.eval(`(() => {
-		const b = document.querySelector('.mk-help-btn');
-		const item = document.querySelector('#mk-menu .mk-beside-item');
-		return [b.checkVisibility(), getComputedStyle(item).display !== 'none'].join(' ');
+	got := c.eval(`(() => {
+		const q = document.getElementById('q').getBoundingClientRect();
+		const m = document.getElementById('mk-menu-button').getBoundingClientRect();
+		const h = document.getElementById('mk-header').getBoundingClientRect();
+		return [
+			document.querySelector('.mk-brand').checkVisibility() ? 'name' : 'no name',
+			document.querySelector('#random').checkVisibility() && document.querySelector('.mk-help-btn').checkVisibility() ? 'buttons' : 'no buttons',
+			q.top >= m.bottom ? 'two lines' : 'one line',
+			Math.abs(h.top) < 1 ? 'top' : 'moved ' + h.top,
+		].join(' ');
 	})()`)
-	c.expect(
-		"the scrolled phone header has no ? button, the menu has the help",
-		got == "false true",
-		got,
-	)
+	c.expect("scrolled phone header keeps its two lines at the top",
+		got == "name buttons two lines top", got)
 	c.shot("scrolled")
 	c.eval(`(() => { window.scrollTo(0, 0); return '' })()`)
 	c.wait(400 * time.Millisecond)
-	got = c.eval(`document.querySelector('.mk-brand').offsetParent === null ? 'hidden' : 'shown'`)
-	c.expect("phone header at the top shows the site name", got == "shown", got)
 }
 
 // headerOneLine checks that the desk header is one line at each width.
