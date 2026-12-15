@@ -118,9 +118,12 @@ func New(ds *card.Dataset) (*Engine, error) {
 		e.setRank[s.Slug] = i
 	}
 
-	e.flagTests = e.flags(cards)
+	flags := e.flags(cards)
+	// is:note is an old spelling of notes:, so the flag facet leaves it out.
+	e.flagTests = slices.DeleteFunc(slices.Clone(flags),
+		func(f query.Flag[*Entry]) bool { return f.Name == FlagNote })
 
-	reg, err := query.NewRegistry(e.fields(cards), e.flagTests)
+	reg, err := query.NewRegistry(e.fields(cards), flags)
 	if err != nil {
 		return nil, err
 	}
@@ -220,6 +223,11 @@ func renameOld(n query.Node) {
 	case *query.Term:
 		if to, ok := renamedFields[n.Field]; ok {
 			n.Field = to
+		}
+
+		// is:note finds the cards with a note, as notes: without a text.
+		if n.Field == query.FlagField && n.Value.Text == FlagNote {
+			n.Field, n.Value = FieldNotes, query.Value{}
 		}
 	}
 }

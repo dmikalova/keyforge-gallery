@@ -248,6 +248,10 @@ func (e *Engine) enumValues(f query.FieldInfo) ([]string, map[string]string) {
 			continue
 		}
 
+		if f.Name == query.FlagField && n == FlagNote {
+			continue
+		}
+
 		// The factions of a house (Elders) are not offered: the site shows
 		// them as their house.
 		if _, faction := HouseParents[n]; faction && f.Name == "house" {

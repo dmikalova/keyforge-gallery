@@ -125,7 +125,7 @@ func TestEnhanceHouseFindsAnyHouse(t *testing.T) {
 // TestNoteSearch checks that is:note, notes: and the old note: find a card
 // by its notes.
 func TestNoteSearch(t *testing.T) {
-	for _, q := range []string{"is:note", "notes:giant", `notes:"always with"`, "note:giant"} {
+	for _, q := range []string{"is:note", "notes:", "notes:giant", `notes:"always with"`, "note:giant"} {
 		r, err := engine(t).Search(q)
 		if err != nil {
 			t.Fatal(err)
@@ -186,5 +186,14 @@ func TestOldNoteField(t *testing.T) {
 
 	if got := r.Query.String(); got != "notes:giant" {
 		t.Errorf("canonical = %q", got)
+	}
+
+	r, err = engine(t).Search("is:note")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := r.Query.String(); got != "notes:" {
+		t.Errorf("canonical of is:note = %q", got)
 	}
 }

@@ -347,7 +347,7 @@ notes = "The Enhance icons, in total or by icon: amber, capture, damage, draw, d
 [[field]]
 name = "notes"
 examples = ["notes:maverick"]
-notes = "The notes of a card about its decks. `is:note` gives the cards with a note. The old name `note:` still works."
+notes = "The notes of a card about its decks. `notes:` without a text gives the cards with a note. The old spellings `note:` and `is:note` still work."
 
 [[field]]
 name = "artist"

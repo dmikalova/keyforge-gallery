@@ -47,7 +47,8 @@ const (
 	FlagTokenCreature = "tokencreature"
 	FlagGigantic      = "gigantic"
 	FlagEvilTwin      = "eviltwin"
-	// FlagNote marks a card with a note (card.Note).
+	// FlagNote marks a card with a note (card.Note). It is the old
+	// spelling of notes: without a text, so the site does not offer it.
 	FlagNote = "note"
 	// FlagPacket marks a card that is part of a Menagerie packet
 	// (CardPackets).
