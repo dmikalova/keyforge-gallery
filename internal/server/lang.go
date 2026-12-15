@@ -2,6 +2,7 @@ package server
 
 import (
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -14,14 +15,11 @@ import (
 	"github.com/dmikalova/keyforge-gallery/internal/web"
 )
 
-// langCookieAge is the lifetime of the language cookie, as the script of
-// the Language dialog sets it: 1 year.
-const langCookieAge = 365 * 24 * 60 * 60
-
 // language returns the language of a request and its card text. A link
-// with the language parameter (an hreflang link) also keeps the language
-// in the cookie, so the requests of the page that follow (a batch, the
-// card view) get the same language.
+// with the language parameter shows the page in that language, but only
+// the Language dialog changes the language of the site: its script sets
+// the cookie. The page keeps the parameter in the URLs of its next
+// batches (keepLang).
 func (s *Server) language(w http.ResponseWriter, r *http.Request) (web.Lang, locale.Text) {
 	cat := s.src.Locales()
 	set := kfui.Language(cat.Languages())
@@ -29,27 +27,19 @@ func (s *Server) language(w http.ResponseWriter, r *http.Request) (web.Lang, loc
 
 	lang.Vary(w)
 
-	if set.Explicit(r) {
-		if c, err := r.Cookie(set.CookieName()); err != nil || c.Value != code {
-			ck := &http.Cookie{
-				Name:     set.CookieName(),
-				Value:    code,
-				Path:     "/",
-				MaxAge:   langCookieAge,
-				SameSite: http.SameSiteLaxMode,
-				Secure:   r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https",
-			}
+	return web.Lang{Setting: set, Code: code}, cat.Text(code)
+}
 
-			host, _, _ := strings.Cut(r.Host, ":")
-			if host == set.Domain || strings.HasSuffix(host, "."+set.Domain) {
-				ck.Domain = set.Domain
-			}
-
-			http.SetCookie(w, ck)
-		}
+// keepLang adds the language parameter of the request to a URL of the
+// page, such as the next batch, so that the batch has the language of the
+// page.
+func (s *Server) keepLang(r *http.Request, u string) string {
+	set := kfui.Language(s.src.Locales().Languages())
+	if u == "" || !set.Explicit(r) {
+		return u
 	}
 
-	return web.Lang{Setting: set, Code: code}, cat.Text(code)
+	return u + "&" + set.ParamName() + "=" + url.QueryEscape(set.Pick(r))
 }
 
 // peekText returns the card text of a peek. A peek of another site has no

@@ -21,6 +21,12 @@ import (
 func germanHandler(t *testing.T) http.Handler {
 	t.Helper()
 
+	return germanServer(t).Handler()
+}
+
+func germanServer(t *testing.T) *Server {
+	t.Helper()
+
 	ds, err := fixture.Dataset()
 	if err != nil {
 		t.Fatal(err)
@@ -46,7 +52,7 @@ func germanHandler(t *testing.T) http.Handler {
 	s := New(src, nil)
 	s.seed = func() uint64 { return 42 }
 
-	return s.Handler()
+	return s
 }
 
 func TestCardPageInGerman(t *testing.T) {
@@ -70,10 +76,33 @@ func TestCardPageInGerman(t *testing.T) {
 		}
 	}
 
-	if c := w.Result().
-		Cookies(); len(c) != 1 || c[0].Name != kfui.LangCookie ||
-		c[0].Value != "de" {
-		t.Errorf("cookies = %v, want %s=de", c, kfui.LangCookie)
+	// A link in a language does not change the language of the site.
+	if c := w.Result().Cookies(); len(c) != 0 {
+		t.Errorf("cookies = %v, want none", c)
+	}
+}
+
+func TestLanguageLinkKeepsTheBatchLanguage(t *testing.T) {
+	h := germanHandler(t)
+
+	r := httptest.NewRequest(http.MethodGet, "/?lang=de&q=", nil)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+
+	if len(w.Result().Cookies()) != 0 {
+		t.Error("a link in a language sets the cookie")
+	}
+
+	s := germanServer(t)
+	next := "/batch?q=&offset=60"
+
+	if got := s.keepLang(r, next); got != next+"&lang=de" {
+		t.Errorf("keepLang = %q", got)
+	}
+
+	plain := httptest.NewRequest(http.MethodGet, "/?q=", nil)
+	if got := s.keepLang(plain, next); got != next {
+		t.Errorf("keepLang without the parameter = %q", got)
 	}
 }
 

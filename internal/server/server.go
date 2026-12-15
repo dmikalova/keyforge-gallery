@@ -322,6 +322,8 @@ func (s *Server) queryPage(
 	}
 
 	v.Results = s.results(q, res, err, at, t)
+	v.Next = s.keepLang(r, v.Next)
+
 	if bp != nil && err == nil {
 		v.Landing = landing(bp, res)
 	}
@@ -419,7 +421,7 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := sse.PatchElementTempl(
-		web.Sentinel(web.BatchURL(q, end, len(res.Items))),
+		web.Sentinel(s.keepLang(r, web.BatchURL(q, end, len(res.Items)))),
 	); err != nil {
 		s.log.Warn("send the sentinel", "error", err)
 	}

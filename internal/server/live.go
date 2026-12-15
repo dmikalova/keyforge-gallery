@@ -114,7 +114,10 @@ func (s *Server) live(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !send("the error line", sse.PatchElementTempl(web.QueryError(""))) ||
-		!send("the results", sse.PatchElementTempl(web.ResultsView(s.results(q, res, err, 0, t)))) {
+		!send(
+			"the results",
+			sse.PatchElementTempl(web.ResultsView(s.liveResults(r, q, res, err, t))),
+		) {
 		return
 	}
 
@@ -254,4 +257,15 @@ func jsString(s string) string {
 	}
 
 	return string(b)
+}
+
+// liveResults are the results of a live search, with the language of the
+// page kept in the URL of the next batch.
+func (s *Server) liveResults(
+	r *http.Request, q string, res *search.Result, err error, t locale.Text,
+) web.Results {
+	v := s.results(q, res, err, 0, t)
+	v.Next = s.keepLang(r, v.Next)
+
+	return v
 }
