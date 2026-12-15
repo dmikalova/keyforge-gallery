@@ -187,7 +187,7 @@ func (e *Engine) Parse(src string) (*query.Query, error) {
 		return nil, err
 	}
 
-	renameAmber(q.Root)
+	renameOld(q.Root)
 
 	if err := normalizeSort(q); err != nil {
 		return nil, err
@@ -200,23 +200,26 @@ func (e *Engine) Parse(src string) (*query.Query, error) {
 	return q, nil
 }
 
-// renameAmber writes the old field name aember as amber, so the canonical
-// form and the sidebar know one name.
-func renameAmber(n query.Node) {
+// renamedFields maps the old field names to their new names.
+var renamedFields = map[string]string{oldAmber: FieldAmber, oldNote: FieldNotes}
+
+// renameOld writes the old field names with their new names, so the
+// canonical form and the sidebar know one name.
+func renameOld(n query.Node) {
 	switch n := n.(type) {
 	case *query.And:
 		for _, c := range n.Children {
-			renameAmber(c)
+			renameOld(c)
 		}
 	case *query.Or:
 		for _, c := range n.Children {
-			renameAmber(c)
+			renameOld(c)
 		}
 	case *query.Not:
-		renameAmber(n.Child)
+		renameOld(n.Child)
 	case *query.Term:
-		if n.Field == oldAmber {
-			n.Field = FieldAmber
+		if to, ok := renamedFields[n.Field]; ok {
+			n.Field = to
 		}
 	}
 }

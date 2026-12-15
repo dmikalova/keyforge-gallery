@@ -116,7 +116,7 @@ var fieldDocs = map[string]string{
 	FieldAmber:        "Bonus æmber",
 	"enhance":         "Enhance icons: enhance:damage>=1",
 	query.FlagField:   "Flag: anomaly, reprint, houseless, packet",
-	FieldNote:         "Note text: note:maverick",
+	FieldNotes:        "Note text: notes:maverick",
 	DirSort:           "Sort keys, comma list: numbers most first, -key turns one around",
 	DirOrder:          "Order: asc or desc",
 	DirUnique:         "unique:prints shows each printing",

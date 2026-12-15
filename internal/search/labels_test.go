@@ -122,9 +122,10 @@ func TestEnhanceHouseFindsAnyHouse(t *testing.T) {
 	}
 }
 
-// TestNoteSearch checks that is:note and note: find a card by its notes.
+// TestNoteSearch checks that is:note, notes: and the old note: find a card
+// by its notes.
 func TestNoteSearch(t *testing.T) {
-	for _, q := range []string{"is:note", "note:giant", `note:"always with"`} {
+	for _, q := range []string{"is:note", "notes:giant", `notes:"always with"`, "note:giant"} {
 		r, err := engine(t).Search(q)
 		if err != nil {
 			t.Fatal(err)
@@ -173,5 +174,17 @@ func TestMarsFactions(t *testing.T) {
 		if f.Name == "house" && slices.Contains(f.Values, "elders") {
 			t.Errorf("house completions offer elders: %v", f.Values)
 		}
+	}
+}
+
+// TestOldNoteField checks that the canonical form writes note: as notes:.
+func TestOldNoteField(t *testing.T) {
+	r, err := engine(t).Search("note:giant")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := r.Query.String(); got != "notes:giant" {
+		t.Errorf("canonical = %q", got)
 	}
 }

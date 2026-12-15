@@ -77,8 +77,12 @@ const (
 	oldAmber   = "aember"
 )
 
-// FieldNote is the field of the note text of a card.
-const FieldNote = "note"
+// FieldNotes is the field of the note texts of a card. oldNote is its old
+// name, which a query can still use.
+const (
+	FieldNotes = "notes"
+	oldNote    = "note"
+)
 
 // FieldPacket is the field of the Menagerie packets of a card (CardPackets).
 const FieldPacket = "packet"
@@ -289,15 +293,11 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		},
 		{
 			// The notes of a card (card.Note): how it appears in decks.
-			Name: FieldNote, Kind: query.KindText,
-			Strings: func(en *Entry) []string {
-				out := make([]string, len(en.Card.Notes))
-				for i, n := range en.Card.Notes {
-					out[i] = n.Text
-				}
-
-				return out
-			},
+			Name: FieldNotes, Kind: query.KindText, Strings: noteTexts,
+		},
+		{
+			// Parse renames the old spelling to notes.
+			Name: oldNote, Kind: query.KindText, Hidden: true, Strings: noteTexts,
 		},
 		// The sort value is a comma list of sortKeys. Engine.Parse checks it.
 		{Name: DirSort, Kind: query.KindDirective},
@@ -496,6 +496,16 @@ func enhanceKeys() []string {
 func enhanceGroups() map[string][]string {
 	out := derive.EnhanceGroups()
 	out[FieldAmber] = []string{oldAmber}
+
+	return out
+}
+
+// noteTexts returns the texts of the notes of a card.
+func noteTexts(en *Entry) []string {
+	out := make([]string, len(en.Card.Notes))
+	for i, n := range en.Card.Notes {
+		out[i] = n.Text
+	}
 
 	return out
 }
