@@ -258,8 +258,25 @@ main {
   overflow-y: auto;
 }
 
+/* The card name is a banner, as the deck name on the deck pages. It and
+   the close button stay at the top while the card view scrolls. */
 .zoom .mk-card-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.4rem 2.8rem 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
   font-size: 1.5em;
+}
+
+.zoom .mk-card-close {
+  position: sticky;
+  top: 0.35rem;
+  z-index: 3;
+  float: right;
+  margin: 0.35rem 0.35rem -2.35rem 0;
 }
 
 /* The step bar (peek.css) is under the card view on a phone: the previous
@@ -582,13 +599,16 @@ main {
   }
 
   .zoom .mk-card-close {
+    position: absolute;
     top: 0.5rem;
     right: 0.5rem;
-    z-index: 1;
+    z-index: 3;
+    float: none;
+    margin: 0;
   }
 
   .zoom .mk-card-title {
-    padding-right: 0;
+    padding-right: 0.8rem;
   }
 }
 
