@@ -40,7 +40,7 @@ stub in `accountStubs` for a new live URL of a page.
 ## Rules
 
 - **The query is the state.** Every page state is in `?q=`. Do not add page
-  state that the URL does not hold. `sort:random` gets a `seed:` by redirect.
+  state that the URL does not hold. `sort:random` gets a seed, `sort:random(N)`, by redirect.
 - **The query language is in keyforge-data.** Add a field in
   `internal/search/fields.go`. Change the grammar in keyforge-data/query.
 - **The fixture is not card data.** `internal/fixture/testdata/cards.json` is

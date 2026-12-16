@@ -280,8 +280,16 @@ func TestAddTerm(t *testing.T) {
 		t.Errorf("AddTerm = %q", got)
 	}
 
-	if got := WithSeed("", 5); got != "seed:5" {
-		t.Errorf("WithSeed = %q", got)
+	for q, want := range map[string]string{
+		"":                      "seed:5",
+		"sort:random":           "sort:random(5)",
+		"h:dis Sort:Random t:x": "h:dis Sort:Random(5) t:x",
+		"sort:random limit:3":   "sort:random(5) limit:3",
+		"n:sort:randomness":     "n:sort:randomness seed:5",
+	} {
+		if got := WithSeed(q, 5); got != want {
+			t.Errorf("WithSeed(%q) = %q, want %q", q, got, want)
+		}
 	}
 }
 
@@ -316,6 +324,36 @@ func TestShownPrintingFollowsThePrintingTerms(t *testing.T) {
 
 	if len(r.Items) != 1 || r.Items[0].Set.Code != "CotA" {
 		t.Errorf("unique:prints with s:cota = %+v, want the CotA printing only", r.Items)
+	}
+
+	// print:newest and print:oldest show one printing of all the printings
+	// of the card, whatever set the filter names.
+	all, err := e.Search("n=troll print:all")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	lo, hi := all.Items[0].SetIndex, all.Items[0].SetIndex
+	for _, it := range all.Items {
+		lo, hi = min(lo, it.SetIndex), max(hi, it.SetIndex)
+	}
+
+	if lo == hi {
+		t.Fatal("the fixture Troll has one printing")
+	}
+
+	for q, want := range map[string]int{
+		"n=troll s:cota print:newest": hi,
+		"n=troll print:oldest":        lo,
+	} {
+		r, err := e.Search(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if len(r.Items) != 1 || r.Items[0].SetIndex != want {
+			t.Errorf("%q = %+v, want one item with set index %d", q, r.Items, want)
+		}
 	}
 }
 

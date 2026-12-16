@@ -2,7 +2,10 @@ package search
 
 import (
 	"fmt"
+	"hash/fnv"
+	"io"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/query"
@@ -275,4 +278,111 @@ func (e *Engine) SetSort(src, value string) string {
 	}
 
 	return e.canonical(JoinTerms(terms))
+}
+
+// foldOld writes the old directives in the canonical form: order:desc as a
+// minus on each sort key, seed: as the argument of sort:random(N), and
+// unique:prints as print:all. order:desc stays when the query has no sort
+// key that can turn, as for the default order.
+func foldOld(q *query.Query) {
+	var (
+		out           []query.Directive
+		order, seed   string
+		hasOrd, hasSd bool
+	)
+
+	sortAt := -1
+
+	for _, d := range q.Directives {
+		switch d.Name {
+		case DirOrder:
+			order, hasOrd = d.Value, true
+
+			continue
+		case DirSeed:
+			seed, hasSd = d.Value, true
+
+			continue
+		case DirUnique:
+			d = query.Directive{Name: DirPrint, Value: PrintAll, Pos: d.Pos}
+		}
+
+		if d.Name == DirPrint {
+			out = slices.DeleteFunc(out, func(o query.Directive) bool { return o.Name == DirPrint })
+		}
+
+		if d.Name == DirSort {
+			sortAt = len(out)
+		}
+
+		out = append(out, d)
+	}
+
+	if hasSd && sortAt >= 0 && out[sortAt].Value == SortRandom && out[sortAt].Arg == "" {
+		out[sortAt].Arg = seedArg(seed)
+	}
+
+	if hasOrd && order == "desc" {
+		if sortAt >= 0 && turnable(out[sortAt].Value) {
+			out[sortAt].Value = turned(out[sortAt].Value)
+		} else {
+			out = append(out, query.Directive{Name: DirOrder, Value: order})
+		}
+	}
+
+	q.Directives = out
+}
+
+// turnable reports whether each key of a sort list can turn around: the
+// whole orders random and default cannot.
+func turnable(v string) bool {
+	keys := sortList(v)
+
+	return len(keys) > 0 &&
+		!slices.ContainsFunc(keys, func(k sortKey) bool { return alone(k.name) })
+}
+
+// turned turns each key of a sort list around.
+func turned(v string) string {
+	keys := sortList(v)
+	parts := make([]string, len(keys))
+
+	for i, k := range keys {
+		k.desc = !k.desc
+		parts[i] = k.String()
+	}
+
+	return strings.Join(parts, ",")
+}
+
+// seedArg returns the sort:random(N) argument of an old seed: value.
+func seedArg(seed string) string {
+	seed = strings.ToLower(seed)
+	if query.IsArg(seed) {
+		return seed
+	}
+
+	return strconv.FormatUint(seedNumber(seed), 10)
+}
+
+// seedNumber returns the number of a seed: the number itself, or a hash of
+// a word.
+func seedNumber(seed string) uint64 {
+	if n, err := strconv.ParseUint(seed, 10, 64); err == nil {
+		return n
+	}
+
+	h := fnv.New64a()
+	_, _ = io.WriteString(h, seed)
+
+	return h.Sum64()
+}
+
+// printMode returns the value of the print directive, or PrintMatch.
+func printMode(q *query.Query) string {
+	if v, ok := q.Directive(DirPrint); ok {
+		return v
+	}
+
+	return PrintMatch
 }

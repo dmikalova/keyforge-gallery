@@ -3,6 +3,7 @@ package search
 import (
 	"cmp"
 	"maps"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -326,9 +327,22 @@ func AddTerm(q, term string) string {
 	return q + " " + term
 }
 
-// WithSeed returns the query with a "seed:" directive added.
+// randomTerm finds a plain sort:random term.
+var randomTerm = regexp.MustCompile(`(?i)(?:^|\s)sort:random(?:\s|$)`)
+
+// WithSeed returns the query with a seed for its sort:random: it writes
+// sort:random(N), or adds seed:N when it does not find the term.
 func WithSeed(q string, seed uint64) string {
-	return AddTerm(q, DirSeed+":"+strconv.FormatUint(seed, 10))
+	n := strconv.FormatUint(seed, 10)
+
+	loc := randomTerm.FindStringIndex(q)
+	if loc == nil {
+		return AddTerm(q, DirSeed+":"+n)
+	}
+
+	end := loc[0] + strings.Index(strings.ToLower(q[loc[0]:]), "sort:random") + len("sort:random")
+
+	return q[:end] + "(" + n + ")" + q[end:]
 }
 
 // byCount orders the values by count, most first, then by name.

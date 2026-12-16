@@ -57,12 +57,26 @@ const (
 
 // The directives.
 const (
-	DirSort   = "sort"
+	DirSort = "sort"
+	// DirPrint picks the printings that a result shows (ADR 0015 of
+	// keyforge-data): match (the default), newest, oldest, or all.
+	DirPrint = "print"
+	// DirOrder, DirUnique, and DirSeed are old directives. Engine.Parse
+	// writes them as a minus on the sort keys, print:all, and
+	// sort:random(N).
 	DirOrder  = "order"
 	DirUnique = "unique"
 	DirSeed   = "seed"
 	// DirLimit caps the number of results: sort:random limit:10.
 	DirLimit = "limit"
+)
+
+// The values of the print directive.
+const (
+	PrintMatch  = "match"
+	PrintNewest = "newest"
+	PrintOldest = "oldest"
+	PrintAll    = "all"
 )
 
 // The sort keys of the sort directive.
@@ -301,10 +315,14 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			Name: oldNote, Kind: query.KindText, Hidden: true, Strings: noteTexts,
 		},
 		// The sort value is a comma list of sortKeys. Engine.Parse checks it.
-		{Name: DirSort, Kind: query.KindDirective},
-		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}},
-		{Name: DirUnique, Kind: query.KindDirective, Values: []string{"prints"}},
-		{Name: DirSeed, Kind: query.KindDirective},
+		{Name: DirSort, Kind: query.KindDirective, Args: []string{SortRandom}},
+		{
+			Name: DirPrint, Kind: query.KindDirective,
+			Values: []string{PrintMatch, PrintNewest, PrintOldest, PrintAll},
+		},
+		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}, Hidden: true},
+		{Name: DirUnique, Kind: query.KindDirective, Values: []string{"prints"}, Hidden: true},
+		{Name: DirSeed, Kind: query.KindDirective, Hidden: true},
 		{Name: DirLimit, Kind: query.KindDirective},
 	}
 }

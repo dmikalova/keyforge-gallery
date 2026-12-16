@@ -118,9 +118,7 @@ var fieldDocs = map[string]string{
 	query.FlagField:   "Flag: anomaly, reprint, houseless, packet",
 	FieldNotes:        "Note text: notes:maverick",
 	DirSort:           "Sort keys, comma list: numbers most first, -key turns one around",
-	DirOrder:          "Order: asc or desc",
-	DirUnique:         "unique:prints shows each printing",
-	DirSeed:           "Seed of sort:random",
+	DirPrint:          "Printings: match, newest, oldest, all",
 	DirLimit:          "Show the first N results: limit:10",
 }
 

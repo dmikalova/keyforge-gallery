@@ -181,16 +181,24 @@ term = "sort:random"
 text = "Shuffle the results. It takes no other key."
 
 [[section.row]]
-term = "sort:random seed:7"
-text = "Fix the random order, so a reload keeps it."
+term = "sort:random(7)"
+text = "Fix the random order, so a reload keeps it. The seed is a number or a short word."
 
 [[section.row]]
-term = "order:desc"
-text = "Reverse the whole order."
+term = "sort:-power"
+text = "Turn a key around: the least power first."
 
 [[section.row]]
-term = "unique:prints"
+term = "print:all"
 text = "Show each printing, not each card."
+
+[[section.row]]
+term = "print:newest"
+text = "Show the newest printing of each card, also when the filter names an older set."
+
+[[section.row]]
+term = "print:oldest"
+text = "Show the oldest printing of each card."
 
 [[section.row]]
 term = "sort:random limit:10"

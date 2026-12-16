@@ -45,8 +45,8 @@ type Result struct {
 	Total int
 }
 
-// ErrNoSeed is the error of Search for "sort:random" without "seed:". The
-// caller adds a seed to the query, so the URL holds the order.
+// ErrNoSeed is the error of Search for "sort:random" without a seed. The
+// caller adds a seed (WithSeed), so the URL holds the order.
 var ErrNoSeed = errors.New("search: sort:random needs a seed")
 
 // Engine searches one dataset.
@@ -196,6 +196,8 @@ func (e *Engine) Parse(src string) (*query.Query, error) {
 		return nil, err
 	}
 
+	foldOld(q)
+
 	if _, err := limitOf(q); err != nil {
 		return nil, err
 	}
@@ -253,7 +255,8 @@ func (e *Engine) SearchPrefer(src string, prefer Prefer) (*Result, error) {
 
 	match := e.reg.Match(forMatch(q))
 	show := e.printingFilter(forMatch(q))
-	prints := isDirective(q, DirUnique, "prints")
+	mode := printMode(q)
+	prints := mode == PrintAll
 
 	var items []Item
 
@@ -262,7 +265,7 @@ func (e *Engine) SearchPrefer(src string, prefer Prefer) (*Result, error) {
 			continue
 		}
 
-		items = append(items, e.shown(en.Card, show, prints, prefer)...)
+		items = append(items, e.shown(en.Card, show, mode, prefer)...)
 	}
 
 	if err := e.sortItems(q, items); err != nil {
@@ -288,8 +291,25 @@ func (e *Engine) SearchPrefer(src string, prefer Prefer) (*Result, error) {
 // test selects a printing, every printing is a candidate. With prints, each candidate is a result. Otherwise the
 // result is the best candidate: the newest set, and a printing that is not
 // an anomaly before one that is. A preferred printing comes first.
-func (e *Engine) shown(c *card.Card, show []func(*Entry) bool, prints bool, prefer Prefer) []Item {
+func (e *Engine) shown(c *card.Card, show []func(*Entry) bool, mode string, prefer Prefer) []Item {
 	all := e.prints[c]
+
+	// print:newest and print:oldest show one printing of every printing of
+	// the card, so an older set in the filter still shows the newest image.
+	if (mode == PrintNewest || mode == PrintOldest) && len(all) > 0 {
+		pick := all[0]
+		for _, p := range all[1:] {
+			a, b := e.setIndex(p.Printings[0].Set), e.setIndex(pick.Printings[0].Set)
+			if mode == PrintNewest && a > b || mode == PrintOldest && a < b ||
+				a == b && e.preferred(c, p.Printings[0], pick.Printings[0], prefer) {
+				pick = p
+			}
+		}
+
+		return []Item{e.item(c, pick.Printings[0])}
+	}
+
+	prints := mode == PrintAll
 
 	var picked []*Entry
 
@@ -480,7 +500,7 @@ func isDirective(q *query.Query, name, value string) bool {
 // a comma list of keys (see sortKeys). Each key sorts the ties of the keys
 // before it, and byDefault sorts the last ties. A number key (numberKeys)
 // sorts most first, and a text key A to Z. A "-" before a key turns it
-// around. "order:desc" reverses the whole order. A card without the value of
+// around. "order:desc" without sort keys reverses the whole order. A card without the value of
 // a key (nullKeys) sorts last in every direction. Without a sort
 // directive, a query with name terms or bare words sorts by name match
 // quality, and other queries sort by byDefault.
@@ -494,15 +514,12 @@ func (e *Engine) sortItems(q *query.Query, items []Item) error {
 	}
 
 	if len(keys) == 1 && keys[0].name == SortRandom {
-		v, ok := q.Directive(DirSeed)
-		if !ok {
+		d, _ := q.LastDirective(DirSort)
+		if d.Arg == "" {
 			return ErrNoSeed
 		}
 
-		seed, err := strconv.ParseUint(v, 10, 64)
-		if err != nil {
-			return &query.Error{Msg: "seed must be a positive number"}
-		}
+		seed := seedNumber(d.Arg)
 
 		slices.SortFunc(items, byDefault)
 		r := rand.New(rand.NewPCG(seed, seed))

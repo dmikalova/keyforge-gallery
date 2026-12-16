@@ -16,8 +16,9 @@ One condition in a query: a field, an operator, and a value (`p>=3`), a flag
 A term without a field. It searches the name, the text, and the flavor text.
 
 **Directive**:
-A term that changes the display and does not filter: `sort:`, `order:`,
-`unique:`, `seed:`.
+A term that changes the display and does not filter: `sort:`, `print:`,
+`limit:`. The old `order:`, `unique:` and `seed:` still work, and the
+canonical form rewrites them.
 
 **Builder**:
 The panel of controls (house icons, set icons, number ranges, text boxes) that writes terms to the query. If the query has a structure that the
@@ -25,7 +26,7 @@ builder cannot show, the builder shows "custom query" and becomes read-only.
 
 **Result**:
 One tile in the grid. By default, a result is one card with its default
-printing. With `unique:prints`, a result is one printing.
+printing. With `print:all`, a result is one printing.
 
 **Batch**:
 The group of about 60 results that the server sends at one time. The grid

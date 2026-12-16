@@ -113,7 +113,7 @@ func TestRandomSortGetsASeed(t *testing.T) {
 		t.Fatalf("status %d, want 303", w.Code)
 	}
 
-	if loc := w.Header().Get("Location"); loc != "/?q="+url.QueryEscape("sort:random seed:42") {
+	if loc := w.Header().Get("Location"); loc != "/?q="+url.QueryEscape("sort:random(42)") {
 		t.Errorf("Location = %s", loc)
 	}
 }
@@ -425,8 +425,7 @@ func TestSyntaxCoversTheLanguage(t *testing.T) {
 	}
 
 	directives := map[string]bool{
-		search.DirSort: true, search.DirOrder: true, search.DirUnique: true,
-		search.DirSeed: true, search.DirLimit: true,
+		search.DirSort: true, search.DirPrint: true, search.DirLimit: true,
 	}
 	flags := strings.Join(web.SyntaxRows("Flags"), " ") + " "
 	dirs := " " + strings.Join(web.SyntaxRows("Directives"), " ")
