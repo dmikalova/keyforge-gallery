@@ -6,8 +6,8 @@ toolchain go1.27.5
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/dmikalova/keyforge-data v1.231.0
-	github.com/dmikalova/keyforge-ui v0.83.0
+	github.com/dmikalova/keyforge-data v1.232.0
+	github.com/dmikalova/keyforge-ui v0.85.0
 	github.com/dmikalova/login v1.17.1
 	github.com/dmikalova/mklv-ui v0.70.0
 	github.com/dmikalova/project-standards v1.51.0
@@ -27,8 +27,10 @@ require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cli/browser v1.3.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.11.0 // indirect
+	github.com/ebitengine/purego v0.10.1 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
+	github.com/gen2brain/webp v0.6.4 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
 	github.com/google/pprof v0.0.0-20230207041349-798e818bf904 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect

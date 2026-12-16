@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/derive"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
@@ -200,7 +201,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 					return nil
 				}
 
-				return []string{GroupOf(en.Card)}
+				return []string{cardquery.GroupOf(en.Card)}
 			},
 		},
 		{
@@ -428,7 +429,7 @@ func groupFlag(name string) query.Flag[*Entry] {
 	return query.Flag[*Entry]{
 		Name: name,
 		Test: func(en *Entry) bool {
-			return en.Card.HasFlag(name) || lastGroup(en.Card) && GroupOf(en.Card) == name
+			return en.Card.HasFlag(name) || lastGroup(en.Card) && cardquery.GroupOf(en.Card) == name
 		},
 	}
 }

@@ -19,7 +19,7 @@ func TestRandomTileRoutes(t *testing.T) {
 	s.og = nil
 	h := s.Handler()
 
-	for _, p := range []string{kfui.LiveTilePath, kfui.LiveMaskPath} {
+	for _, p := range kfui.LiveTilePaths {
 		if w := get(t, h, p+"?s=1000"); w.Code != http.StatusNotFound {
 			t.Errorf("%s seed 1000: %d, want 404", p, w.Code)
 		}

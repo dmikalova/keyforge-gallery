@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
 )
@@ -626,25 +627,12 @@ func groupRank(c *card.Card) int {
 		return 0
 	}
 
-	i := slices.Index(groupOrder, GroupOf(c))
+	i := slices.Index(groupOrder, cardquery.GroupOf(c))
 	if i < 0 {
 		i = slices.Index(groupOrder, "houseless")
 	}
 
 	return 1 + i
-}
-
-// GroupOf returns the sort group of a card without a house: the card's
-// group from the dataset, or "reference" or "houseless".
-func GroupOf(c *card.Card) string {
-	switch {
-	case c.Group != "":
-		return c.Group
-	case c.HasFlag(FlagReference):
-		return "reference"
-	default:
-		return "houseless"
-	}
 }
 
 // nameScores returns the name match quality of each item, and false if
