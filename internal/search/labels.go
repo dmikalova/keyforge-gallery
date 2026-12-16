@@ -79,7 +79,7 @@ func (e *Engine) Labels() Labels { return e.labels }
 var flagNames = map[string]string{
 	FlagTokenCreature: "Token Creature",
 	FlagEvilTwin:      "Evil Twin",
-	FlagChanged:       "Text Changed",
+	FlagErrata:        "Errata",
 	FlagMVError:       "Master Vault error",
 	FlagPacket:        "Menagerie packet",
 	FlagMV:            "Master Vault",

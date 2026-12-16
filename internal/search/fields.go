@@ -1,6 +1,7 @@
 package search
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -29,15 +30,17 @@ var printingFields = []string{
 }
 
 // printingFlags are the flags that test a printing, not the card.
-var printingFlags = []string{FlagAnomaly, FlagReprint, FlagChanged, FlagMVError}
+var printingFlags = []string{FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError}
 
 // The flags that every dataset has. The houseless kind labels come from the
 // card data.
 const (
 	FlagAnomaly = "anomaly"
 	FlagReprint = "reprint"
-	// FlagChanged marks a printing whose card text differs from the card
+	// FlagErrata marks a printing whose card text differs from the card
 	// text (card.Printing.Text): Master Vault changed the text of a reprint.
+	FlagErrata = "errata"
+	// FlagChanged is the old spelling of FlagErrata. Parse renames it.
 	FlagChanged = "changed"
 	// FlagMVError marks a printing with a Master Vault data error
 	// (card.Printing.Errors), for example a blank art box.
@@ -54,6 +57,10 @@ const (
 	// (CardPackets).
 	FlagPacket = "packet"
 )
+
+// hiddenFlags are the old flag spellings that the parser still reads, but
+// that the site does not offer: is:reference is type:reference.
+var hiddenFlags = []string{FlagNote, FlagChanged, FlagReference}
 
 // The directives.
 const (
@@ -73,7 +80,10 @@ const (
 
 // The values of the print directive.
 const (
-	PrintMatch  = "match"
+	PrintMatch = "match"
+	// PrintNew keeps the cards whose matched printing is their first
+	// printing: set:gr print:new finds the cards that are new in GR.
+	PrintNew    = "new"
 	PrintNewest = "newest"
 	PrintOldest = "oldest"
 	PrintAll    = "all"
@@ -142,7 +152,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		return []string{slug}
 	}
 
-	return []query.Field[*Entry]{
+	return withAnyValue([]query.Field[*Entry]{
 		{
 			Name: "name", Alias: "n", Kind: query.KindName, Bare: true,
 			Strings: func(en *Entry) []string {
@@ -200,7 +210,8 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			},
 		},
 		{
-			Name: "first", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
+			// first: is the old form of print:new. The site does not offer it.
+			Name: "first", Kind: query.KindEnum, Values: setValues, Canon: setCanon, Hidden: true,
 			Strings: func(en *Entry) []string { return setNames(en.FirstSet) },
 		},
 		{
@@ -318,13 +329,25 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		{Name: DirSort, Kind: query.KindDirective, Args: []string{SortRandom}},
 		{
 			Name: DirPrint, Kind: query.KindDirective,
-			Values: []string{PrintMatch, PrintNewest, PrintOldest, PrintAll},
+			Values: []string{PrintMatch, PrintNew, PrintNewest, PrintOldest, PrintAll},
 		},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}, Hidden: true},
 		{Name: DirUnique, Kind: query.KindDirective, Values: []string{"prints"}, Hidden: true},
 		{Name: DirSeed, Kind: query.KindDirective, Hidden: true},
 		{Name: DirLimit, Kind: query.KindDirective},
+	})
+}
+
+// withAnyValue lets each filter field take ":" with no value, so amber:
+// finds the cards with bonus æmber. The number field stays out: "#" alone
+// is no search.
+func withAnyValue(fields []query.Field[*Entry]) []query.Field[*Entry] {
+	for i := range fields {
+		f := &fields[i]
+		f.AnyValue = f.Kind != query.KindDirective && f.Name != query.NumberField
 	}
+
+	return fields
 }
 
 // each returns the strings of each printing of the entry.
@@ -352,12 +375,8 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 				return p.Set != en.FirstSet
 			})
 		}},
-		{Name: FlagChanged, Test: func(en *Entry) bool {
-			return slices.ContainsFunc(
-				en.Printings,
-				func(p *card.Printing) bool { return p.Text != "" },
-			)
-		}},
+		{Name: FlagErrata, Test: errata},
+		{Name: FlagChanged, Test: errata},
 		{Name: FlagMVError, Test: func(en *Entry) bool {
 			return slices.ContainsFunc(
 				en.Printings,
@@ -369,7 +388,8 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 		{Name: FlagMV, Test: func(en *Entry) bool { return IsMasterVault(en.Card) }},
 	}
 	known := []string{
-		FlagAnomaly, FlagReprint, FlagChanged, FlagMVError, FlagNote, FlagPacket, FlagMV,
+		FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError, FlagNote, FlagPacket,
+		FlagMV,
 	}
 
 	for _, name := range []string{
@@ -377,6 +397,15 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 	} {
 		known = append(known, name)
 		out = append(out, cardFlag(name))
+	}
+
+	// Each group of the cards without a house is a flag too: is:prophecy is
+	// group:prophecy. A card flag of the same name also counts.
+	for _, name := range card.HouselessGroups {
+		if !slices.Contains(known, name) {
+			known = append(known, name)
+			out = append(out, groupFlag(name))
+		}
 	}
 
 	for _, c := range cards {
@@ -389,6 +418,33 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 	}
 
 	return out
+}
+
+func errata(en *Entry) bool {
+	return slices.ContainsFunc(en.Printings, func(p *card.Printing) bool { return p.Text != "" })
+}
+
+func groupFlag(name string) query.Flag[*Entry] {
+	return query.Flag[*Entry]{
+		Name: name,
+		Test: func(en *Entry) bool {
+			return en.Card.HasFlag(name) || lastGroup(en.Card) && GroupOf(en.Card) == name
+		},
+	}
+}
+
+// OfferedFlags returns the flags that the site always offers, so a test can
+// check that the syntax page names each one. The data can add more.
+func OfferedFlags() []string {
+	out := []string{
+		FlagAnomaly, FlagReprint, FlagErrata, FlagMVError, FlagPacket, FlagMV,
+		FlagHouseless, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
+	}
+	out = append(out, slices.Collect(maps.Keys(flagNames))...)
+	out = append(out, card.HouselessGroups...)
+
+	return slices.DeleteFunc(slices.Compact(slices.Sorted(slices.Values(out))),
+		func(f string) bool { return slices.Contains(hiddenFlags, f) })
 }
 
 func cardFlag(name string) query.Flag[*Entry] {

@@ -259,7 +259,7 @@ func (c *checker) helpDialog() {
 	sorted := c.eval(first)
 	c.jsClick("#mk-help .syntax-sort")
 	c.expect("the field sort goes A to Z and back",
-		before == "name" && sorted == "ability" && c.eval(first) == "name",
+		before == "set" && sorted == "ability" && c.eval(first) == "set",
 		before+" "+sorted+" "+c.eval(first))
 
 	// A row term is a link to its search, and an order icon shows.

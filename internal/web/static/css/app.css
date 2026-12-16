@@ -403,9 +403,12 @@ main {
   }
 }
 
-/* Tap targets: each query link of a row is 24px tall (WCAG 2.5.8). */
-.syntax td:first-child > a {
-  display: inline-block;
+/* Tap targets: each query link of a row is 24px tall (WCAG 2.5.8). Each
+   query of a row or a field is on its own line. */
+.syntax td:first-child > a,
+.syntax-fields td:nth-child(3) > a {
+  display: block;
+  width: fit-content;
   min-height: 24px;
   line-height: 24px;
 }
@@ -428,9 +431,10 @@ main {
     padding-bottom: 0;
   }
 
+  /* Fixed widths line up the columns of the rows, which are each a grid. */
   .syntax-fields tr {
     display: grid;
-    grid-template-columns: auto auto 1fr;
+    grid-template-columns: 7.5rem 4rem minmax(0, 1fr);
   }
 
   .syntax-fields th:last-child {

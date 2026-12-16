@@ -993,7 +993,7 @@ func (c *checker) errorFloats() {
 		)
 	}
 	before := pos()
-	c.typeQuery("enhance:")
+	c.typeQuery("enhance:zzz")
 	c.wait(600 * time.Millisecond)
 	msg := c.eval(`document.getElementById('qerror')?.innerText.trim() || ''`)
 	after := pos()

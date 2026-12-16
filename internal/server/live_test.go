@@ -38,7 +38,7 @@ func TestLiveOperations(t *testing.T) {
 		},
 		{
 			name: "typing a bad term only shows the error line", target: "/results?op=type",
-			q:    "h:",
+			q:    "h:zzz",
 			want: []string{`id="qerror"`},
 			not:  []string{`id="results"`},
 		},
@@ -63,7 +63,7 @@ func TestLiveOperations(t *testing.T) {
 		},
 		{
 			name: "enter keeps a bad query as typed", target: "/results?op=commit",
-			q:    "h:",
+			q:    "h:zzz",
 			want: []string{`id="qerror"`},
 			not:  []string{"datastar-patch-signals"},
 		},

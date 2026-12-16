@@ -104,10 +104,7 @@ templ SyntaxContent() {
 // search, or a sidebar order icon with its optional label.
 templ syntaxTerm(r searchdoc.Row) {
 	if r.Query() {
-		for i, q := range r.Queries() {
-			if i > 0 {
-				{ ", " }
-			}
+		for _, q := range r.Queries() {
 			<a rel="nofollow" href={ templ.SafeURL(SearchURL(q)) }><code>{ q }</code></a>
 		}
 	} else {

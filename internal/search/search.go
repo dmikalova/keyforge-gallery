@@ -119,9 +119,9 @@ func New(ds *card.Dataset) (*Engine, error) {
 	}
 
 	flags := e.flags(cards)
-	// is:note is an old spelling of notes:, so the flag facet leaves it out.
+	// The hidden flags are old spellings, so the flag facet leaves them out.
 	e.flagTests = slices.DeleteFunc(slices.Clone(flags),
-		func(f query.Flag[*Entry]) bool { return f.Name == FlagNote })
+		func(f query.Flag[*Entry]) bool { return slices.Contains(hiddenFlags, f.Name) })
 
 	reg, err := query.NewRegistry(e.fields(cards), flags)
 	if err != nil {
@@ -231,6 +231,10 @@ func renameOld(n query.Node) {
 		if n.Field == query.FlagField && n.Value.Text == FlagNote {
 			n.Field, n.Value = FieldNotes, query.Value{}
 		}
+
+		if n.Field == query.FlagField && n.Value.Text == FlagChanged {
+			n.Value.Text = FlagErrata
+		}
 	}
 }
 
@@ -297,36 +301,19 @@ func (e *Engine) shown(c *card.Card, show []func(*Entry) bool, mode string, pref
 	// print:newest and print:oldest show one printing of every printing of
 	// the card, so an older set in the filter still shows the newest image.
 	if (mode == PrintNewest || mode == PrintOldest) && len(all) > 0 {
-		pick := all[0]
-		for _, p := range all[1:] {
-			a, b := e.setIndex(p.Printings[0].Set), e.setIndex(pick.Printings[0].Set)
-			if mode == PrintNewest && a > b || mode == PrintOldest && a < b ||
-				a == b && e.preferred(c, p.Printings[0], pick.Printings[0], prefer) {
-				pick = p
-			}
-		}
-
-		return []Item{e.item(c, pick.Printings[0])}
+		return []Item{e.endPrint(c, all, mode, prefer)}
 	}
 
 	prints := mode == PrintAll
+	picked := candidates(all, show)
 
-	var picked []*Entry
-
-	for _, test := range show {
-		for _, p := range all {
-			if test(p) {
-				picked = append(picked, p)
-			}
+	if mode == PrintNew {
+		picked = slices.DeleteFunc(picked, func(p *Entry) bool {
+			return p.Printings[0].Set != p.FirstSet
+		})
+		if len(picked) == 0 {
+			return nil
 		}
-
-		if len(picked) > 0 {
-			break
-		}
-	}
-
-	if len(picked) == 0 {
-		picked = all
 	}
 
 	if prints {
@@ -346,6 +333,41 @@ func (e *Engine) shown(c *card.Card, show []func(*Entry) bool, mode string, pref
 	}
 
 	return []Item{e.item(c, best.Printings[0])}
+}
+
+// endPrint returns the newest or the oldest printing of the card, by the
+// print mode.
+func (e *Engine) endPrint(c *card.Card, all []*Entry, mode string, prefer Prefer) Item {
+	pick := all[0]
+	for _, p := range all[1:] {
+		a, b := e.setIndex(p.Printings[0].Set), e.setIndex(pick.Printings[0].Set)
+		if mode == PrintNewest && a > b || mode == PrintOldest && a < b ||
+			a == b && e.preferred(c, p.Printings[0], pick.Printings[0], prefer) {
+			pick = p
+		}
+	}
+
+	return e.item(c, pick.Printings[0])
+}
+
+// candidates returns the printings that the first test of show selects
+// that selects any, or every printing.
+func candidates(all []*Entry, show []func(*Entry) bool) []*Entry {
+	for _, test := range show {
+		var picked []*Entry
+
+		for _, p := range all {
+			if test(p) {
+				picked = append(picked, p)
+			}
+		}
+
+		if len(picked) > 0 {
+			return picked
+		}
+	}
+
+	return all
 }
 
 func (e *Engine) item(c *card.Card, p *card.Printing) Item {

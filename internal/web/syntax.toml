@@ -23,7 +23,7 @@ clicking on attributes in the side panel or card view.
 
 [[section]]
 title = "Quick Examples"
-columns = ["Example", "Explanation"]
+columns = ["Example", "Notes"]
 
 [[section.row]]
 term = "troll"
@@ -31,15 +31,11 @@ text = "A fuzzy search across the card name and text."
 
 [[section.row]]
 term = '"steal 2 amber"'
-text = "An exact search."
+text = "Use quotes for an exact search."
 
 [[section.row]]
 term = "name:\"scrivener favian\""
-text = "Search the card name for an exact match."
-
-[[section.row]]
-term = "set:\"Age of Ascension\""
-text = "Search for cards in the specified set."
+text = "Search for cards with the specified name."
 
 [[section.row]]
 term = "set:aoa"
@@ -51,73 +47,161 @@ text = "Search for cards of the specified type."
 
 [[section.row]]
 term = "set:toc and type:upgrade"
-text = "Search for upgrades in Tokens of Change."
+text = "Use `and` to search for cards that match both criteria."
 
 [[section.row]]
 term = "set:as or set:gr"
-text = "Search for cards in either Æmber Skies or Grim Reminders."
+text = "Use `or` to search for cards that match at least one of the criteria."
 
 [[section.row]]
-term = "not rarity:common"
-text = "Search for cards that are not of the specified rarity."
+term = "-rarity:common"
+text = "Use `-` to exclude cards that match the specified criteria."
 
 [[section.row]]
 term = "(set:dt or set:cc) t:creature"
-text = """
-Group terms together with parentheses: the creatures of Dark Tidings or
-Crucible Clash. Without them, `and` comes before `or`.
-"""
+text = "Use parentheses to group terms together."
 
 [[section.row]]
 term = "h:ek r:r t:act"
-text = """
-It is not necessary to write the full value. The start is enough when the term
-is unique and will automatically be expanded.
-"""
+text = "The start of search terms is enough and will be expanded."
 
 [[section]]
 title = "Fields"
+text = """
+Fields allow you to search for cards based on specific attributes.
+
+A field with `:` and no value matches the cards with any value: [`enhance:`]
+finds every card with an enhance icon. A `:` before a comparison is dropped:
+`a:>=2` is [`a>=2`].
+"""
 fields = true
+
+# The field table. examples are links to their search.
+
+[[field]]
+name = "set"
+alias = "s"
+examples = ["s:mm", "set:\"Mass Mutation\""]
+notes = "Matches on set code or name."
+
+[[field]]
+name = "house"
+alias = "h"
+examples = ["h:staralliance"]
+notes = "Matches on house name."
+
+[[field]]
+name = "name"
+alias = "n"
+examples = ["n:anthony"]
+notes = "Matches on card name, ignoring punctuation."
+
+[[field]]
+name = "power"
+alias = "p"
+examples = ["p:8", "p>=5"]
+notes = "Matches on printed power."
+
+[[field]]
+name = "armor"
+alias = "ar"
+examples = ["ar:6", "ar>=1"]
+notes = "Matches on printed armor."
+
+[[field]]
+name = "type"
+alias = "t"
+examples = ["t:artifact"]
+notes = "Matches on card type."
+
+[[field]]
+name = "trait"
+alias = "tr"
+examples = ["tr:giant"]
+notes = "Matches on card trait."
+
+[[field]]
+name = "keyword"
+alias = "k"
+examples = ["k:taunt", "k:assault>=2"]
+notes = "Matches on a keyword, with an optional number."
+
+[[field]]
+name = "text"
+alias = "x"
+examples = ['x:"steal 2"']
+notes = "Matches on the card text."
+
+[[field]]
+name = "ability"
+alias = "ab"
+examples = ["ab:reap", "ab:fight,reap"]
+notes = "Matches on ability trigger."
+
+[[field]]
+name = "amber"
+alias = "a"
+examples = ["a:4", "a>=2", "amber:"]
+notes = "Matches on printed bonus Æmber. `amber:` alone matches more than 0."
+
+[[field]]
+name = "enhance"
+alias = "en"
+examples = ["enhance:draw", "en:draw and en:discard>1", "enhance:"]
+notes = "Matches on enhance icons. `enhance:` alone matches any icon."
+
+[[field]]
+name = "rarity"
+alias = "r"
+examples = ["r:rare"]
+notes = "Matches on card rarity."
+
+[[field]]
+name = "flavor"
+alias = "fl"
+examples = ["fl:\"Do you want imps?\""]
+notes = "Matches on flavor text."
+
+[[field]]
+name = "number"
+alias = "#"
+examples = ["#001"]
+notes = "Matches on card number."
+
+[[field]]
+name = "artist"
+alias = "art"
+examples = ["art:fabio"]
+notes = "Matches on the artist of a printing."
+
+[[field]]
+name = "group"
+alias = "g"
+examples = ["g:anomaly"]
+notes = "Matches on the group of a card without a house."
+
+[[field]]
+name = "notes"
+alias = "no"
+examples = ["notes:maverick"]
+notes = "Matches on deck generation notes."
+
+[[field]]
+name = "packet"
+alias = "pa"
+examples = ["packet:bot-team"]
+notes = "Matches on the Menagerie packet."
+
+[[field]]
+name = "language"
+alias = "lang"
+examples = ["lang:es"]
+notes = "Set the display language of cards, if available."
 
 [[section]]
 title = "Flags"
-text = "`is:` selects the cards with a flag."
-columns = ["Flag", "Meaning"]
-
-[[section.row]]
-term = "is:anomaly"
-text = "A card with an anomaly printing."
-
-[[section.row]]
-term = "is:reprint"
-text = "A card in more than one set."
-
-[[section.row]]
-term = "is:changed"
-text = "A printing with other card text than the newest printing."
-
-[[section.row]]
-term = "is:mverror"
-text = """
-A printing with a Master Vault data error, for example a blank art box or the
-wrong art.
-"""
-
-[[section.row]]
-term = "is:houseless"
-text = "A card without a house."
-
-[[section.row]]
-term = "is:skybeast"
-text = "A card of a houseless kind. The other kinds, such as `is:revenant`, work the same."
-
-[[section.row]]
-term = "is:reference"
-text = "A reference card, such as a rules card."
-
-[[section.row]]
-term = "is:tokencreature"
-text = "A token creature."
+text = "Flags are used to filter on specific card attributes."
+columns = ["Flag", "Notes"]
 
 [[section.row]]
 term = "is:gigantic"
@@ -128,16 +212,68 @@ term = "is:eviltwin"
 text = "An evil twin card."
 
 [[section.row]]
-term = "is:note"
-text = "A card with a note about its decks."
+term = "is:houseless"
+text = "A card without a default house."
+
+[[section.row]]
+term = "is:anomaly"
+text = "A card with an anomaly printing."
+
+[[section.row]]
+term = "is:revenant"
+text = "A Revenant card."
+
+[[section.row]]
+term = "is:skybeast"
+text = "A Skybeast card."
+
+[[section.row]]
+term = "is:mercenary"
+text = "A Mercenary card."
+
+[[section.row]]
+term = "is:thetide"
+text = "A tide card."
+
+[[section.row]]
+term = "is:tokencreature"
+text = "A token creature."
+
+[[section.row]]
+term = "is:prophecy"
+text = "A prophecy card."
+
+[[section.row]]
+term = "is:archonpower"
+text = "An Archon Power card."
+
+[[section.row]]
+term = "is:reprint"
+text = "A card in more than one set."
+
+[[section.row]]
+term = "is:errata"
+text = "A card that has errata or a change in its text."
 
 [[section.row]]
 term = "is:packet"
 text = "A card of a Menagerie packet."
 
 [[section.row]]
-term = "is:mv"
+term = "is:mv, -is:mv"
 text = "A Master Vault card: no Community card and no Vault Assault card."
+
+[[section.row]]
+term = "is:mverror"
+text = "A printing with a Master Vault data error."
+
+[[section.row]]
+term = "is:copies2"
+text = "A card that is always in a deck 2 or more times."
+
+[[section.row]]
+term = "is:copies3"
+text = "A card that is always in a deck 3 or more times."
 
 [[section]]
 title = "Directives"
@@ -145,7 +281,7 @@ text = """
 A directive changes the order or the number of the results. It selects no
 cards.
 """
-columns = ["Directive", "Meaning"]
+columns = ["Directive", "Notes"]
 # A directive selects no cards, so it is no hint.
 nohints = true
 
@@ -201,6 +337,10 @@ term = "print:oldest"
 text = "Show the oldest printing of each card."
 
 [[section.row]]
+term = "set:gr print:new"
+text = "Show only the cards whose first printing matches: the cards that are new in the set."
+
+[[section.row]]
 term = "sort:random limit:10"
 text = """
 Show the first 10 results after the sort. The count then shows 10 of the total,
@@ -236,141 +376,3 @@ text = "The most cards first."
 [[section.row]]
 icon = "rcount"
 text = "The fewest cards first."
-
-# The field table. examples are links to their search.
-
-[[field]]
-name = "name"
-alias = "n"
-examples = ["n:anthony"]
-notes = "Part of the name. Spaces and punctuation do not matter. Also matches the aliases."
-
-[[field]]
-name = "text"
-alias = "x"
-examples = ['x:"steal 2"']
-notes = "The card text."
-
-[[field]]
-name = "flavor"
-alias = "fl"
-examples = ["fl:smash"]
-notes = "The flavor text."
-
-[[field]]
-name = "house"
-alias = "h"
-examples = ["h:staralliance"]
-notes = "`h:none` gives the cards without a house."
-
-[[field]]
-name = "group"
-alias = "g"
-examples = ["g:anomaly"]
-notes = """
-The group of a card without a house: anomaly, a houseless kind such as
-skybeast, archonpower, prophecy, thetide, vaultassault, community, or
-reference.
-"""
-
-[[field]]
-name = "set"
-alias = "s"
-examples = ["s:gr"]
-notes = "The set code, slug, or name."
-
-[[field]]
-name = "first"
-examples = ["first:gr"]
-notes = "The set of the card's first printing: the cards that are new in the set."
-
-[[field]]
-name = "type"
-alias = "t"
-examples = ["t:artifact"]
-
-[[field]]
-name = "rarity"
-alias = "r"
-examples = ["r:rare"]
-
-[[field]]
-name = "keyword"
-alias = "k"
-examples = ["k:assault>=2"]
-notes = "A keyword, with an optional number."
-
-[[field]]
-name = "ability"
-alias = "ab"
-examples = ["ab:reap,fight"]
-notes = """
-An ability trigger: play, reap, fight, action, omni, destroyed, beforefight,
-leavesplay, scrap. After Fight counts as fight, and After Reap as reap.
-"""
-
-[[field]]
-name = "trait"
-alias = "tr"
-examples = ["tr:giant"]
-
-[[field]]
-name = "packet"
-examples = ["packet:bot-team"]
-notes = """
-A Menagerie packet: the cards of its rules. Case, spaces, and punctuation do
-not matter: `packet:"Bot Team"` is the same. `is:packet` gives the cards of any
-packet.
-"""
-
-[[field]]
-name = "number"
-alias = "#"
-examples = ["#001"]
-notes = "The collector number. `#S01` works too."
-
-[[field]]
-name = "power"
-alias = "p"
-examples = ["p:x"]
-notes = "`p:x` gives the cards with X power."
-
-[[field]]
-name = "armor"
-alias = "ar"
-examples = ["ar>=1"]
-
-[[field]]
-name = "amber"
-alias = "a"
-examples = ["a>=2"]
-notes = "The bonus æmber. `aember` works too."
-
-[[field]]
-name = "enhance"
-alias = "en"
-examples = ["en:capture>=1"]
-notes = "The Enhance icons, in total or by icon: amber, capture, damage, draw, discard, power, or a house."
-
-[[field]]
-name = "notes"
-examples = ["notes:maverick"]
-notes = "The notes of a card about its decks. `notes:` without a text gives the cards with a note. The old spellings `note:` and `is:note` still work."
-
-[[field]]
-name = "artist"
-alias = "art"
-examples = ["art:fabio"]
-notes = """
-The artist of a printing. Accents do not matter: `art:fabio` finds Fábio Perez.
-`artist:none` gives the printings without an artist.
-"""
-
-[[field]]
-name = "language"
-alias = "lang"
-examples = ["lang:ru"]
-notes = """
-The languages of a printing on Master Vault: a translated title, text or image.
-`lang:ru` gives the cards with a Russian image, also without Russian text.
-"""

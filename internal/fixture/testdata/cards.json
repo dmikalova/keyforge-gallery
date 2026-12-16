@@ -271,7 +271,9 @@
       "assault": 1
     },
     "flags": [
-      "tokencreature"
+      "tokencreature",
+      "copies2",
+      "copies3"
     ],
     "printings": [
       {

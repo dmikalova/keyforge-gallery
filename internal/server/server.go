@@ -149,6 +149,7 @@ func (s *Server) Handler() http.Handler {
 	})
 	mux.HandleFunc("GET /api/cards", s.export)
 	mux.HandleFunc("GET /api/complete", s.complete)
+	mux.HandleFunc("GET "+search.NamesPath, s.completeNames)
 	if s.feedback.Enabled() {
 		mux.Handle("POST /api/feedback", s.feedback)
 	} else {
@@ -522,6 +523,14 @@ func (s *Server) complete(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
 	_ = json.NewEncoder(w).Encode(s.src.Engine().Completions())
+}
+
+// completeNames writes the card name completions, which are too many for
+// the page.
+func (s *Server) completeNames(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_ = json.NewEncoder(w).Encode(s.src.Engine().NameValues())
 }
 
 // export writes the results as JSON, with absolute image URLs.

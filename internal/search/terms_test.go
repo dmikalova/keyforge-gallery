@@ -33,7 +33,7 @@ func TestTerms(t *testing.T) {
 			t.Errorf("Terms(%q) = %q, want %q", c.q, got, c.want)
 		}
 	}
-	if _, err := e.Terms("h:"); err == nil {
+	if _, err := e.Terms("h:zzz"); err == nil {
 		t.Error("Terms of a bad query has no error")
 	}
 }
@@ -45,7 +45,7 @@ func TestToggle(t *testing.T) {
 		{"h:dis p>=3", "h:dis", "power>=3"},
 		{"house:dis", "h:dis", ""},
 		{"p>=3", "h:dis", "power>=3 and house:dis"},
-		{"h:", "h:dis", "h: h:dis"},
+		{"h:zzz", "h:dis", "h:zzz h:dis"},
 		{"is:skybeast", "is:skybeast", ""},
 		{"is:houseless", "is:houseless", ""},
 		{"is:gigantic", "is:gigantic", ""},

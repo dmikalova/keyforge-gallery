@@ -425,6 +425,39 @@
     ac = empty;
   };
 
+  // maxItems is the most values in the list, for a field with many values
+  // such as the card names.
+  const maxItems = 50;
+
+  // valueItem is a value in the list: its name first ("Star Alliance"),
+  // then the text that the query takes ("staralliance").
+  const valueItem = (f, v, insert) => {
+    const name = f.labels && f.labels[v];
+    return {
+      text: name || v,
+      insert,
+      note: name && fold(name) !== fold(v) ? v : "",
+      icon: f.icons && f.icons[v],
+    };
+  };
+
+  // loadRemote fetches the values of a field that the page does not hold,
+  // such as the card names, once, and then suggests again.
+  const loadRemote = (f) => {
+    if (f.loading) return;
+    f.loading = true;
+    fetch(f.remote)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        f.values = d.values || [];
+        f.labels = d.labels || {};
+        suggest();
+      })
+      .catch(() => {
+        f.loading = false;
+      });
+  };
+
   // label is the text of a field in the list: "house:" or "is:".
   const label = (f) => `${f.name}:`;
 
@@ -501,18 +534,17 @@
         const base = w.slice(0, op.index);
         // A keyed field (enhance) also offers its keys after the
         // comparisons: enhance:capture, enhance:dis.
-        const keys = (f.values || []).map((v) => ({
-          text: v,
-          insert: base + ":" + v,
-          note: (f.labels && f.labels[v]) || "",
-          icon: f.icons && f.icons[v],
-        }));
+        const keys = (f.values || []).map((v) => valueItem(f, v, base + ":" + v));
         ac = { items: numItems(base, base + ":").concat(keys), at: -1, start: start + neg, end };
         return render();
       }
       if (f && op[0] === ":" && rest && (f.numkeys || []).includes(norm(rest))) {
         ac = { items: numItems(w, w + ":"), at: -1, start: start + neg, end };
         return render();
+      }
+      if (f && f.remote && !f.values) {
+        loadRemote(f);
+        return closeAC();
       }
       if (!f || !f.values) return closeAC();
       let vs = op.index + op[0].length;
@@ -532,7 +564,8 @@
       items = starts
         .concat(has)
         .filter((v) => fold(v) !== p)
-        .map((v) => ({ text: v, insert: v, note: label(v), icon: f.icons && f.icons[v] }));
+        .slice(0, maxItems)
+        .map((v) => valueItem(f, v, v));
       from = start + neg + vs;
     } else {
       const p = w.toLowerCase();

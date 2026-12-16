@@ -387,16 +387,16 @@ func TestRepeatedDirectivesMerge(t *testing.T) {
 	}
 }
 
-// TestLanguageCompletion checks that the bar offers the language names
-// only, without the tags and without labels.
+// TestLanguageCompletion checks that the bar offers the language tags, with
+// the names as labels.
 func TestLanguageCompletion(t *testing.T) {
 	for _, f := range engine(t).Completions().Fields {
 		if f.Name != FieldLanguage {
 			continue
 		}
 
-		if !slices.Contains(f.Values, "russian") || slices.Contains(f.Values, "ru") ||
-			len(f.Labels) > 0 {
+		if !slices.Contains(f.Values, "ru") || slices.Contains(f.Values, "russian") ||
+			f.Labels["ru"] != "Russian" || f.Values[0] != "en" {
 			t.Errorf("language values %v, labels %v", f.Values, f.Labels)
 		}
 

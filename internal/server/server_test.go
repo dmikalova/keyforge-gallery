@@ -447,6 +447,13 @@ func TestSyntaxCoversTheLanguage(t *testing.T) {
 		}
 	}
 
+	// The fixture lacks some flags of the real data, such as copies2.
+	for _, v := range search.OfferedFlags() {
+		if !strings.Contains(flags, "is:"+v+" ") {
+			t.Errorf("the Flags table has no row for is:%s", v)
+		}
+	}
+
 	if bad := web.SyntaxIcons(); len(bad) > 0 {
 		t.Errorf("unknown icons %q", bad)
 	}

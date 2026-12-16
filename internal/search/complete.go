@@ -1,6 +1,7 @@
 package search
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -33,7 +34,13 @@ type CompleteField struct {
 	// Icons are the icons to show next to values, by value: the house and
 	// the enhance icons. The page fills them (web.CompleteJSON).
 	Icons map[string]CompleteIcon `json:"icons,omitempty"`
+	// Remote is the path of the values of a field with too many values for
+	// the page, such as the card names. The bar fetches it once.
+	Remote string `json:"remote,omitempty"`
 }
+
+// NamesPath is the path of the card name completions (Engine.NameValues).
+const NamesPath = "/api/complete/name"
 
 // Completions are the field names and the values that the search bar
 // completes in the browser. They come from the dataset, so a new house or
@@ -78,7 +85,18 @@ func (e *Engine) Completions() Completions {
 		case f.Name == "set" || f.Name == "first":
 			cf.Values, cf.Labels, cf.List = e.setValues()
 		case f.Name == FieldLanguage:
-			cf.Values, cf.List = languageValuesNamed(), true
+			cf.Values, cf.Labels, cf.List = languageTags(), languageNames, true
+		case f.Name == "name":
+			cf.Remote = NamesPath
+		case f.Name == FieldNotes:
+			cf.Values, cf.Labels = e.noteValues()
+		case f.Name == "ability":
+			cf.Values, cf.Labels = e.abilityValues()
+			cf.List = true
+		case f.Name == "house":
+			cf.Values, cf.Labels = e.enumValues(f)
+			cf.List = true
+			e.sortHouses(cf.Values, cf.Labels)
 		case f.Kind == query.KindEnum || f.Kind == query.KindFlag || f.Kind == query.KindKeyed:
 			cf.Values, cf.Labels = e.enumValues(f)
 			cf.List = true
@@ -167,6 +185,14 @@ func (e *Engine) valueLabel(field, v string) string {
 		return e.labels.Enhance(v)
 	}
 
+	if field == query.FlagField {
+		return e.labels.Flag(v)
+	}
+
+	if field == FieldGroup {
+		return e.labels.Group(v)
+	}
+
 	return v
 }
 
@@ -218,17 +244,163 @@ func (e *Engine) setValues() ([]string, map[string]string, bool) {
 	return values, labels, true
 }
 
-// languageValuesNamed returns the English language names (lang:russian). The
-// tags (lang:ru) still work, but the bar does not offer them.
-func languageValuesNamed() []string {
-	names := languageList()
-	values := make([]string, 0, len(names))
-
-	for _, n := range names {
-		values = append(values, query.Normalize(n))
+// languageTags returns the language tags (lang:es), English first, then
+// A to Z by the English name. The bar shows the name next to the tag.
+func languageTags() []string {
+	tags := make([]string, 0, len(languageNames))
+	for t := range languageNames {
+		if t != "en" {
+			tags = append(tags, t)
+		}
 	}
 
-	return values
+	slices.SortFunc(tags, func(a, b string) int {
+		return strings.Compare(languageNames[a], languageNames[b])
+	})
+
+	return append([]string{"en"}, tags...)
+}
+
+// sortHouses sorts the house values A to Z by their names, with "none"
+// last.
+func (e *Engine) sortHouses(values []string, labels map[string]string) {
+	name := func(v string) string {
+		if l, ok := labels[v]; ok {
+			return query.Fold(l)
+		}
+
+		return v
+	}
+
+	slices.SortFunc(values, func(a, b string) int {
+		return cmp.Or(
+			cmp.Compare(boolInt(a == HouseNone), boolInt(b == HouseNone)),
+			strings.Compare(name(a), name(b)),
+		)
+	})
+}
+
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+
+	return 0
+}
+
+// abilityNames are the names of the ability triggers as cards print them.
+var abilityNames = map[string]string{
+	"play": "Play", "fight": "Fight", "reap": "Reap", "beforefight": "Before Fight",
+	"action": "Action", "omni": "Omni", "destroyed": "Destroyed", "leavesplay": "Leaves Play",
+	"scrap": "Scrap", "fate": "Fate",
+}
+
+// minCombo is the fewest cards with a set of triggers for the bar to offer
+// the set.
+const minCombo = 3
+
+// abilityValues returns the ability triggers, then the sets of triggers
+// that cards have, the most cards first: "play ab:fight ab:reap" is
+// "Play/Fight/Reap". A comma list is one of the values, so a set of
+// triggers is a term for each.
+func (e *Engine) abilityValues() ([]string, map[string]string) {
+	values := slices.Clone(derive.Abilities)
+	labels := map[string]string{}
+
+	for _, a := range values {
+		labels[a] = abilityNames[a]
+	}
+
+	counts := map[string]int{}
+
+	for _, en := range e.cards {
+		if len(en.Card.Abilities) > 1 {
+			counts[strings.Join(en.Card.Abilities, ",")]++
+		}
+	}
+
+	var combos []string
+
+	for k, n := range counts {
+		if n >= minCombo {
+			combos = append(combos, k)
+		}
+	}
+
+	slices.SortFunc(combos, func(a, b string) int {
+		return cmp.Or(counts[b]-counts[a], strings.Compare(a, b))
+	})
+
+	for _, k := range combos {
+		parts := strings.Split(k, ",")
+
+		var name strings.Builder
+
+		for i, p := range parts {
+			if i > 0 {
+				name.WriteByte('/')
+			}
+
+			name.WriteString(abilityNames[p])
+		}
+
+		v := strings.Join(parts, " ab:")
+		values = append(values, v)
+		labels[v] = name.String()
+	}
+
+	return values, labels
+}
+
+// noteValues returns the note texts in quotes, A to Z.
+func (e *Engine) noteValues() ([]string, map[string]string) {
+	var texts []string
+
+	for _, en := range e.cards {
+		for _, n := range en.Card.Notes {
+			texts = appendNew(texts, n.Text)
+		}
+	}
+
+	slices.Sort(texts)
+
+	values := make([]string, len(texts))
+	labels := map[string]string{}
+
+	for i, t := range texts {
+		values[i] = `"` + strings.ReplaceAll(t, `"`, "") + `"`
+		labels[values[i]] = t
+	}
+
+	return values, labels
+}
+
+// NameValues returns the card names for the search bar: a name with a
+// space in quotes, and the names A to Z.
+func (e *Engine) NameValues() CompleteField {
+	var names []string
+
+	for _, en := range e.cards {
+		names = appendNew(names, en.Card.Title)
+	}
+
+	slices.SortFunc(names, func(a, b string) int {
+		return strings.Compare(query.Fold(a), query.Fold(b))
+	})
+
+	f := CompleteField{Name: "name", Labels: map[string]string{}}
+
+	for _, n := range names {
+		v := query.Normalize(n)
+		if strings.ContainsAny(n, " ") {
+			v = `"` + strings.ReplaceAll(n, `"`, "") + `"`
+		}
+
+		f.Values = append(f.Values, v)
+		f.Labels[v] = n
+	}
+
+	return f
 }
 
 // enumValues returns the values of a field and the labels that differ from
@@ -246,7 +418,7 @@ func (e *Engine) enumValues(f query.FieldInfo) ([]string, map[string]string) {
 			continue
 		}
 
-		if f.Name == query.FlagField && n == FlagNote {
+		if f.Name == query.FlagField && slices.Contains(hiddenFlags, n) {
 			continue
 		}
 

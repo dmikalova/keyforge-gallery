@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/rulingsfeed"
 	"github.com/dmikalova/keyforge-ui/cardview"
 
@@ -756,6 +757,10 @@ func CardURL(id string) string {
 // and the enhance icons of the values.
 func CompleteJSON(c search.Completions) string {
 	for i, f := range c.Fields {
+		if f.Name == query.FlagField {
+			c.Fields[i].Values = flagOrder(f.Values)
+		}
+
 		icon := map[string]func(string) Icon{
 			"house":   func(v string) Icon { return HouseIcon(v, "") },
 			"enhance": func(v string) Icon { return EnhanceIcon(v, "") },
@@ -779,6 +784,27 @@ func CompleteJSON(c search.Completions) string {
 	}
 
 	return string(b)
+}
+
+// flagOrder sorts the flags in the order of the Flags table of the syntax
+// page. A flag without a row is last.
+func flagOrder(values []string) []string {
+	rows := SyntaxRows("Flags")
+	at := func(v string) int {
+		i := slices.IndexFunc(rows, func(r string) bool {
+			return slices.Contains(strings.Split(r, ", "), "is:"+v)
+		})
+		if i < 0 {
+			return len(rows)
+		}
+
+		return i
+	}
+
+	out := slices.Clone(values)
+	slices.SortStableFunc(out, func(a, b string) int { return at(a) - at(b) })
+
+	return out
 }
 
 // flavorLines splits flavor text into lines, with the names of other cards
