@@ -292,8 +292,8 @@ func TestLimit(t *testing.T) {
 		t.Error("slice:3 has no error: limit has no alias")
 	}
 
-	if p := mustSearch(t, e, "unique:prints limit:5"); len(p.Items) != 5 {
-		t.Errorf("unique:prints limit:5 = %d", len(p.Items))
+	if p := mustSearch(t, e, "print:all limit:5"); len(p.Items) != 5 {
+		t.Errorf("print:all limit:5 = %d", len(p.Items))
 	}
 
 	if r := mustSearch(
@@ -344,7 +344,7 @@ func TestFacetAudit(t *testing.T) {
 	for _, q := range []string{
 		"", "type:prophecy", "h:redemption", "s:wc", "is:anomaly", "en:2", "a:1",
 		"is:eviltwin", "k:assault", "-h:dis", "-h:brobnar,logos t:creature",
-		"sort:random seed:3 limit:10", "unique:prints", "art:none", "h:none",
+		"sort:random seed:3 limit:10", "print:all", "art:none", "h:none",
 		"p>=3", "is:reprint -s:cota",
 	} {
 		res, err := e.Search(q)

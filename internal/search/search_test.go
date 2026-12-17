@@ -134,7 +134,7 @@ func TestDefaultPrintingIsTheNewestSet(t *testing.T) {
 }
 
 func TestUniquePrints(t *testing.T) {
-	r, err := engine(t).Search("n=troll unique:prints")
+	r, err := engine(t).Search("n=troll print:all")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -316,7 +316,7 @@ func TestShownPrintingFollowsThePrintingTerms(t *testing.T) {
 		}
 	}
 
-	r, err := e.Search("n=troll s:cota unique:prints")
+	r, err := e.Search("n=troll s:cota print:all")
 	if err != nil {
 		t.Fatal(err)
 	}

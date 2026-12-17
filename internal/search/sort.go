@@ -303,8 +303,6 @@ func foldOld(q *query.Query) {
 			seed, hasSd = d.Value, true
 
 			continue
-		case DirUnique:
-			d = query.Directive{Name: DirPrint, Value: PrintAll, Pos: d.Pos}
 		}
 
 		if d.Name == DirPrint {

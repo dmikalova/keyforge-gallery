@@ -14,7 +14,7 @@ import (
 // the fields of a printing variant, and the flags of the gallery catalog.
 // A deck card object has one printing and no packet, so card() lacks them.
 var galleryOnly = regexp.MustCompile(
-	`\b(sort|print|order|unique|seed|limit|language|lang|notes?|packet):` +
+	`\b(sort|print|order|seed|limit|language|lang|notes?|packet):` +
 		`|\bis:(mv|packet|note|copies\d|community|vaultassault)\b`,
 )
 

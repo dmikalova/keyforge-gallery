@@ -77,9 +77,6 @@ func TestSortListIsCanonical(t *testing.T) {
 		"sort:power order:desc":       "sort:-power",
 		"sort:-power,name order:desc": "sort:power,-name",
 		"t:creature order:desc":       "type:creature order:desc",
-		"unique:prints":               "print:all",
-		"unique:prints print:newest":  "print:newest",
-		"print:newest unique:prints":  "print:all",
 		"sort:house,type,power,name":  "sort:house,type,power,name",
 		"sort:aember,name":            "sort:amber,name",
 	}
@@ -364,10 +361,10 @@ func TestRepeatedDirectivesMerge(t *testing.T) {
 	e := engine(t)
 
 	for in, want := range map[string]string{
-		"sort:power sort:rarity":              "sort:power,rarity",
-		"sort:power,name sort:-power":         "sort:-power,name",
-		"order:desc order:asc sort:name":      "sort:name",
-		"h:dis sort:set unique:prints sort:x": "",
+		"sort:power sort:rarity":          "sort:power,rarity",
+		"sort:power,name sort:-power":     "sort:-power,name",
+		"order:desc order:asc sort:name":  "sort:name",
+		"h:dis sort:set print:all sort:x": "",
 	} {
 		terms, err := e.Terms(in)
 		if want == "" {

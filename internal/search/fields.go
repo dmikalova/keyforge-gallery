@@ -85,12 +85,10 @@ const (
 	// DirPrint picks the printings that a result shows (ADR 0015 of
 	// keyforge-data): match (the default), newest, oldest, or all.
 	DirPrint = "print"
-	// DirOrder, DirUnique, and DirSeed are old directives. Engine.Parse
-	// writes them as a minus on the sort keys, print:all, and
-	// sort:random(N).
-	DirOrder  = "order"
-	DirUnique = "unique"
-	DirSeed   = "seed"
+	// DirOrder and DirSeed are old directives. Engine.Parse writes them as
+	// a minus on the sort keys and sort:random(N).
+	DirOrder = "order"
+	DirSeed  = "seed"
 	// DirLimit caps the number of results: sort:random limit:10.
 	DirLimit = "limit"
 )
@@ -256,7 +254,6 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			Values: []string{PrintMatch, PrintNew, PrintNewest, PrintOldest, PrintAll},
 		},
 		{Name: DirOrder, Kind: query.KindDirective, Values: []string{"asc", "desc"}, Hidden: true},
-		{Name: DirUnique, Kind: query.KindDirective, Values: []string{"prints"}, Hidden: true},
 		{Name: DirSeed, Kind: query.KindDirective, Hidden: true},
 		{Name: DirLimit, Kind: query.KindDirective},
 	})
