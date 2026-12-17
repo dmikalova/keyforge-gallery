@@ -210,11 +210,14 @@ func TestArtURL(t *testing.T) {
 func TestTypeRank(t *testing.T) {
 	got := []int{
 		typeRank("action"),
+		typeRank("tide"),
+		typeRank("token creature"),
+		typeRank("prophecy"),
+		typeRank("archon power"),
 		typeRank("boon"),
 		typeRank(TypeCommunity),
-		typeRank("reference"),
 	}
-	if !slices.Equal(got, []int{0, 1, 1, 2}) {
+	if !slices.Equal(got, []int{0, 1, 2, 3, 4, 5, 5}) {
 		t.Errorf("type ranks = %v", got)
 	}
 }

@@ -60,8 +60,12 @@ const (
 )
 
 // hiddenFlags are the old flag spellings that the parser still reads, but
-// that the site does not offer: is:reference is type:reference.
-var hiddenFlags = []string{FlagNote, FlagChanged, FlagReference}
+// that the site does not offer. The reference cards and the token creature
+// are types now: is:prophecy is type:prophecy.
+var hiddenFlags = []string{
+	FlagNote, FlagChanged, FlagReference, FlagTokenCreature,
+	"thetide", "prophecy", "archonpower",
+}
 
 // The directives.
 const (
@@ -123,7 +127,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 
 	for _, c := range cards {
 		houses = appendNew(houses, HouseOf(&c))
-		types = appendNew(types, c.Type)
+		types = appendNew(types, cardquery.TypeOf(&c))
 
 		for _, p := range c.Printings {
 			rarities = appendNew(rarities, p.Rarity)
@@ -202,7 +206,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		},
 		{
 			Name: "type", Alias: "t", Kind: query.KindEnum, Values: types,
-			Strings: func(en *Entry) []string { return []string{en.Card.Type} },
+			Strings: func(en *Entry) []string { return []string{cardquery.TypeOf(en.Card)} },
 		},
 		{
 			// The rarity values are the printed rarities only. An anomaly or a
@@ -273,12 +277,12 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			},
 		},
 		{
-			Name: FieldAmber, Alias: "a", Kind: query.KindNumber,
+			Name: FieldAmber, Alias: "a", Kind: query.KindNumber, AtLeast: true,
 			Numbers: func(en *Entry) []query.Num { return []query.Num{{N: en.Card.Aember}} },
 		},
 		{
 			// Parse renames the old spelling to amber.
-			Name: oldAmber, Kind: query.KindNumber, Hidden: true,
+			Name: oldAmber, Kind: query.KindNumber, Hidden: true, AtLeast: true,
 			Numbers: func(en *Entry) []query.Num { return []query.Num{{N: en.Card.Aember}} },
 		},
 		{

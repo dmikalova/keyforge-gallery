@@ -17,7 +17,7 @@ const (
 
 // houseNoneLabel is the facet label of the cards without a house. It is a
 // choice of this site, not data.
-const houseNoneLabel = "Other"
+const houseNoneLabel = "None"
 
 func (l Labels) get(kind, v string) string {
 	if s, ok := l[kind][v]; ok && s != "" {
@@ -27,7 +27,7 @@ func (l Labels) get(kind, v string) string {
 	return capitalize(v)
 }
 
-// House returns the printed name of a house slug. HouseNone is "Other".
+// House returns the printed name of a house slug. HouseNone is "None".
 func (l Labels) House(slug string) string {
 	if slug == HouseNone {
 		return houseNoneLabel

@@ -10,7 +10,7 @@ func TestLabels(t *testing.T) {
 	l := engine(t).Labels()
 	cases := []struct{ got, want string }{
 		{l.House("staralliance"), "Star Alliance"},
-		{l.House(HouseNone), "Other"},
+		{l.House(HouseNone), "None"},
 		{l.House("newhouse"), "Newhouse"},
 		{l.Type("action"), "Action"},
 		{l.Ability("beforefight"), "Before Fight"},

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/derive"
 	"github.com/dmikalova/keyforge-data/sets"
 )
@@ -137,7 +138,7 @@ func (t *tally) printing(e *Engine, it Item) {
 // item counts the card values of one result.
 func (t *tally) item(it Item) {
 	c := it.Card
-	t.types[c.Type]++
+	t.types[cardquery.TypeOf(c)]++
 
 	for k := range c.Keywords {
 		t.keywords[k]++
@@ -197,8 +198,9 @@ func (e *Engine) count(items []Item, prints bool) Facets {
 		Houses: counts(t.houses, "h", e.labels.House, func(a, b string) int {
 			return cmp.Or(cmp.Compare(bucketRank(a), bucketRank(b)), cmp.Compare(a, b))
 		}),
-		// The four card types come first, then the types of the variant
-		// cards, and Reference last, whatever its count.
+		// The four card types come first, then the tide, the token creature,
+		// the prophecy and the archon power, then the variant card types,
+		// whatever their counts.
 		Types: counts(t.types, "t", e.labels.Type, func(a, b string) int {
 			return cmp.Or(cmp.Compare(typeRank(a), typeRank(b)), cmp.Compare(a, b))
 		}),
@@ -257,8 +259,15 @@ func counts(
 	keys := slices.SortedFunc(maps.Keys(m), order)
 	out := make([]Count, len(keys))
 
+	// A count field reads ":" as "that count or more", so its rows use "="
+	// to select one value.
+	op := ":"
+	if field == "a" {
+		op = "="
+	}
+
 	for i, k := range keys {
-		term := field + ":" + quote(k)
+		term := field + op + quote(k)
 
 		out[i] = Count{Value: k, Label: label(k), N: m[k], Term: term, Field: facetFields[field]}
 	}
@@ -498,16 +507,18 @@ func (f Facets) Zeroed() Facets {
 }
 
 // typeRank puts the Master Vault card types first, then the types of the
-// variant cards, then the reference type.
+// cards outside the 36 cards of a deck in the order of their first set, then
+// the types of the variant cards.
 func typeRank(t string) int {
-	switch {
-	case t == FlagReference:
-		return 2
-	case t == TypeCommunity || slices.Contains(card.VaultAssaultTypes, t):
-		return 1
-	default:
-		return 0
+	if i := slices.Index(cardquery.ExtraTypes, t); i >= 0 {
+		return 1 + i
 	}
+
+	if t == TypeCommunity || slices.Contains(card.VaultAssaultTypes, t) {
+		return 1 + len(cardquery.ExtraTypes)
+	}
+
+	return 0
 }
 
 // printed reports whether a rarity is one that cards print, not a card kind

@@ -342,14 +342,14 @@ func auditEngine(t *testing.T) *Engine {
 func TestFacetAudit(t *testing.T) {
 	e := auditEngine(t)
 	for _, q := range []string{
-		"", "type:reference", "h:redemption", "s:wc", "is:anomaly", "r:anomaly",
+		"", "type:prophecy", "h:redemption", "s:wc", "is:anomaly", "en:2", "a:1",
 		"is:eviltwin", "k:assault", "-h:dis", "-h:brobnar,logos t:creature",
 		"sort:random seed:3 limit:10", "unique:prints", "art:none", "h:none",
 		"p>=3", "is:reprint -s:cota",
 	} {
 		res, err := e.Search(q)
 		if err != nil {
-			// The fixture has no card with this value (type:reference).
+			// The fixture has no card with this value.
 			t.Logf("skip %q: %v", q, err)
 			continue
 		}

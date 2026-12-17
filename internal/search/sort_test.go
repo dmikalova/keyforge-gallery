@@ -15,8 +15,9 @@ func TestAmberIsTheFieldName(t *testing.T) {
 	e := engine(t)
 	for in, want := range map[string]string{
 		"aember>=2":         "amber>=2",
-		"a:1":               "amber:1",
-		"-(aember:0 h:dis)": "-(amber:0 and house:dis)",
+		"a:1":               "amber>=1",
+		"a=1":               "amber=1",
+		"-(aember=0 h:dis)": "-(amber=0 and house:dis)",
 		"en:aember=1":       "enhance:amber=1",
 		"en:amber":          "enhance:amber",
 	} {
@@ -177,9 +178,9 @@ func TestHouseFacetOther(t *testing.T) {
 		t.Fatal("no house facet")
 	}
 
-	// One bucket for every card without a house, named Other, last.
+	// One bucket for every card without a house, named None, last.
 	other := houses[len(houses)-1]
-	if other.Value != HouseNone || other.Label != "Other" || other.Term != "h:none" {
+	if other.Value != HouseNone || other.Label != "None" || other.Term != "h:none" {
 		t.Fatalf("last house bucket = %+v", other)
 	}
 
@@ -195,7 +196,7 @@ func TestHouseFacetOther(t *testing.T) {
 	}
 
 	if len(none.Items) != other.N {
-		t.Errorf("Other counts %d, h:none returns %d", other.N, len(none.Items))
+		t.Errorf("None counts %d, h:none returns %d", other.N, len(none.Items))
 	}
 
 	for _, it := range none.Items {

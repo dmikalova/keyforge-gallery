@@ -220,18 +220,17 @@ func BatchURL(q string, offset, total int) string {
 const facetTop = 12
 
 // sidebarHidden are the facet values that the sidebar leaves out while the
-// query does not use them: the types and the sets of the variant cards. A
-// search still finds them, such as t:boon or s:com25.
+// query does not use them and other values have results too: the types and
+// the sets of the variant cards, and the Darkness house and its set. A
+// search still finds them, such as t:boon, s:com25 or h:darkness.
 var sidebarHidden = map[string][]string{
-	"type": {search.TypeCommunity, "boon", "title"},
-	"set":  {search.SetCommunity2025, search.SetCommunity2026, search.SetVaultAssault},
+	"house": {search.HouseDarkness},
+	"type":  {search.TypeCommunity, "boon", "title"},
+	"set": {
+		search.SetCommunity2025, search.SetCommunity2026, search.SetVaultAssault,
+		search.SetCertainDarkness,
+	},
 }
-
-// sidebarSolo are the facet values that the sidebar leaves out while the
-// query does not use them and other values have results too. The Darkness
-// house has only the Certain Darkness cards, so a row on every page is
-// noise. It shows when the results are all Darkness cards, such as s:cd.
-var sidebarSolo = map[string][]string{"house": {search.HouseDarkness}}
 
 // NewFacets makes the facet groups of a result. Each link toggles its term
 // in the query.
@@ -260,12 +259,8 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 
 		for i, c := range counts {
 			state, without := filters.State(c.Field, c.Value)
-			if state == search.StateNone && slices.Contains(sidebarHidden[field], c.Key) {
-				continue
-			}
-
 			if state == search.StateNone && len(counts) > 1 &&
-				slices.Contains(sidebarSolo[field], c.Key) {
+				slices.Contains(sidebarHidden[field], c.Key) {
 				continue
 			}
 

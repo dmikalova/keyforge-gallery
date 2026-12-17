@@ -72,7 +72,7 @@ columns = ["Example", "Notes"]
 
 [[section.row]]
 term = "power=5, power!=5, power<3, power<=3, power>5, power>=5"
-text = "Compare a number: `=`, `!=`, `<`, `<=`, `>` and `>=`. On a number, `:` is the same as `=`."
+text = "Compare a number: `=`, `!=`, `<`, `<=`, `>` and `>=`. On a stat, such as power, `:` is the same as `=`."
 
 [[section.row]]
 term = "h:dis,mars"
@@ -93,6 +93,10 @@ text = "A minus sign excludes the term."
 [[section.row]]
 term = "amber:, enhance:"
 text = "A field with no value matches each card that has any value for it."
+
+[[section.row]]
+term = "en:2, a:2, k:assault:2"
+text = "On a count, `:` means that many or more: `en:2` is `en>=2`. The counts are enhance icons, bonus Æmber and keyword numbers. Use `=` for an exact count."
 
 [[section.row]]
 term = "k:assault>=2, en:draw=2"
@@ -147,8 +151,8 @@ notes = "Matches on printed armor."
 [[field]]
 name = "type"
 alias = "t"
-examples = ["type:artifact", "t:c"]
-notes = "Matches on card type."
+examples = ["type:artifact", "t:c", "type:prophecy", "t:token"]
+notes = "Matches on card type. After action, artifact, creature and upgrade come the cards outside the 36 cards of a deck: tide, token creature, prophecy and archon power."
 
 [[field]]
 name = "trait"
@@ -177,14 +181,14 @@ notes = "Matches on ability trigger."
 [[field]]
 name = "amber"
 alias = "a"
-examples = ["amber:4", "a>=2", "amber:"]
-notes = "Matches on printed bonus Æmber. `amber:` alone matches more than 0."
+examples = ["amber:2", "a=1", "amber:"]
+notes = "Matches on printed bonus Æmber. `amber:2` matches 2 or more, and `a=1` exactly 1. `amber:` alone matches more than 0."
 
 [[field]]
 name = "enhance"
 alias = "en"
-examples = ["enhance:draw", "en:draw and en:discard>1", "enhance:"]
-notes = "Matches on enhance icons."
+examples = ["enhance:draw", "en:2", "en:draw and en:discard>1", "enhance:"]
+notes = "Matches on enhance icons. `en:2` matches 2 or more icons in all."
 
 [[field]]
 name = "rarity"
@@ -258,22 +262,6 @@ text = "A Skybeast card."
 [[section.row]]
 term = "is:mercenary"
 text = "A Mercenary card."
-
-[[section.row]]
-term = "is:thetide"
-text = "A tide card."
-
-[[section.row]]
-term = "is:tokencreature"
-text = "A token creature."
-
-[[section.row]]
-term = "is:prophecy"
-text = "A prophecy card."
-
-[[section.row]]
-term = "is:archonpower"
-text = "An Archon Power card."
 
 [[section.row]]
 term = "is:reprint"

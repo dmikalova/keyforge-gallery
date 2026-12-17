@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
+	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
 )
@@ -62,7 +63,11 @@ var variantSets = []sets.Set{
 // labels do not have.
 var variantLabels = map[string]map[string]string{
 	labelGroups: {GroupCommunity: "Community", GroupVaultAssault: "Vault Assault"},
-	labelTypes:  {TypeCommunity: "Community", "boon": "Boon", "title": "Title"},
+	labelTypes: {
+		TypeCommunity: "Community", "boon": "Boon", "title": "Title",
+		cardquery.TypeTide: "Tide", cardquery.TypeTokenCreature: "Token Creature",
+		cardquery.TypeProphecy: "Prophecy", cardquery.TypeArchonPower: "Archon Power",
+	},
 }
 
 // ArtBase is the public URL of the shared game art (keyforge-data ADR

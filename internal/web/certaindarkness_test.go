@@ -11,9 +11,9 @@ import (
 	"github.com/dmikalova/keyforge-gallery/internal/search"
 )
 
-// TestFacetsOfCertainDarkness checks that the set sidebar always lists
-// Certain Darkness, and that the house sidebar lists Darkness only when the
-// results are all Darkness cards or the query uses the house.
+// TestFacetsOfCertainDarkness checks that the house and the set sidebars
+// list Darkness and Certain Darkness only when the results are all Darkness
+// cards or the query uses the value.
 func TestFacetsOfCertainDarkness(t *testing.T) {
 	ds, err := fixture.WithCertainDarkness()
 	if err != nil {
@@ -48,7 +48,9 @@ func TestFacetsOfCertainDarkness(t *testing.T) {
 		q, group, term string
 		want           bool
 	}{
-		{"", "Set", "s:cd", true},
+		{"", "Set", "s:cd", false},
+		{"h:darkness", "Set", "s:cd", true},
+		{"s:cd", "Set", "s:cd", true},
 		{"", "House", "h:darkness", false},
 		{"t:creature", "House", "h:darkness", false},
 		{"s:cd", "House", "h:darkness", true},
