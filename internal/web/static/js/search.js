@@ -1018,9 +1018,13 @@
 
 // The first visit opens the quick examples (#intro). The browser keeps the
 // choice in localStorage: "seen" after the first time, or "always" after a
-// click on "Always show this", which opens them on each visit.
+// click on "Always show this", which opens them on each visit. For a
+// signed-in reader the account keeps it too (the setting gallery.intro),
+// so the choice follows the reader to each browser: the page waits for the
+// account settings (mklv:account) before it decides.
 (() => {
   const KEY = "kfsearch.intro";
+  const SETTING = "gallery.intro";
   const get = () => {
     try {
       return localStorage.getItem(KEY);
@@ -1035,6 +1039,10 @@
       // A browser without storage shows the examples on each visit.
     }
   };
+  const save = (v) => {
+    set(v);
+    globalThis.mklvAccount?.save(SETTING, v);
+  };
   const sync = () => {
     for (const b of document.querySelectorAll("[data-intro-always]")) {
       b.setAttribute("aria-pressed", String(get() === "always"));
@@ -1043,20 +1051,40 @@
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest?.("[data-intro-always]")) return;
-    set(get() === "always" ? "seen" : "always");
+    save(get() === "always" ? "seen" : "always");
     sync();
   });
   // The Help dialog loads its text when it opens, with the button in it.
   document.addEventListener("mklv:open", () => setTimeout(sync, 300));
 
   const intro = document.getElementById("intro");
-  const v = get();
   const linked = new URLSearchParams(location.search).has("dialog");
-  if (intro && !linked && (v === null || v === "always")) {
-    if (v === null) set("seen");
-    const show = () => globalThis.mklvUI?.open("intro");
-    if (globalThis.mklvUI) show();
-    else addEventListener("load", show, { once: true });
-  }
+  let decided = false;
+  const decide = () => {
+    if (decided) return;
+    decided = true;
+    const v = get();
+    if (intro && !linked && (v === null || v === "always")) {
+      if (v === null) save("seen");
+      const show = () => globalThis.mklvUI?.open("intro");
+      if (globalThis.mklvUI) show();
+      else addEventListener("load", show, { once: true });
+    }
+    sync();
+  };
+
+  const settled = (settings) => {
+    const v = settings?.[SETTING];
+    // The account wins; a first sign-in gives the account the choice of
+    // this browser.
+    if (v) set(v);
+    else if (get()) globalThis.mklvAccount?.save(SETTING, get());
+    decide();
+    sync();
+  };
+  document.addEventListener("mklv:account", (e) => settled(e.detail?.settings));
+  if (globalThis.mklvAccount?.settings) settled(globalThis.mklvAccount.settings);
+  // Without an answer of the account, the page decides by the browser.
+  setTimeout(decide, 1500);
   sync();
 })();
