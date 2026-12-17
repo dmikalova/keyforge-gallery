@@ -1,28 +1,40 @@
 package search
 
 import (
+	"cmp"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/dmikalova/keyforge-data/card"
 	"github.com/dmikalova/keyforge-data/cardquery"
-	"github.com/dmikalova/keyforge-data/derive"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
 )
 
-// Entry is a card with some of its printings. The query runs on entries. A
-// printing field (set, rarity, number, flavor) matches if one of the entry's
+// Entry is a card with some of its printings: a card query item
+// (cardquery.Item) with Printings. The query runs on entries. A printing
+// field (set, rarity, number, flavor) matches if one of the entry's
 // printings matches. A search uses an entry with all the printings, so a
 // term matches a card if one of its printings matches. The printing that a
 // result shows comes from entries with one printing each.
-type Entry struct {
-	Card      *card.Card
-	Printings []*card.Printing
-	// FirstSet is the set slug of the card's oldest printing.
-	FirstSet string
+type Entry = cardquery.Item
+
+// cardEntries returns an entry with all the printings of each card.
+func cardEntries(cards []card.Card) []*Entry {
+	out := make([]*Entry, len(cards))
+	for i := range cards {
+		c := &cards[i]
+		en := &Entry{Card: c}
+
+		for j := range c.Printings {
+			en.Printings = append(en.Printings, &c.Printings[j])
+		}
+
+		out[i] = en
+	}
+
+	return out
 }
 
 // printingFields are the fields that test a printing, not the card.
@@ -120,21 +132,12 @@ const FieldPacket = "packet"
 // HouseNone is the house value of a card without a house.
 const HouseNone = "none"
 
-// fields returns the card fields. The enum values come from the dataset, so
-// a new house, type, rarity, or set in the data needs no code change.
+// fields returns the card fields: the fields of the card query language
+// (cardquery.Fields), with the texts, the houses and the artists of this
+// site, and the fields and directives that only this site has. The enum
+// values come from the dataset, so a new house, type, rarity, or set in the
+// data needs no code change.
 func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
-	var houses, types, rarities []string
-
-	for _, c := range cards {
-		houses = appendNew(houses, HouseOf(&c))
-		types = appendNew(types, cardquery.TypeOf(&c))
-
-		for _, p := range c.Printings {
-			rarities = appendNew(rarities, p.Rarity)
-			houses = appendNew(houses, p.House)
-		}
-	}
-
 	var setValues []string
 	var setGroups [][]string
 
@@ -154,81 +157,59 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		return []string{slug}
 	}
 
+	base := map[string]query.Field[*Entry]{}
+	for _, f := range cardquery.Fields(cardEntries(cards), setValues, setNames) {
+		base[f.Name] = f
+	}
+
+	with := func(name string, change func(f *query.Field[*Entry])) query.Field[*Entry] {
+		f := base[name]
+		if change != nil {
+			change(&f)
+		}
+
+		return f
+	}
+
 	return withAnyValue([]query.Field[*Entry]{
-		{
-			Name: "name", Alias: "n", Kind: query.KindName, Bare: true,
-			Strings: func(en *Entry) []string {
+		with("name", func(f *query.Field[*Entry]) {
+			f.Strings = func(en *Entry) []string {
 				out := append([]string{en.Card.Title}, en.Card.Aliases...)
 
 				return append(out, e.localTitles(en.Card.ID)...)
-			},
-		},
-		{
-			Name: "text", Alias: "x", Kind: query.KindText, Bare: true,
-			Strings: func(en *Entry) []string {
+			}
+		}),
+		with("text", func(f *query.Field[*Entry]) {
+			f.Strings = func(en *Entry) []string {
 				out := append([]string{searchText(en.Card.Text)}, e.localTexts(en.Card.ID)...)
 
-				// The lore and the skip cost of a Community card are card text
-				// too.
+				// The lore and the skip cost of a Community card are card
+				// text too.
 				if v := e.variants[en.Card.ID]; v != nil {
 					out = append(out, v.Lore, v.Skip)
 				}
 
 				return out
-			},
-		},
-		{
-			Name: "flavor", Alias: "fl", Kind: query.KindText, Bare: true,
-			Strings: func(en *Entry) []string {
-				return each(en, func(p *card.Printing) []string { return []string{p.Flavor} })
-			},
-		},
-		{
-			// A printing in another house (Redemption) has its own house, so
-			// h:redemption finds the card and shows that printing.
-			Name: "house", Alias: "h", Kind: query.KindEnum, Values: houses,
-			Strings: func(en *Entry) []string {
+			}
+		}),
+		with("flavor", func(f *query.Field[*Entry]) { f.Bare = true }),
+		with("house", func(f *query.Field[*Entry]) {
+			// A faction is in its house too: h:mars finds the Ironyx Rebels.
+			f.Strings = func(en *Entry) []string {
 				return each(en, func(p *card.Printing) []string {
 					return withParent(PrintHouse(en.Card, p))
 				})
-			},
-		},
-		{
-			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
-			Strings: func(en *Entry) []string {
-				return each(en, func(p *card.Printing) []string { return setNames(p.Set) })
-			},
-		},
-		{
-			// first: is the old form of print:new. The site does not offer it.
-			Name: "first", Kind: query.KindEnum, Values: setValues, Canon: setCanon, Hidden: true,
-			Strings: func(en *Entry) []string { return setNames(en.FirstSet) },
-		},
-		{
-			Name: "type", Alias: "t", Kind: query.KindEnum, Values: types,
-			Strings: func(en *Entry) []string { return []string{cardquery.TypeOf(en.Card)} },
-		},
-		{
-			// The rarity values are the printed rarities only. An anomaly or a
-			// token creature is a flag: is:anomaly, is:tokencreature.
-			Name: "rarity", Alias: "r", Kind: query.KindEnum, Values: realRarities(rarities),
-			Strings: func(en *Entry) []string {
-				return each(en, func(p *card.Printing) []string { return []string{p.Rarity} })
-			},
-		},
-		{
-			Name: "keyword", Alias: "k", Kind: query.KindKeyed, Values: derive.KeywordNames(),
-			Keyed: func(en *Entry) map[string]int { return en.Card.Keywords },
-		},
-		{
-			Name: "ability", Alias: "ab", Kind: query.KindEnum, Values: derive.Abilities,
-			Strings: func(en *Entry) []string { return en.Card.Abilities },
-		},
-		{
-			// Traits are open: any value is allowed.
-			Name: "trait", Alias: "tr", Kind: query.KindEnum,
-			Strings: func(en *Entry) []string { return en.Card.Traits },
-		},
+			}
+		}),
+		with("set", func(f *query.Field[*Entry]) { f.Canon = setCanon }),
+		// first: is the old form of print:new. The site does not offer it.
+		with("first", func(f *query.Field[*Entry]) { f.Canon, f.Hidden = setCanon, true }),
+		with("type", nil),
+		// The rarity values are the printed rarities, in rarity order.
+		with("rarity", func(f *query.Field[*Entry]) { f.Values = realRarities(f.Values) }),
+		with("keyword", nil),
+		with("ability", nil),
+		with("trait", nil),
 		{
 			// A packet name is matched in the enum form: packet:bot-team and
 			// packet:"Bot Team" are one value.
@@ -244,65 +225,16 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 				return out
 			},
 		},
-		{
-			Name: query.NumberField, Kind: query.KindNumber,
-			Numbers: func(en *Entry) []query.Num {
-				out := make([]query.Num, len(en.Printings))
-				for i, p := range en.Printings {
-					n, _ := strconv.Atoi(p.Number)
-					out[i] = query.Num{N: n, S: p.Number}
-				}
-
-				return out
-			},
-		},
-		{
-			Name: "power", Alias: "p", Kind: query.KindNumber,
-			Numbers: func(en *Entry) []query.Num {
-				if en.Card.Power == nil {
-					return nil
-				}
-
-				return []query.Num{{N: en.Card.Power.N, X: en.Card.Power.X}}
-			},
-		},
-		{
-			Name: "armor", Alias: "ar", Kind: query.KindNumber,
-			Numbers: func(en *Entry) []query.Num {
-				if en.Card.Power == nil {
-					return nil
-				}
-
-				return []query.Num{{N: en.Card.Armor}}
-			},
-		},
-		{
-			Name: FieldAmber, Alias: "a", Kind: query.KindNumber, AtLeast: true,
-			Numbers: func(en *Entry) []query.Num { return []query.Num{{N: en.Card.Aember}} },
-		},
-		{
-			// Parse renames the old spelling to amber.
-			Name: oldAmber, Kind: query.KindNumber, Hidden: true, AtLeast: true,
-			Numbers: func(en *Entry) []query.Num { return []query.Num{{N: en.Card.Aember}} },
-		},
-		{
-			// The keys are the enhance icons, the houses, and "house", the sum
-			// of the houses: en:house>=2. The dataset names the æmber icon
-			// aember, so the key amber is a group of that one key, and the
-			// canonical form writes aember as amber.
-			Name: "enhance", Alias: "en", Kind: query.KindKeyed,
-			Values:    enhanceKeys(),
-			Canon:     map[string]string{oldAmber: FieldAmber},
-			KeyGroups: enhanceGroups(),
-			Keyed:     func(en *Entry) map[string]int { return en.Card.Enhance },
-		},
-		{
-			// The artist of each printing, folded for search: "artist:fabio"
-			// finds Fábio Perez. "artist:none" finds a printing without an
-			// artist (forMatch).
-			Name: FieldArtist, Alias: "art", Kind: query.KindText,
-			Strings: e.artists,
-		},
+		with(query.NumberField, nil),
+		with("power", nil),
+		with("armor", nil),
+		with(FieldAmber, nil),
+		with(oldAmber, nil),
+		with("enhance", nil),
+		// The artist of each printing, folded for search: "artist:fabio"
+		// finds Fábio Perez. "artist:none" finds a printing without an
+		// artist (forMatch).
+		with(FieldArtist, func(f *query.Field[*Entry]) { f.Strings = e.artists }),
 		{
 			// The languages of each printing (Engine.languages): a tag or an
 			// English name, such as lang:ru or lang:russian.
@@ -352,69 +284,56 @@ func each(en *Entry, get func(*card.Printing) []string) []string {
 	return out
 }
 
-// flags returns the "is:" flags: the fixed flags and every other flag in the
-// card data (the houseless kind labels).
+// flags returns the "is:" flags: the flags of the card query language
+// (cardquery.Flags) without the flags of a copy in a deck, the flags that
+// only this site has, and a flag for each group of the variant cards.
 func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
-	out := []query.Flag[*Entry]{
-		{Name: FlagAnomaly, Test: func(en *Entry) bool {
-			return slices.ContainsFunc(
-				en.Printings,
-				func(p *card.Printing) bool { return p.Anomaly },
-			)
+	deckOnly := []string{cardquery.FlagMaverick, cardquery.FlagEnhanced, cardquery.FlagToken}
+	out := slices.DeleteFunc(cardquery.Flags(cardEntries(cards)), func(f query.Flag[*Entry]) bool {
+		return slices.Contains(deckOnly, f.Name)
+	})
+	out = append(
+		out,
+		query.Flag[*Entry]{
+			Name: FlagNote,
+			Test: func(en *Entry) bool { return len(en.Card.Notes) > 0 },
+		},
+		query.Flag[*Entry]{Name: FlagPacket, Test: func(en *Entry) bool {
+			return len(e.CardPackets(en.Card)) > 0
 		}},
-		{Name: FlagReprint, Test: func(en *Entry) bool {
-			return slices.ContainsFunc(en.Printings, func(p *card.Printing) bool {
-				return p.Set != en.FirstSet
-			})
-		}},
-		{Name: FlagErrata, Test: errata},
-		{Name: FlagChanged, Test: errata},
-		{Name: FlagMVError, Test: func(en *Entry) bool {
-			return slices.ContainsFunc(
-				en.Printings,
-				func(p *card.Printing) bool { return len(p.Errors) > 0 },
-			)
-		}},
-		{Name: FlagNote, Test: func(en *Entry) bool { return len(en.Card.Notes) > 0 }},
-		{Name: FlagPacket, Test: func(en *Entry) bool { return len(e.CardPackets(en.Card)) > 0 }},
-		{Name: FlagMV, Test: func(en *Entry) bool { return IsMasterVault(en.Card) }},
-	}
-	known := []string{
-		FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError, FlagNote, FlagPacket,
-		FlagMV,
-	}
-
-	for _, name := range []string{
-		FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
-	} {
-		known = append(known, name)
-		out = append(out, cardFlag(name))
-	}
+		query.Flag[*Entry]{
+			Name: FlagMV,
+			Test: func(en *Entry) bool { return IsMasterVault(en.Card) },
+		},
+	)
 
 	// Each group of the cards without a house is a flag: is:prophecy, and
 	// is:community for the variant cards. A card flag of the same name also
 	// counts.
 	for _, name := range groupOrder {
-		if !slices.Contains(known, name) {
-			known = append(known, name)
+		if !slices.ContainsFunc(out, func(f query.Flag[*Entry]) bool { return f.Name == name }) {
 			out = append(out, groupFlag(name))
 		}
 	}
 
-	for _, c := range cards {
-		for _, f := range c.Flags {
-			if !slices.Contains(known, f) {
-				known = append(known, f)
-				out = append(out, cardFlag(f))
-			}
+	// The completions list the flags in this order, then the flags of the
+	// card data.
+	order := slices.Concat([]string{
+		FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError, FlagNote, FlagPacket,
+		FlagMV, FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
+	}, groupOrder)
+	rank := func(name string) int {
+		if i := slices.Index(order, name); i >= 0 {
+			return i
 		}
+
+		return len(order)
 	}
+	slices.SortStableFunc(out, func(a, b query.Flag[*Entry]) int {
+		return cmp.Compare(rank(a.Name), rank(b.Name))
+	})
 
 	return out
-}
-
-func errata(en *Entry) bool {
-	return slices.ContainsFunc(en.Printings, func(p *card.Printing) bool { return p.Text != "" })
 }
 
 func groupFlag(name string) query.Flag[*Entry] {
@@ -438,13 +357,6 @@ func OfferedFlags() []string {
 
 	return slices.DeleteFunc(slices.Compact(slices.Sorted(slices.Values(out))),
 		func(f string) bool { return slices.Contains(hiddenFlags, f) })
-}
-
-func cardFlag(name string) query.Flag[*Entry] {
-	return query.Flag[*Entry]{
-		Name: name,
-		Test: func(en *Entry) bool { return en.Card.HasFlag(name) },
-	}
 }
 
 // HouseOf returns the card's house, or HouseNone.
@@ -544,28 +456,6 @@ func ParentHouse(h string) string {
 	}
 
 	return h
-}
-
-// enhanceKeys are the keys of the enhance field: amber in the place of
-// aember, and aember last, so the parser still takes it.
-func enhanceKeys() []string {
-	out := derive.EnhanceKeys()
-	for i, k := range out {
-		if k == oldAmber {
-			out[i] = FieldAmber
-		}
-	}
-
-	return append(out, oldAmber)
-}
-
-// enhanceGroups are the key groups of the enhance field: the houses, and
-// amber for the aember key of the dataset.
-func enhanceGroups() map[string][]string {
-	out := derive.EnhanceGroups()
-	out[FieldAmber] = []string{oldAmber}
-
-	return out
 }
 
 // noteTexts returns the texts of the notes of a card.
