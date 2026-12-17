@@ -1,13 +1,6 @@
 package web
 
-import (
-	"strconv"
-
-	"github.com/dmikalova/mklv-ui/icons"
-
-	"github.com/dmikalova/keyforge-ui/searchdoc"
-	"github.com/dmikalova/mklv-ui/layout"
-)
+import "github.com/dmikalova/keyforge-ui/searchdoc"
 
 // SyntaxPage explains the query language (ADR 0001). It is the full page
 // at /syntax, for links and for browsers without JavaScript. feedback shows
@@ -16,81 +9,8 @@ import (
 templ SyntaxPage(feedback bool, example string) {
 	@page("Search examples · KeyForge card gallery", "Search examples for the KeyForge card gallery.", PageView{Feedback: feedback, Example: example, Path: "/syntax"}, false) {
 		<main class="syntax">
-			@SyntaxContent()
+			@searchdoc.Content(syntaxPage())
 		</main>
-	}
-}
-
-// SyntaxContent is the text of the syntax page. The page and the syntax
-// modal (/syntax/content) both use it, so the text has one source.
-templ SyntaxContent() {
-	<h1 id="syntax-title">{ syntaxDoc.Title }</h1>
-	for _, sec := range syntaxDoc.Sections {
-		if sec.Title == quickTitle {
-			@quickHead("h2")
-		} else if sec.Title != "" {
-			<h2>{ sec.Title }</h2>
-		}
-		for _, p := range sec.Paragraphs() {
-			<p>
-				@searchdoc.Inline(p, SearchURL)
-			</p>
-		}
-		if sec.Table == keyTable {
-			@layout.KeysTable(Site)
-		} else if sec.Table != "" {
-			@syntaxTable(sec.Columns, sec.Sortable, syntaxDoc.Rows(sec.Table))
-		}
-	}
-}
-
-// syntaxTable is a table of rows: the example queries and their notes. A
-// sortable table has the order button in its first heading, and search.js
-// sorts the rows by their first query, and back to the order of the file.
-templ syntaxTable(columns []string, sortable bool, rows []searchdoc.Row) {
-	<table>
-		if len(columns) > 0 {
-			<thead>
-				<tr>
-					for i, c := range columns {
-						<th>
-							if i == 0 && sortable {
-								<button type="button" class="syntax-sort" data-mode="natural" title="Sorted in the default order. Click to sort A to Z">
-									{ c }
-									<span class="mk-facet-mode" data-mode="natural" aria-hidden="true"></span>
-								</button>
-							} else {
-								{ c }
-							}
-						</th>
-					}
-				</tr>
-			</thead>
-		}
-		<tbody>
-			for i, r := range rows {
-				<tr data-o={ strconv.Itoa(i) } data-name={ sortName(r) }>
-					<td>
-						@syntaxTerm(r)
-					</td>
-					<td>
-						@searchdoc.Inline(r.Notes, SearchURL)
-					</td>
-				</tr>
-			}
-		</tbody>
-	</table>
-}
-
-// syntaxTerm is the first cell of a row: each query as a link to its
-// search, or a sidebar order icon with its optional label.
-templ syntaxTerm(r searchdoc.Row) {
-	if r.Query() {
-		for _, q := range r.Examples {
-			<a rel="nofollow" href={ templ.SafeURL(SearchURL(q)) }><code>{ q }</code></a>
-		}
-	} else {
-		<span class="mk-facet-mode syntax-icon" data-mode={ r.Icon } role="img" aria-label={ syntaxIcons[r.Icon] }></span>
 	}
 }
 
@@ -98,43 +18,11 @@ templ syntaxTerm(r searchdoc.Row) {
 // (/syntax/content).
 templ SyntaxHelp() {
 	<div class="syntax">
-		@SyntaxContent()
+		@searchdoc.Content(syntaxPage())
 	</div>
 }
 
-// quickHead is the heading of the quick examples, with the button that
-// shows them on each visit (search.js).
-templ quickHead(tag string) {
-	<div class="syntax-quick-head">
-		if tag == "h2" {
-			<h2>{ quickTitle }</h2>
-		} else {
-			<h2 id="intro-title">{ quickTitle }</h2>
-		}
-		<button type="button" class="mk-button mk-small" data-intro-always aria-pressed="false" title="Open the search examples on each visit">Show on each visit</button>
-	</div>
-}
-
-// IntroDialog shows the quick examples to a first-time reader. search.js
-// opens it once, or on each visit after "Show on each visit".
+// IntroDialog shows the quick examples to a first-time reader.
 templ IntroDialog() {
-	<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title">
-		<div class="mk-dialog-head">
-			@quickHead("dialog")
-			<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
-				@icons.Close(icons.Size(16))
-			</button>
-		</div>
-		<div class="mk-dialog-body syntax">
-			if sec, ok := quickSection(); ok {
-				for _, p := range sec.Paragraphs() {
-					<p>
-						@searchdoc.Inline(p, SearchURL)
-					</p>
-				}
-				@syntaxTable(sec.Columns, false, syntaxDoc.Rows(sec.Table))
-			}
-			<p>Press <kbd>?</kbd> or use Help in the menu for every example.</p>
-		</div>
-	</dialog>
+	@searchdoc.IntroDialog(syntaxPage())
 }

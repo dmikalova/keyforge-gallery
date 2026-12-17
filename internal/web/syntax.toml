@@ -30,6 +30,7 @@ the card view also adds it to the search.
 
 [[section]]
 title = "Quick Examples"
+intro = true
 columns = ["Example", "Notes"]
 rows = "example"
 

@@ -37,19 +37,9 @@ var hints = syntaxDoc.HintPool(hintLen)
 // a test can parse each one.
 func SyntaxQueries() []string { return syntaxDoc.Queries() }
 
-// SyntaxIcons returns the icon names of the sidebar rows of the syntax
-// file that the page does not know, so a test can fail on a typo.
-func SyntaxIcons() []string {
-	var out []string
-
-	for _, r := range syntaxDoc.Rows("sidebar") {
-		if _, ok := syntaxIcons[r.Icon]; !ok {
-			out = append(out, r.Icon)
-		}
-	}
-
-	return out
-}
+// SyntaxIcons returns the icon names of the rows of the syntax file that
+// the page does not know, so a test can fail on a typo.
+func SyntaxIcons() []string { return syntaxPage().UnknownIcons() }
 
 // SyntaxRows returns the examples of each row of a table of the syntax
 // file, such as "flag", so a test can check that the flags and directives
@@ -75,14 +65,10 @@ func SyntaxFields() []string {
 	return out
 }
 
-// keyTable is the table of the keys of the gallery. Its section shows the
-// standard keys of mklv-ui and these (Help.OwnKeys).
-const keyTable = "key"
-
 // shortcuts are the keys of the gallery from the syntax file, for the
 // Help dialog and the Keys section.
 func shortcuts() []layout.Shortcut {
-	rows := syntaxDoc.Rows(keyTable)
+	rows := syntaxDoc.Rows(searchdoc.KeyTable)
 	out := make([]layout.Shortcut, 0, len(rows))
 
 	for _, r := range rows {
@@ -92,27 +78,15 @@ func shortcuts() []layout.Shortcut {
 	return out
 }
 
-// sortName is the sort key of a row: its first query, without a leading
-// minus sign.
-func sortName(r searchdoc.Row) string {
-	if len(r.Examples) > 0 {
-		return strings.ToLower(strings.TrimPrefix(r.Examples[0], "-"))
+// syntaxPage is the search examples of the gallery for searchdoc. It is a
+// function: Site uses shortcuts, and the page uses Site.
+func syntaxPage() searchdoc.Page {
+	return searchdoc.Page{
+		Doc:       syntaxDoc,
+		SearchURL: SearchURL,
+		Icons:     syntaxIcons,
+		Keys:      layout.KeysTable(Site),
+		Setting:   "gallery.intro",
+		Storage:   "kfsearch.intro",
 	}
-
-	return r.Icon
-}
-
-// quickTitle is the title of the quick examples section, which the first
-// visit shows in a dialog.
-const quickTitle = "Quick Examples"
-
-// quickSection returns the quick examples section of the syntax file.
-func quickSection() (searchdoc.Section, bool) {
-	for _, s := range syntaxDoc.Sections {
-		if s.Title == quickTitle {
-			return s, true
-		}
-	}
-
-	return searchdoc.Section{}, false
 }
