@@ -27,6 +27,9 @@ templ SearchPage(v PageView) {
 				<div id="zoom" class="zoom" hidden></div>
 			}
 			<div id="zoom-next" hidden></div>
+			if v.Card == nil {
+				@IntroDialog()
+			}
 			<div id="acdata" data-json={ v.Complete } hidden></div>
 			<button
 				id="cardload"

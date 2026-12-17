@@ -1015,3 +1015,48 @@
         : "Sorted in the default order. Click to sort A to Z";
   });
 })();
+
+// The first visit opens the quick examples (#intro). The browser keeps the
+// choice in localStorage: "seen" after the first time, or "always" after a
+// click on "Always show this", which opens them on each visit.
+(() => {
+  const KEY = "kfsearch.intro";
+  const get = () => {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  };
+  const set = (v) => {
+    try {
+      localStorage.setItem(KEY, v);
+    } catch {
+      // A browser without storage shows the examples on each visit.
+    }
+  };
+  const sync = () => {
+    for (const b of document.querySelectorAll("[data-intro-always]")) {
+      b.setAttribute("aria-pressed", String(get() === "always"));
+    }
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.("[data-intro-always]")) return;
+    set(get() === "always" ? "seen" : "always");
+    sync();
+  });
+  // The Help dialog loads its text when it opens, with the button in it.
+  document.addEventListener("mklv:open", () => setTimeout(sync, 300));
+
+  const intro = document.getElementById("intro");
+  const v = get();
+  const linked = new URLSearchParams(location.search).has("dialog");
+  if (intro && !linked && (v === null || v === "always")) {
+    if (v === null) set("seen");
+    const show = () => globalThis.mklvUI?.open("intro");
+    if (globalThis.mklvUI) show();
+    else addEventListener("load", show, { once: true });
+  }
+  sync();
+})();

@@ -2,6 +2,7 @@ package web
 
 import (
 	_ "embed"
+	"strings"
 
 	"github.com/dmikalova/keyforge-ui/searchdoc"
 )
@@ -77,4 +78,44 @@ func SyntaxFields() []string {
 	}
 
 	return out
+}
+
+// sortableSections are the sections whose table the reader can sort A to
+// Z. The field table is sortable too.
+var sortableSections = map[string]bool{"Flags": true, "Directives": true}
+
+// fieldRows are the rows of the field table: the examples of each field,
+// the full name first, and its notes.
+func fieldRows() []searchdoc.Row {
+	out := make([]searchdoc.Row, 0, len(syntaxDoc.Fields))
+	for _, f := range syntaxDoc.Fields {
+		out = append(out, searchdoc.Row{Term: strings.Join(f.Examples, ", "), Text: f.Notes})
+	}
+
+	return out
+}
+
+// sortName is the sort key of a row: its first query, without a leading
+// minus sign.
+func sortName(r searchdoc.Row) string {
+	if q := r.Queries(); len(q) > 0 {
+		return strings.ToLower(strings.TrimPrefix(q[0], "-"))
+	}
+
+	return r.Term
+}
+
+// quickTitle is the title of the quick examples section, which the first
+// visit shows in a dialog.
+const quickTitle = "Quick Examples"
+
+// quickSection returns the quick examples section of the syntax file.
+func quickSection() (searchdoc.Section, bool) {
+	for _, s := range syntaxDoc.Sections {
+		if s.Title == quickTitle {
+			return s, true
+		}
+	}
+
+	return searchdoc.Section{}, false
 }

@@ -253,14 +253,18 @@ func (c *checker) helpDialog() {
 	c.expect("a reload opens the help again, with the query", got == "true house:dis", got)
 
 	// The sort button of the field table sorts the fields A to Z and back.
-	first := `document.querySelector('#mk-help .syntax-fields tbody tr').dataset.name`
+	// The flags and the directives have the button too.
+	first := `document.querySelector('#mk-help .syntax-sort').closest('table').tBodies[0].rows[0].dataset.name`
 	before := c.eval(first)
 	c.jsClick("#mk-help .syntax-sort")
 	sorted := c.eval(first)
 	c.jsClick("#mk-help .syntax-sort")
 	c.expect("the field sort goes A to Z and back",
-		before == "set" && sorted == "ability" && c.eval(first) == "set",
-		before+" "+sorted+" "+c.eval(first))
+		strings.HasPrefix(before, "set:") && strings.HasPrefix(sorted, "ability:") &&
+			c.eval(first) == before,
+		before+" | "+sorted+" | "+c.eval(first))
+	sorts := c.eval(`String(document.querySelectorAll('#mk-help .syntax-sort').length)`)
+	c.expect("the fields, the flags and the directives sort", sorts == "3", sorts)
 
 	// A row term is a link to its search, and an order icon shows.
 	got = c.eval(`(() => {

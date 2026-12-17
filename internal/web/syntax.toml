@@ -64,76 +64,120 @@ term = "h:ek r:r t:act"
 text = "The start of search terms is enough and will be expanded."
 
 [[section]]
+title = "Tips"
+text = """
+These rules work for every field. Combine them to make one exact search.
+"""
+columns = ["Example", "Notes"]
+
+[[section.row]]
+term = "power=5, power!=5, power<3, power<=3, power>5, power>=5"
+text = "Compare a number: `=`, `!=`, `<`, `<=`, `>` and `>=`. On a number, `:` is the same as `=`."
+
+[[section.row]]
+term = "h:dis,mars"
+text = "A comma between values matches any of them: Dis or Mars."
+
+[[section.row]]
+term = "h:dis t:creature"
+text = "A space between terms matches all of them: a Dis creature. It is the same as `and`."
+
+[[section.row]]
+term = "h:dis or h:mars"
+text = "`or` matches either term. `and` binds before `or`, so use parentheses to group."
+
+[[section.row]]
+term = "-h:dis, -is:anomaly"
+text = "A minus sign excludes the term."
+
+[[section.row]]
+term = "amber:, enhance:"
+text = "A field with no value matches each card that has any value for it."
+
+[[section.row]]
+term = "k:assault>=2, en:draw=2"
+text = "A keyword or an enhance icon takes a count."
+
+[[section.row]]
+term = "h:star, t:c, enh:draw"
+text = "The start of a value or a field name is enough when only one thing starts with it. The search bar writes it out in full."
+
+[[section.row]]
+term = 'x:"steal 2"'
+text = "Quotes keep the words together, in that order."
+
+[[section]]
 title = "Fields"
 text = "Fields allow you to search for cards based on specific attributes."
 fields = true
 
-# The field table. examples are links to their search.
+# The field table: each field shows its examples, the full name first
+# and then the alias. Each example is a link to its search.
 
 [[field]]
 name = "set"
 alias = "s"
-examples = ["s:mm", "set:\"Mass Mutation\""]
+examples = ["set:\"Mass Mutation\"", "s:mm"]
 notes = "Matches on set code or name."
 
 [[field]]
 name = "house"
 alias = "h"
-examples = ["h:staralliance"]
+examples = ["house:staralliance", "h:star"]
 notes = "Matches on house name."
 
 [[field]]
 name = "name"
 alias = "n"
-examples = ["n:anthony"]
+examples = ["name:anthony", "n:\"the tide\""]
 notes = "Matches on card name, ignoring punctuation."
 
 [[field]]
 name = "power"
 alias = "p"
-examples = ["p:8", "p>=5"]
+examples = ["power:8", "p>=5"]
 notes = "Matches on printed power."
 
 [[field]]
 name = "armor"
 alias = "ar"
-examples = ["ar:6", "ar>=1"]
+examples = ["armor:6", "ar>=1"]
 notes = "Matches on printed armor."
 
 [[field]]
 name = "type"
 alias = "t"
-examples = ["t:artifact"]
+examples = ["type:artifact", "t:c"]
 notes = "Matches on card type."
 
 [[field]]
 name = "trait"
 alias = "tr"
-examples = ["tr:giant"]
+examples = ["trait:giant", "tr:knight"]
 notes = "Matches on card trait."
 
 [[field]]
 name = "keyword"
 alias = "k"
-examples = ["k:taunt", "k:assault>=2"]
+examples = ["keyword:taunt", "k:assault>=2"]
 notes = "Matches on a keyword, with an optional number."
 
 [[field]]
 name = "text"
 alias = "x"
-examples = ['x:"steal 2 amber"']
+examples = ["text:\"steal 2 amber\"", "x:capture"]
 notes = "Matches on the card text."
 
 [[field]]
 name = "ability"
 alias = "ab"
-examples = ["ab:reap", "ab:fight,reap"]
+examples = ["ability:reap", "ab:fight,reap"]
 notes = "Matches on ability trigger."
 
 [[field]]
 name = "amber"
 alias = "a"
-examples = ["a:4", "a>=2", "amber:"]
+examples = ["amber:4", "a>=2", "amber:"]
 notes = "Matches on printed bonus Æmber. `amber:` alone matches more than 0."
 
 [[field]]
@@ -145,49 +189,47 @@ notes = "Matches on enhance icons."
 [[field]]
 name = "rarity"
 alias = "r"
-examples = ["r:rare"]
+examples = ["rarity:rare", "r:special"]
 notes = "Matches on card rarity."
 
 [[field]]
 name = "flavor"
 alias = "fl"
-examples = ["fl:\"Do you want imps?\""]
+examples = ["flavor:\"Do you want imps?\"", "fl:imps"]
 notes = "Matches on flavor text."
 
 [[field]]
 name = "number"
 alias = "#"
-examples = ["#001"]
+examples = ["number:001", "#001"]
 notes = "Matches on card number."
 
 [[field]]
 name = "artist"
 alias = "art"
-examples = ["art:fabio"]
+examples = ["artist:fabio", "art:none"]
 notes = "Matches on the artist of a printing."
 
 [[field]]
 name = "notes"
-alias = "no"
-examples = ["notes:maverick"]
+examples = ["notes:maverick", "notes:always"]
 notes = "Matches on deck generation notes."
 
 [[field]]
 name = "packet"
-alias = "pa"
-examples = ["packet:bot-team"]
+examples = ["packet:bot-team", "packet:bot"]
 notes = "Matches on the Menagerie packet."
 
 [[field]]
 name = "language"
 alias = "lang"
-examples = ["lang:es"]
-notes = "Set the display language of cards, if available."
+examples = ["language:es", "lang:russian"]
+notes = "Shows the cards with a printing in the language, with that image."
 
 [[section]]
 title = "Flags"
 text = "Flags are used to filter on specific card attributes."
-columns = ["Flag", "Notes"]
+columns = ["Example", "Notes"]
 
 [[section.row]]
 term = "is:gigantic"
@@ -275,7 +317,7 @@ text = """
 A directive changes the order or the number of the results. It selects no
 cards.
 """
-columns = ["Directive", "Notes"]
+columns = ["Example", "Notes"]
 # A directive selects no cards, so it is no hint.
 nohints = true
 

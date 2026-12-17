@@ -105,6 +105,9 @@ func run(base, out string, w width) bool {
 	c.must(chromedp.Run(ctx, emulation.SetDeviceMetricsOverride(w.w, w.h, 2, w.mobile)))
 	c.scheme("dark")
 
+	// The first visit opens the quick examples. The check runs first, so the
+	// other checks start with them seen.
+	c.introDialog()
 	c.pageRenders()
 	c.loadFocus()
 	c.marks()
@@ -1149,4 +1152,32 @@ func (c *checker) noMeRequests(g *liveGuard) {
 
 	asks := g.meAsks()
 	c.expect("no request to /api/me while signed out", len(asks) == 0, strings.Join(asks, " "))
+}
+
+// introDialog checks the quick examples of the first visit: they open on
+// the first visit only, and "Always show this" opens them on each visit.
+func (c *checker) introDialog() {
+	isOpen := `String(document.getElementById('intro')?.open === true)`
+	pressed := `document.querySelector('#intro [data-intro-always]').getAttribute('aria-pressed')`
+
+	c.open("/")
+	c.wait(500 * time.Millisecond)
+	c.expect("the first visit opens the quick examples", c.eval(isOpen) == "true", c.eval(isOpen))
+	c.shot("intro")
+
+	c.open("/")
+	c.wait(500 * time.Millisecond)
+	c.expect("the second visit does not open them", c.eval(isOpen) == "false", c.eval(isOpen))
+
+	c.jsClick(`.syntax-quick-head [data-intro-always]`)
+	c.open("/")
+	c.wait(500 * time.Millisecond)
+	got := c.eval(isOpen) + " " + c.eval(pressed)
+	c.expect("Always show this opens them on each visit", got == "true true", got)
+
+	c.jsClick(`#intro [data-intro-always]`)
+	c.eval(`document.getElementById('intro').close(); ''`)
+	c.open("/")
+	c.wait(500 * time.Millisecond)
+	c.expect("a second click stops it", c.eval(isOpen) == "false", c.eval(isOpen))
 }

@@ -405,49 +405,29 @@ main {
 
 /* Tap targets: each query link of a row is 24px tall (WCAG 2.5.8). Each
    query of a row or a field is on its own line. */
-.syntax td:first-child > a,
-.syntax-fields td:nth-child(3) > a {
+.syntax td:first-child > a {
   display: block;
   width: fit-content;
   min-height: 24px;
   line-height: 24px;
 }
 
-/* On a phone a row stacks: the query on one line, its text on the next,
-   so the text has the full width. The field table keeps the field, the
-   alias and the example on one line, and its notes go below. */
+/* On a phone a row stacks: the queries first, the notes below, so the
+   notes have the full width. The heading row keeps only its first cell,
+   which has the order button of a sortable table. */
 @media (max-width: 720px) {
-  .syntax table:not(.syntax-fields) thead {
-    display: none;
-  }
-
-  .syntax table:not(.syntax-fields) tr,
-  .syntax table:not(.syntax-fields) td {
+  .syntax table tr,
+  .syntax table td {
     display: block;
   }
 
-  .syntax table:not(.syntax-fields) td:first-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  /* Fixed widths line up the columns of the rows, which are each a grid. */
-  .syntax-fields tr {
-    display: grid;
-    grid-template-columns: 7.5rem 4rem minmax(0, 1fr);
-  }
-
-  .syntax-fields th:last-child {
+  .syntax table th:not(:first-child) {
     display: none;
   }
 
-  .syntax-fields td:not(:last-child) {
+  .syntax table td:first-child {
     border-bottom: none;
-  }
-
-  .syntax-fields td:last-child {
-    grid-column: 1 / -1;
-    padding-top: 0;
+    padding-bottom: 0;
   }
 }
 
@@ -783,4 +763,26 @@ select:focus {
   width: 0.9em;
   height: 0.9em;
   opacity: 1;
+}
+
+/* The heading of the quick examples, with its "Always show this" button. */
+.syntax-quick-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mk-dialog-head .syntax-quick-head {
+  flex: 1 1 auto;
+}
+
+.syntax-quick-head [aria-pressed="true"] {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.syntax-intro {
+  max-width: min(44rem, calc(100vw - 2rem));
 }

@@ -3,6 +3,8 @@ package web
 import (
 	"strconv"
 
+	"github.com/dmikalova/mklv-ui/icons"
+
 	"github.com/dmikalova/keyforge-ui/searchdoc"
 	"github.com/dmikalova/mklv-ui/layout"
 )
@@ -16,6 +18,7 @@ templ SyntaxPage(feedback bool, example string) {
 		<main class="syntax">
 			@SyntaxContent()
 			<h2>Keys</h2>
+			<p>These keys work on each page of the gallery, when the focus is not in a text field.</p>
 			@layout.KeysTable(Site)
 		</main>
 	}
@@ -26,7 +29,9 @@ templ SyntaxPage(feedback bool, example string) {
 templ SyntaxContent() {
 	<h1 id="syntax-title">{ syntaxDoc.Title }</h1>
 	for _, sec := range syntaxDoc.Sections {
-		if sec.Title != "" {
+		if sec.Title == quickTitle {
+			@quickHead("h2")
+		} else if sec.Title != "" {
 			<h2>{ sec.Title }</h2>
 		}
 		for _, p := range sec.Paragraphs() {
@@ -35,69 +40,50 @@ templ SyntaxContent() {
 			</p>
 		}
 		if sec.Fields {
-			<table class="syntax-fields">
-				<thead>
-					<tr>
-						<th>
-							// search.js sorts the rows by name, and back to the order of the file.
-							<button type="button" class="syntax-sort" data-mode="natural" title="Sorted in the default order. Click to sort A to Z">
-								Field
-								<span class="mk-facet-mode" data-mode="natural" aria-hidden="true"></span>
-							</button>
-						</th>
-						<th>Alias</th>
-						<th>Example</th>
-						<th>Notes</th>
-					</tr>
-				</thead>
-				<tbody>
-					for i, f := range syntaxDoc.Fields {
-						<tr data-o={ strconv.Itoa(i) } data-name={ f.Name }>
-							<td><code>{ f.Name }</code></td>
-							<td>
-								if f.Alias != "" {
-									<code>{ f.Alias }</code>
-								}
-							</td>
-							<td>
-								for _, e := range f.Examples {
-									<a rel="nofollow" href={ templ.SafeURL(SearchURL(e)) }><code>{ e }</code></a>
-								}
-							</td>
-							<td>
-								@searchdoc.Inline(f.Notes, SearchURL)
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+			@syntaxTable([]string{"Example", "Notes"}, true, fieldRows())
 		}
 		if len(sec.Rows) > 0 {
-			<table>
-				if len(sec.Columns) > 0 {
-					<thead>
-						<tr>
-							for _, c := range sec.Columns {
-								<th>{ c }</th>
-							}
-						</tr>
-					</thead>
-				}
-				<tbody>
-					for _, r := range sec.Rows {
-						<tr>
-							<td>
-								@syntaxTerm(r)
-							</td>
-							<td>
-								@searchdoc.Inline(r.Text, SearchURL)
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+			@syntaxTable(sec.Columns, sortableSections[sec.Title], sec.Rows)
 		}
 	}
+}
+
+// syntaxTable is a table of rows: the example queries and their notes. A
+// sortable table has the order button in its first heading, and search.js
+// sorts the rows by their first query, and back to the order of the file.
+templ syntaxTable(columns []string, sortable bool, rows []searchdoc.Row) {
+	<table>
+		if len(columns) > 0 {
+			<thead>
+				<tr>
+					for i, c := range columns {
+						<th>
+							if i == 0 && sortable {
+								<button type="button" class="syntax-sort" data-mode="natural" title="Sorted in the default order. Click to sort A to Z">
+									{ c }
+									<span class="mk-facet-mode" data-mode="natural" aria-hidden="true"></span>
+								</button>
+							} else {
+								{ c }
+							}
+						</th>
+					}
+				</tr>
+			</thead>
+		}
+		<tbody>
+			for i, r := range rows {
+				<tr data-o={ strconv.Itoa(i) } data-name={ sortName(r) }>
+					<td>
+						@syntaxTerm(r)
+					</td>
+					<td>
+						@searchdoc.Inline(r.Text, SearchURL)
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
 }
 
 // syntaxTerm is the first cell of a row: each query as a link to its
@@ -121,4 +107,41 @@ templ SyntaxHelp() {
 	<div class="syntax">
 		@SyntaxContent()
 	</div>
+}
+
+// quickHead is the heading of the quick examples, with the button that
+// shows them on each visit (search.js).
+templ quickHead(tag string) {
+	<div class="syntax-quick-head">
+		if tag == "h2" {
+			<h2>{ quickTitle }</h2>
+		} else {
+			<h2 id="intro-title">{ quickTitle }</h2>
+		}
+		<button type="button" class="mk-button mk-small" data-intro-always aria-pressed="false" title="Show the quick examples on each visit">Always show this</button>
+	</div>
+}
+
+// IntroDialog shows the quick examples to a first-time reader. search.js
+// opens it once, or on each visit after "Always show this".
+templ IntroDialog() {
+	<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title">
+		<div class="mk-dialog-head">
+			@quickHead("dialog")
+			<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
+				@icons.Close(icons.Size(16))
+			</button>
+		</div>
+		<div class="mk-dialog-body syntax">
+			if sec, ok := quickSection(); ok {
+				for _, p := range sec.Paragraphs() {
+					<p>
+						@searchdoc.Inline(p, SearchURL)
+					</p>
+				}
+				@syntaxTable(sec.Columns, false, sec.Rows)
+			}
+			<p>Press <kbd>?</kbd> or use Help in the menu for every example.</p>
+		</div>
+	</dialog>
 }
