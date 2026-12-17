@@ -53,6 +53,8 @@ var Site = func() *layout.Site {
 			Src:    "/syntax/content",
 			Page:   "/syntax",
 			Beside: true,
+			// The Keys section of syntax.toml shows the keys.
+			OwnKeys: true,
 		},
 		Search:         true,
 		Random:         true,

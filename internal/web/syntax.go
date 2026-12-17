@@ -75,8 +75,8 @@ func SyntaxFields() []string {
 	return out
 }
 
-// keyTable is the table of the keys of the gallery. The Help dialog lists
-// the keys on its own, so only the full page shows the Keys section.
+// keyTable is the table of the keys of the gallery. Its section shows the
+// standard keys of mklv-ui and these (Help.OwnKeys).
 const keyTable = "key"
 
 // shortcuts are the keys of the gallery from the syntax file, for the

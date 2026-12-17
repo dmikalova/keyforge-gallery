@@ -16,33 +16,30 @@ import (
 templ SyntaxPage(feedback bool, example string) {
 	@page("Search examples · KeyForge card gallery", "Search examples for the KeyForge card gallery.", PageView{Feedback: feedback, Example: example, Path: "/syntax"}, false) {
 		<main class="syntax">
-			@SyntaxContent(true)
+			@SyntaxContent()
 		</main>
 	}
 }
 
 // SyntaxContent is the text of the syntax page. The page and the syntax
-// modal (/syntax/content) both use it, so the text has one source. Only the
-// page shows the Keys section: the Help dialog lists the keys on its own.
-templ SyntaxContent(page bool) {
+// modal (/syntax/content) both use it, so the text has one source.
+templ SyntaxContent() {
 	<h1 id="syntax-title">{ syntaxDoc.Title }</h1>
 	for _, sec := range syntaxDoc.Sections {
-		if sec.Table != keyTable || page {
-			if sec.Title == quickTitle {
-				@quickHead("h2")
-			} else if sec.Title != "" {
-				<h2>{ sec.Title }</h2>
-			}
-			for _, p := range sec.Paragraphs() {
-				<p>
-					@searchdoc.Inline(p, SearchURL)
-				</p>
-			}
-			if sec.Table == keyTable {
-				@layout.KeysTable(Site)
-			} else if sec.Table != "" {
-				@syntaxTable(sec.Columns, sec.Sortable, syntaxDoc.Rows(sec.Table))
-			}
+		if sec.Title == quickTitle {
+			@quickHead("h2")
+		} else if sec.Title != "" {
+			<h2>{ sec.Title }</h2>
+		}
+		for _, p := range sec.Paragraphs() {
+			<p>
+				@searchdoc.Inline(p, SearchURL)
+			</p>
+		}
+		if sec.Table == keyTable {
+			@layout.KeysTable(Site)
+		} else if sec.Table != "" {
+			@syntaxTable(sec.Columns, sec.Sortable, syntaxDoc.Rows(sec.Table))
 		}
 	}
 }
@@ -101,7 +98,7 @@ templ syntaxTerm(r searchdoc.Row) {
 // (/syntax/content).
 templ SyntaxHelp() {
 	<div class="syntax">
-		@SyntaxContent(false)
+		@SyntaxContent()
 	</div>
 }
 
