@@ -71,7 +71,7 @@ examples = ["(set:dt or set:cc) and t:action"]
 notes = "Use parentheses to group terms together."
 
 [[example]]
-examples = ["h:ek r:r t:act"]
+examples = ["h:shad r:unc k:elu"]
 notes = "The start of a field name or a value is enough. The search bar writes it out in full."
 
 # ---------------------------------------------------------------------------
@@ -136,7 +136,7 @@ notes = "Matches on a keyword, with an optional number."
 [[field]]
 name = "text"
 alias = "x"
-examples = ['text:"steal 2 amber"', "x:capture"]
+examples = ['text:"deal 2 damage"', "x:discard"]
 notes = "Matches on the card text."
 
 [[field]]
@@ -148,7 +148,7 @@ notes = "Matches on an ability trigger."
 [[field]]
 name = "amber"
 alias = "a"
-examples = ["amber:2", "a=1", "amber:"]
+examples = ["amber:2", "a=1"]
 notes = "Matches on the printed bonus Æmber."
 
 [[field]]
@@ -290,7 +290,7 @@ most first, and the other keys sort A to Z.
 """
 
 [[directive]]
-examples = ["sort:set,-power,name"]
+examples = ["sort:house,-armor,name"]
 notes = """
 Each key sorts the ties of the keys before it. A minus sign turns one key
 around.
@@ -307,16 +307,12 @@ kinds, the Vault Assault cards, the Community cards, then the reference cards.
 """
 
 [[directive]]
-examples = ["sort:random"]
-notes = "Shuffle the results. It takes no other key."
+examples = ["sort:random", "sort:random(7)"]
+notes = "Shuffle the results. A seed, a number or a short word, keeps the order on a reload."
 
 [[directive]]
-examples = ["sort:random(7)"]
-notes = "Fix the random order, so a reload keeps it. The seed is a number or a short word."
-
-[[directive]]
-examples = ["sort:-power"]
-notes = "Turn a key around: the least power first."
+examples = ["sort:-amber"]
+notes = "Turn a key around: the least Æmber first."
 
 [[directive]]
 examples = ["print:all"]
@@ -331,11 +327,11 @@ examples = ["print:oldest"]
 notes = "Show the oldest printing of each card."
 
 [[directive]]
-examples = ["set:gr print:new"]
+examples = ["set:wc print:new"]
 notes = "Show only the cards whose first printing matches: the cards that are new in the set."
 
 [[directive]]
-examples = ["sort:random limit:10"]
+examples = ["sort:enhance limit:10"]
 notes = """
 Show the first 10 results after the sort. The count then shows 10 of the
 total, and the sidebar counts the whole result before the limit.
@@ -350,25 +346,25 @@ columns = ["Example", "Notes"]
 rows = "operator"
 
 [[operator]]
-examples = ["h:dis and t:creature", "h:dis t:creature"]
+examples = ["h:dis and tr:demon", "h:dis tr:demon"]
 notes = "Use `and` to search for cards that match all of the terms. A space is the same as `and`."
 
 [[operator]]
-examples = ["h:dis or h:mars", "h:dis,mars"]
+examples = ["h:logos or h:mars", "h:logos,mars"]
 notes = "Use `or` to search for cards that match at least one of the terms. A comma between values is the same as `or`."
 
 [[operator]]
-examples = ["not h:dis", "-is:anomaly"]
+examples = ["not h:untamed", "-tr:human"]
 notes = "Use `not` to exclude a term. A minus sign is the same as `not`."
 
 [[operator]]
-examples = ["power=5", "power!=5", "power<3", "power<=3", "power>5", "power>=5"]
+examples = ["power=4", "power!=4", "power<4", "power<=4", "power>4", "power>=4"]
 notes = "Compare a number to an amount. On power and armor, `:` is the same as `=`."
 
 [[operator]]
-examples = ["en:2", "en>=2"]
+examples = ["en:3", "en>=3"]
 notes = """
-On a count, `:` means that many or more: `en:2` is `en>=2`.
+On a count, `:` means that many or more: `en:3` is `en>=3`.
 """
 
 [[operator]]
@@ -376,11 +372,11 @@ examples = ["amber:", "amber>0"]
 notes = "A field with no value matches each card that has any value for it."
 
 [[operator]]
-examples = ["h:ekw t:cr enh:draw"]
+examples = ["h:ekw ab:omn en:cap"]
 notes = "The start of a value or a field name is enough when only one thing starts with it."
 
 [[operator]]
-examples = ['x:"steal 2 amber"']
+examples = ['x:"ready and fight"']
 notes = "Quotes keep the words together, in that order."
 
 # ---------------------------------------------------------------------------
