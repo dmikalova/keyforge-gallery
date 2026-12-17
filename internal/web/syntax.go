@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/dmikalova/keyforge-ui/searchdoc"
+	"github.com/dmikalova/mklv-ui/layout"
 )
 
 // syntaxTOML is the text of the search examples page. Edit it to change
@@ -36,35 +37,29 @@ var hints = syntaxDoc.HintPool(hintLen)
 // a test can parse each one.
 func SyntaxQueries() []string { return syntaxDoc.Queries() }
 
-// SyntaxIcons returns the icon names of the rows of the syntax file that
-// the page does not know, so a test can fail on a typo.
+// SyntaxIcons returns the icon names of the sidebar rows of the syntax
+// file that the page does not know, so a test can fail on a typo.
 func SyntaxIcons() []string {
 	var out []string
 
-	for _, s := range syntaxDoc.Sections {
-		for _, r := range s.Rows {
-			if _, ok := syntaxIcons[r.Icon]; !r.Query() && !ok {
-				out = append(out, r.Icon)
-			}
+	for _, r := range syntaxDoc.Rows("sidebar") {
+		if _, ok := syntaxIcons[r.Icon]; !ok {
+			out = append(out, r.Icon)
 		}
 	}
 
 	return out
 }
 
-// SyntaxRows returns the row terms of the section with the title, so a
-// test can check that the flags and directives of the site have a row.
-func SyntaxRows(title string) []string {
-	var out []string
+// SyntaxRows returns the examples of each row of a table of the syntax
+// file, such as "flag", so a test can check that the flags and directives
+// of the site have a row.
+func SyntaxRows(table string) [][]string {
+	rows := syntaxDoc.Rows(table)
+	out := make([][]string, 0, len(rows))
 
-	for _, s := range syntaxDoc.Sections {
-		if s.Title != title {
-			continue
-		}
-
-		for _, r := range s.Rows {
-			out = append(out, r.Term)
-		}
+	for _, r := range rows {
+		out = append(out, r.Examples)
 	}
 
 	return out
@@ -72,24 +67,26 @@ func SyntaxRows(title string) []string {
 
 // SyntaxFields returns the field names of the field table.
 func SyntaxFields() []string {
-	out := make([]string, 0, len(syntaxDoc.Fields))
-	for _, f := range syntaxDoc.Fields {
+	out := make([]string, 0, len(syntaxDoc.Fields()))
+	for _, f := range syntaxDoc.Fields() {
 		out = append(out, f.Name)
 	}
 
 	return out
 }
 
-// sortableSections are the sections whose table the reader can sort A to
-// Z. The field table is sortable too.
-var sortableSections = map[string]bool{"Flags": true, "Directives": true}
+// keyTable is the table of the keys of the gallery. The Help dialog lists
+// the keys on its own, so only the full page shows the Keys section.
+const keyTable = "key"
 
-// fieldRows are the rows of the field table: the examples of each field,
-// the full name first, and its notes.
-func fieldRows() []searchdoc.Row {
-	out := make([]searchdoc.Row, 0, len(syntaxDoc.Fields))
-	for _, f := range syntaxDoc.Fields {
-		out = append(out, searchdoc.Row{Term: strings.Join(f.Examples, ", "), Text: f.Notes})
+// shortcuts are the keys of the gallery from the syntax file, for the
+// Help dialog and the Keys section.
+func shortcuts() []layout.Shortcut {
+	rows := syntaxDoc.Rows(keyTable)
+	out := make([]layout.Shortcut, 0, len(rows))
+
+	for _, r := range rows {
+		out = append(out, layout.Shortcut{Keys: strings.Join(r.Keys, ", "), Text: r.Notes})
 	}
 
 	return out
@@ -98,11 +95,11 @@ func fieldRows() []searchdoc.Row {
 // sortName is the sort key of a row: its first query, without a leading
 // minus sign.
 func sortName(r searchdoc.Row) string {
-	if q := r.Queries(); len(q) > 0 {
-		return strings.ToLower(strings.TrimPrefix(q[0], "-"))
+	if len(r.Examples) > 0 {
+		return strings.ToLower(strings.TrimPrefix(r.Examples[0], "-"))
 	}
 
-	return r.Term
+	return r.Icon
 }
 
 // quickTitle is the title of the quick examples section, which the first

@@ -18,7 +18,7 @@
     "decks": 3
   },
   {
-    "name": "Bot Team",
+    "name": "Auto-Frog",
     "description": "The packet of the search examples page.",
     "confidence": "high",
     "cards": [{ "title": "Troll", "weight": 1 }],

@@ -784,10 +784,10 @@ func CompleteJSON(c search.Completions) string {
 // flagOrder sorts the flags in the order of the Flags table of the syntax
 // page. A flag without a row is last.
 func flagOrder(values []string) []string {
-	rows := SyntaxRows("Flags")
+	rows := SyntaxRows("flag")
 	at := func(v string) int {
-		i := slices.IndexFunc(rows, func(r string) bool {
-			return slices.Contains(strings.Split(r, ", "), "is:"+v)
+		i := slices.IndexFunc(rows, func(r []string) bool {
+			return slices.Contains(r, "is:"+v)
 		})
 		if i < 0 {
 			return len(rows)

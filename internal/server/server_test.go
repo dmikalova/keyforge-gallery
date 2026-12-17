@@ -427,8 +427,8 @@ func TestSyntaxCoversTheLanguage(t *testing.T) {
 	directives := map[string]bool{
 		search.DirSort: true, search.DirPrint: true, search.DirLimit: true,
 	}
-	flags := strings.Join(web.SyntaxRows("Flags"), " ") + " "
-	dirs := " " + strings.Join(web.SyntaxRows("Directives"), " ")
+	flags := strings.Join(slices.Concat(web.SyntaxRows("flag")...), " ") + " "
+	dirs := " " + strings.Join(slices.Concat(web.SyntaxRows("directive")...), " ")
 
 	for _, f := range src.Engine().Completions().Fields {
 		switch {
@@ -834,7 +834,7 @@ func TestPacketSearch(t *testing.T) {
 		`<p id="count" class="count" role="status" aria-atomic="true" data-count="5"><strong>5`,
 		`<span class="mk-facet-label"> Menagerie packet</span>`,
 		`&#34;name&#34;:&#34;packet&#34;`,
-		`&#34;values&#34;:[&#34;bigbrutes&#34;,&#34;botteam&#34;]`,
+		`&#34;values&#34;:[&#34;autofrog&#34;,&#34;bigbrutes&#34;]`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("packet page has no %q", want)
@@ -842,7 +842,7 @@ func TestPacketSearch(t *testing.T) {
 	}
 
 	syntax := get(t, h, "/syntax").Body.String()
-	if !strings.Contains(syntax, `href="/?q=packet%3Abot-team"`) ||
+	if !strings.Contains(syntax, `href="/?q=packet%3Aautofrog"`) ||
 		!strings.Contains(syntax, "<code>is:packet</code>") {
 		t.Error("the syntax page has no packet field")
 	}

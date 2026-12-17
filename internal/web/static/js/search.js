@@ -1018,7 +1018,7 @@
 
 // The first visit opens the quick examples (#intro). The browser keeps the
 // choice in localStorage: "seen" after the first time, or "always" after a
-// click on "Always show this", which opens them on each visit. For a
+// click on "Show on each visit", which opens them on each visit. For a
 // signed-in reader the account keeps it too (the setting gallery.intro),
 // so the choice follows the reader to each browser: the page waits for the
 // account settings (mklv:account) before it decides.

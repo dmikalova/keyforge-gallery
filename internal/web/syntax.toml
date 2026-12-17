@@ -1,402 +1,437 @@
 # The search examples page of the card gallery (/syntax and the Help
-# dialog). Each [[section]] is one part of the page, in order. In a text,
-# `x` is code, and [`q`] is the query q as a link to its search. A blank
-# line starts a new paragraph. A row term is a query, and the page shows it
-# as a link. A row with an icon shows the icon in place of a query.
+# dialog). Each [[section]] is one part of the page, in order. A section
+# shows the table that its `rows` names: rows = "flag" shows the [[flag]]
+# rows after it. Each row has `examples` (queries, each a link to its
+# search) and `notes`. A sidebar row has an `icon` in place of examples,
+# and a key row has `keys`.
+#
+# In a text, `x` is code, and [`q`] is the query q as a link to its search.
+# A blank line starts a new paragraph. `sortable = true` lets the reader
+# sort the table A to Z.
 #
 # The empty search bar shows one hint ("Try house:dis") at random on each
-# page load. The hints are the field examples and the row terms that fit
-# the bar on a 390px phone, plus the optional `hints` list. A section with
-# `nohints = true` gives no hints.
+# page load. The hints are the examples that fit the bar on a 390px phone,
+# plus the optional `hints` list. A section with `nohints = true` gives no
+# hints.
 #
-# A test runs every row term, field example and link as a search, so a typo
-# fails the build. Another test checks that each field, flag and directive
-# of the site has a row.
+# A test runs every example and link as a search, so a typo fails the
+# build. Another test checks that each field, flag and directive of the
+# site has a row.
 title = "Search examples"
 
 [[section]]
 text = """
-Use the search bar to filter KeyForge cards by their attributes, such as set, house, name, power, type, text, and more. Search terms can also be added by clicking on attributes in the side panel or card view.
+Use the search bar to filter KeyForge cards by their attributes, such as set,
+house, name, power, type, text and more. A click on a value in the sidebar or
+the card view also adds it to the search.
 """
+
+# ---------------------------------------------------------------------------
 
 [[section]]
 title = "Quick Examples"
 columns = ["Example", "Notes"]
+rows = "example"
 
-[[section.row]]
-term = "troll"
-text = "A fuzzy search across the card name and text."
+[[example]]
+examples = ["troll"]
+notes = "A fuzzy search across the card name and text."
 
-[[section.row]]
-term = '"steal 2 amber"'
-text = "Use quotes for an exact search."
+[[example]]
+examples = ['"steal 2 amber"']
+notes = "Use quotes for an exact search."
 
-[[section.row]]
-term = "name:\"scrivener favian\""
-text = "Search for cards with the specified name."
+[[example]]
+examples = ['name:"scrivener favian"']
+notes = "Search for cards with the name."
 
-[[section.row]]
-term = "set:aoa"
-text = "Search for cards in the specified set by its short code."
+[[example]]
+examples = ["set:aoa"]
+notes = "Search for cards in a set by its short code."
 
-[[section.row]]
-term = "type:creature"
-text = "Search for cards of the specified type."
+[[example]]
+examples = ["type:creature"]
+notes = "Search for cards of a type."
 
-[[section.row]]
-term = "set:toc and type:upgrade"
-text = "Use `and` to search for cards that match both criteria."
+[[example]]
+examples = ["set:toc and type:upgrade"]
+notes = "Use `and` to search for cards that match both terms."
 
-[[section.row]]
-term = "set:as or set:gr"
-text = "Use `or` to search for cards that match at least one of the criteria."
+[[example]]
+examples = ["set:as or set:gr"]
+notes = "Use `or` to search for cards that match at least one of the terms."
 
-[[section.row]]
-term = "-rarity:common"
-text = "Use `-` to exclude cards that match the specified criteria."
+[[example]]
+examples = ["-rarity:common"]
+notes = "Use `-` to exclude the cards that match a term."
 
-[[section.row]]
-term = "(set:dt or set:cc) and t:action"
-text = "Use parentheses to group terms together."
+[[example]]
+examples = ["(set:dt or set:cc) and t:action"]
+notes = "Use parentheses to group terms together."
 
-[[section.row]]
-term = "h:ek r:r t:act"
-text = "The start of search terms is enough and will be expanded."
+[[example]]
+examples = ["h:ek r:r t:act"]
+notes = "The start of a field name or a value is enough. The search bar writes it out in full."
 
-[[section]]
-title = "Tips"
-text = """
-These rules work for every field. Combine them to make one exact search.
-"""
-columns = ["Example", "Notes"]
-
-[[section.row]]
-term = "power=5, power!=5, power<3, power<=3, power>5, power>=5"
-text = "Compare a number: `=`, `!=`, `<`, `<=`, `>` and `>=`. On a stat, such as power, `:` is the same as `=`."
-
-[[section.row]]
-term = "h:dis,mars"
-text = "A comma between values matches any of them: Dis or Mars."
-
-[[section.row]]
-term = "h:dis t:creature"
-text = "A space between terms matches all of them: a Dis creature. It is the same as `and`."
-
-[[section.row]]
-term = "h:dis or h:mars"
-text = "`or` matches either term. `and` binds before `or`, so use parentheses to group."
-
-[[section.row]]
-term = "-h:dis, -is:anomaly"
-text = "A minus sign excludes the term."
-
-[[section.row]]
-term = "amber:, enhance:"
-text = "A field with no value matches each card that has any value for it."
-
-[[section.row]]
-term = "en:2, a:2, k:assault:2"
-text = "On a count, `:` means that many or more: `en:2` is `en>=2`. The counts are enhance icons, bonus Æmber and keyword numbers. Use `=` for an exact count."
-
-[[section.row]]
-term = "k:assault>=2, en:draw=2"
-text = "A keyword or an enhance icon takes a count."
-
-[[section.row]]
-term = "h:star, t:c, enh:draw"
-text = "The start of a value or a field name is enough when only one thing starts with it. The search bar writes it out in full."
-
-[[section.row]]
-term = 'x:"steal 2"'
-text = "Quotes keep the words together, in that order."
+# ---------------------------------------------------------------------------
 
 [[section]]
 title = "Fields"
-text = "Fields allow you to search for cards based on specific attributes."
-fields = true
-
-# The field table: each field shows its examples, the full name first
-# and then the alias. Each example is a link to its search.
+text = "Fields search for cards by one attribute. Each field has a short alias."
+columns = ["Example", "Notes"]
+rows = "field"
+sortable = true
 
 [[field]]
 name = "set"
 alias = "s"
-examples = ["set:\"Mass Mutation\"", "s:mm"]
-notes = "Matches on set code or name."
+examples = ['set:"Mass Mutation"', "s:mm"]
+notes = "Matches on the set code or name."
 
 [[field]]
 name = "house"
 alias = "h"
 examples = ["house:staralliance", "h:star"]
-notes = "Matches on house name."
+notes = "Matches on the house name."
 
 [[field]]
 name = "name"
 alias = "n"
-examples = ["name:anthony", "n:\"the tide\""]
-notes = "Matches on card name, ignoring punctuation."
+examples = ["name:anthony", 'n:"gezdrutyo"']
+notes = "Matches on the card name, ignoring capitals, accents, and punctuation."
 
 [[field]]
 name = "power"
 alias = "p"
 examples = ["power:8", "p>=5"]
-notes = "Matches on printed power."
+notes = "Matches on the printed power."
 
 [[field]]
 name = "armor"
 alias = "ar"
 examples = ["armor:6", "ar>=1"]
-notes = "Matches on printed armor."
+notes = "Matches on the printed armor."
 
 [[field]]
 name = "type"
 alias = "t"
-examples = ["type:artifact", "t:c", "type:prophecy", "t:token"]
-notes = "Matches on card type. After action, artifact, creature and upgrade come the cards outside the 36 cards of a deck: tide, token creature, prophecy and archon power."
+examples = ["type:artifact", "t:proph"]
+notes = """
+Matches on the card type.
+"""
 
 [[field]]
 name = "trait"
 alias = "tr"
 examples = ["trait:giant", "tr:knight"]
-notes = "Matches on card trait."
+notes = "Matches on a card trait."
 
 [[field]]
 name = "keyword"
 alias = "k"
-examples = ["keyword:taunt", "k:assault>=2"]
+examples = ["keyword:taunt", "k:assault>2"]
 notes = "Matches on a keyword, with an optional number."
 
 [[field]]
 name = "text"
 alias = "x"
-examples = ["text:\"steal 2 amber\"", "x:capture"]
+examples = ['text:"steal 2 amber"', "x:capture"]
 notes = "Matches on the card text."
 
 [[field]]
 name = "ability"
 alias = "ab"
 examples = ["ability:reap", "ab:fight,reap"]
-notes = "Matches on ability trigger."
+notes = "Matches on an ability trigger."
 
 [[field]]
 name = "amber"
 alias = "a"
 examples = ["amber:2", "a=1", "amber:"]
-notes = "Matches on printed bonus Æmber. `amber:2` matches 2 or more, and `a=1` exactly 1. `amber:` alone matches more than 0."
+notes = "Matches on the printed bonus Æmber."
 
 [[field]]
 name = "enhance"
 alias = "en"
-examples = ["enhance:draw", "en:2", "en:draw and en:discard>1", "enhance:"]
-notes = "Matches on enhance icons. `en:2` matches 2 or more icons in all."
+examples = ["enhance:draw", "en:2"]
+notes = "Matches on the enhance icons."
 
 [[field]]
 name = "rarity"
 alias = "r"
 examples = ["rarity:rare", "r:special"]
-notes = "Matches on card rarity."
+notes = "Matches on the card rarity."
 
 [[field]]
 name = "flavor"
 alias = "fl"
-examples = ["flavor:\"Do you want imps?\"", "fl:imps"]
-notes = "Matches on flavor text."
+examples = ['flavor:"Do you want imps?"', "fl:imps"]
+notes = "Matches on the flavor text."
 
 [[field]]
 name = "number"
 alias = "#"
 examples = ["number:001", "#001"]
-notes = "Matches on card number."
+notes = "Matches on the card number."
 
 [[field]]
 name = "artist"
 alias = "art"
 examples = ["artist:fabio", "art:none"]
-notes = "Matches on the artist of a printing."
+notes = "Matches on the artist of a printing. `art:none` matches a printing without a known artist."
 
 [[field]]
 name = "notes"
 examples = ["notes:maverick", "notes:always"]
-notes = "Matches on deck generation notes."
+notes = "Matches on the deck generation notes."
 
 [[field]]
 name = "packet"
-examples = ["packet:bot-team", "packet:bot"]
+examples = ["packet:autofrog"]
 notes = "Matches on the Menagerie packet."
 
 [[field]]
 name = "language"
 alias = "lang"
-examples = ["language:es", "lang:russian"]
+examples = ["language:spanish", "lang:es"]
 notes = "Shows the cards with a printing in the language, with that image."
+
+# ---------------------------------------------------------------------------
 
 [[section]]
 title = "Flags"
-text = "Flags are used to filter on specific card attributes."
+text = "Flags match the cards with one property."
 columns = ["Example", "Notes"]
+rows = "flag"
+sortable = true
 
-[[section.row]]
-term = "is:gigantic"
-text = "One half of a gigantic creature."
+[[flag]]
+examples = ["is:gigantic"]
+notes = "One half of a gigantic creature."
 
-[[section.row]]
-term = "is:eviltwin"
-text = "An evil twin card."
+[[flag]]
+examples = ["is:eviltwin"]
+notes = "An Evil Twin card."
 
-[[section.row]]
-term = "is:houseless"
-text = "A card without a default house."
+[[flag]]
+examples = ["is:houseless"]
+notes = "A card without a default house."
 
-[[section.row]]
-term = "is:anomaly"
-text = "A card with an anomaly printing."
+[[flag]]
+examples = ["is:anomaly"]
+notes = "A card with an anomaly printing."
 
-[[section.row]]
-term = "is:revenant"
-text = "A Revenant card."
+[[flag]]
+examples = ["is:revenant"]
+notes = "A Revenant card."
 
-[[section.row]]
-term = "is:skybeast"
-text = "A Skybeast card."
+[[flag]]
+examples = ["is:skybeast"]
+notes = "A Skybeast card."
 
-[[section.row]]
-term = "is:mercenary"
-text = "A Mercenary card."
+[[flag]]
+examples = ["is:mercenary"]
+notes = "A Mercenary card."
 
-[[section.row]]
-term = "is:reprint"
-text = "A card in more than one set."
+[[flag]]
+examples = ["is:reprint"]
+notes = "A card in more than one set."
 
-[[section.row]]
-term = "is:errata"
-text = "A card that has errata or a change in its text."
+[[flag]]
+examples = ["is:errata"]
+notes = "A card that has errata or a change in its text."
 
-[[section.row]]
-term = "is:packet"
-text = "A card of a Menagerie packet."
+[[flag]]
+examples = ["is:packet"]
+notes = "A card of a Menagerie packet."
 
-[[section.row]]
-term = "is:mv, -is:mv"
-text = "A card that is found in Master Vault decks."
+[[flag]]
+examples = ["is:mv", "-is:mv"]
+notes = "A card that is in Master Vault decks."
 
-[[section.row]]
-term = "is:community"
-text = "A Community card."
+[[flag]]
+examples = ["is:community"]
+notes = "A Community card."
 
-[[section.row]]
-term = "is:vaultassault"
-text = "A Vault Assault card."
+[[flag]]
+examples = ["is:vaultassault"]
+notes = "A Vault Assault card."
 
-[[section.row]]
-term = "is:mverror"
-text = "A printing with a Master Vault data error."
+[[flag]]
+examples = ["is:mverror"]
+notes = "A printing with a Master Vault data error."
 
-[[section.row]]
-term = "is:copies2"
-text = "A card that is always in a deck 2 or more times."
+[[flag]]
+examples = ["is:copies2"]
+notes = "A card that is always in a deck 2 or more times."
 
-[[section.row]]
-term = "is:copies3"
-text = "A card that is always in a deck 3 or more times."
+[[flag]]
+examples = ["is:copies3"]
+notes = "A card that is always in a deck 3 or more times."
+
+# ---------------------------------------------------------------------------
 
 [[section]]
 title = "Directives"
-text = """
-A directive changes the order or the number of the results. It selects no
-cards.
-"""
+text = "A directive changes the order or the number of the results. It selects no cards."
 columns = ["Example", "Notes"]
+rows = "directive"
+sortable = true
 # A directive selects no cards, so it is no hint.
 nohints = true
 
-[[section.row]]
-term = "sort:power"
-text = """
+[[directive]]
+examples = ["sort:power"]
+notes = """
 Sort by a list of keys: name, set, house, type, rarity, power, armor, amber,
-enhance, artist (printings without an artist last). The number keys sort the
+enhance, artist. The number keys sort the
 most first, and the other keys sort A to Z.
 """
 
-[[section.row]]
-term = "sort:set,-power,name"
-text = """
+[[directive]]
+examples = ["sort:set,-power,name"]
+notes = """
 Each key sorts the ties of the keys before it. A minus sign turns one key
-around. A card without power or armor (not a creature) is last in both
-directions.
+around.
 """
 
-[[section.row]]
-term = "sort:default"
-text = """
+[[directive]]
+examples = ["sort:default"]
+notes = """
 The order without a `sort:`. A query with a name or a bare word sorts by the
 best name match: the whole name, then the start of the name, then the start of
-a word, then the rest. Other queries sort by house, then by name. The
-sort by house puts the cards without a house last, in groups: anomalies, the
-houseless kinds, the Vault Assault cards, the Community cards, then the
-reference cards.
+a word, then the rest. Other queries sort by house, then by name. The sort by
+house puts the cards without a house last, in groups: anomalies, the houseless
+kinds, the Vault Assault cards, the Community cards, then the reference cards.
 """
 
-[[section.row]]
-term = "sort:random"
-text = "Shuffle the results. It takes no other key."
+[[directive]]
+examples = ["sort:random"]
+notes = "Shuffle the results. It takes no other key."
 
-[[section.row]]
-term = "sort:random(7)"
-text = "Fix the random order, so a reload keeps it. The seed is a number or a short word."
+[[directive]]
+examples = ["sort:random(7)"]
+notes = "Fix the random order, so a reload keeps it. The seed is a number or a short word."
 
-[[section.row]]
-term = "sort:-power"
-text = "Turn a key around: the least power first."
+[[directive]]
+examples = ["sort:-power"]
+notes = "Turn a key around: the least power first."
 
-[[section.row]]
-term = "print:all"
-text = "Show each printing, not each card."
+[[directive]]
+examples = ["print:all"]
+notes = "Show each printing, not each card."
 
-[[section.row]]
-term = "print:newest"
-text = "Show the newest printing of each card, also when the filter names an older set."
+[[directive]]
+examples = ["print:newest"]
+notes = "Show the newest printing of each card, also when the filter names an older set."
 
-[[section.row]]
-term = "print:oldest"
-text = "Show the oldest printing of each card."
+[[directive]]
+examples = ["print:oldest"]
+notes = "Show the oldest printing of each card."
 
-[[section.row]]
-term = "set:gr print:new"
-text = "Show only the cards whose first printing matches: the cards that are new in the set."
+[[directive]]
+examples = ["set:gr print:new"]
+notes = "Show only the cards whose first printing matches: the cards that are new in the set."
 
-[[section.row]]
-term = "sort:random limit:10"
-text = """
-Show the first 10 results after the sort. The count then shows 10 of the total,
-and the side panel counts the whole result before the limit.
+[[directive]]
+examples = ["sort:random limit:10"]
+notes = """
+Show the first 10 results after the sort. The count then shows 10 of the
+total, and the sidebar counts the whole result before the limit.
 """
+
+# ---------------------------------------------------------------------------
+
+[[section]]
+title = "Operators"
+text = "Operators join terms and compare the values of fields."
+columns = ["Example", "Notes"]
+rows = "operator"
+
+[[operator]]
+examples = ["h:dis and t:creature", "h:dis t:creature"]
+notes = "Use `and` to search for cards that match all of the terms. A space is the same as `and`."
+
+[[operator]]
+examples = ["h:dis or h:mars", "h:dis,mars"]
+notes = "Use `or` to search for cards that match at least one of the terms. A comma between values is the same as `or`."
+
+[[operator]]
+examples = ["not h:dis", "-is:anomaly"]
+notes = "Use `not` to exclude a term. A minus sign is the same as `not`."
+
+[[operator]]
+examples = ["power=5", "power!=5", "power<3", "power<=3", "power>5", "power>=5"]
+notes = "Compare a number to an amount. On power and armor, `:` is the same as `=`."
+
+[[operator]]
+examples = ["en:2", "en>=2"]
+notes = """
+On a count, `:` means that many or more: `en:2` is `en>=2`.
+"""
+
+[[operator]]
+examples = ["amber:", "amber>0"]
+notes = "A field with no value matches each card that has any value for it."
+
+[[operator]]
+examples = ["h:ekw t:cr enh:draw"]
+notes = "The start of a value or a field name is enough when only one thing starts with it."
+
+[[operator]]
+examples = ['x:"steal 2 amber"']
+notes = "Quotes keep the words together, in that order."
+
+# ---------------------------------------------------------------------------
 
 [[section]]
 title = "Sidebar"
 text = """
-A click on a value in the sidebar adds it to the query, and a second click
+A click on a value in the sidebar adds it to the search, and a second click
 removes it. An Alt-click or a long press excludes the value. The order button
-next to a heading changes the order of its values. Its hover text gives the
-current order. The browser keeps the order for the next visit.
+next to a heading changes the order of its values.
 """
-columns = ["Icon", "Order"]
+columns = ["Order", "Notes"]
+rows = "sidebar"
 
-[[section.row]]
+[[sidebar]]
 icon = "natural"
-text = "The default order of the values, such as the set order."
+notes = "The default order of the values, such as the set order."
 
-[[section.row]]
+[[sidebar]]
 icon = "alpha"
-text = "A to Z."
+notes = "A to Z."
 
-[[section.row]]
+[[sidebar]]
 icon = "ralpha"
-text = "Z to A."
+notes = "Z to A."
 
-[[section.row]]
+[[sidebar]]
 icon = "count"
-text = "The most cards first."
+notes = "The most cards first."
 
-[[section.row]]
+[[sidebar]]
 icon = "rcount"
-text = "The fewest cards first."
+notes = "The fewest cards first."
+
+# ---------------------------------------------------------------------------
+[[section]]
+title = "Keys"
+text = "These keys work on each page of the gallery, when the focus is not in a text field."
+rows = "key"
+
+[[key]]
+keys = ["← → ↑ ↓", "h j k l"]
+notes = "Move between the cards, or step through the card view."
+
+[[key]]
+keys = ["+", "-"]
+notes = "Make the cards larger or smaller."
+
+[[key]]
+keys = ["Enter"]
+notes = "Open the card."
+
+[[key]]
+keys = ["Tab", "Enter"]
+notes = "Take the suggestion of the list."

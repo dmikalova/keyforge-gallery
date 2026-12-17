@@ -16,34 +16,33 @@ import (
 templ SyntaxPage(feedback bool, example string) {
 	@page("Search examples · KeyForge card gallery", "Search examples for the KeyForge card gallery.", PageView{Feedback: feedback, Example: example, Path: "/syntax"}, false) {
 		<main class="syntax">
-			@SyntaxContent()
-			<h2>Keys</h2>
-			<p>These keys work on each page of the gallery, when the focus is not in a text field.</p>
-			@layout.KeysTable(Site)
+			@SyntaxContent(true)
 		</main>
 	}
 }
 
 // SyntaxContent is the text of the syntax page. The page and the syntax
-// modal (/syntax/content) both use it, so the text has one source.
-templ SyntaxContent() {
+// modal (/syntax/content) both use it, so the text has one source. Only the
+// page shows the Keys section: the Help dialog lists the keys on its own.
+templ SyntaxContent(page bool) {
 	<h1 id="syntax-title">{ syntaxDoc.Title }</h1>
 	for _, sec := range syntaxDoc.Sections {
-		if sec.Title == quickTitle {
-			@quickHead("h2")
-		} else if sec.Title != "" {
-			<h2>{ sec.Title }</h2>
-		}
-		for _, p := range sec.Paragraphs() {
-			<p>
-				@searchdoc.Inline(p, SearchURL)
-			</p>
-		}
-		if sec.Fields {
-			@syntaxTable([]string{"Example", "Notes"}, true, fieldRows())
-		}
-		if len(sec.Rows) > 0 {
-			@syntaxTable(sec.Columns, sortableSections[sec.Title], sec.Rows)
+		if sec.Table != keyTable || page {
+			if sec.Title == quickTitle {
+				@quickHead("h2")
+			} else if sec.Title != "" {
+				<h2>{ sec.Title }</h2>
+			}
+			for _, p := range sec.Paragraphs() {
+				<p>
+					@searchdoc.Inline(p, SearchURL)
+				</p>
+			}
+			if sec.Table == keyTable {
+				@layout.KeysTable(Site)
+			} else if sec.Table != "" {
+				@syntaxTable(sec.Columns, sec.Sortable, syntaxDoc.Rows(sec.Table))
+			}
 		}
 	}
 }
@@ -78,7 +77,7 @@ templ syntaxTable(columns []string, sortable bool, rows []searchdoc.Row) {
 						@syntaxTerm(r)
 					</td>
 					<td>
-						@searchdoc.Inline(r.Text, SearchURL)
+						@searchdoc.Inline(r.Notes, SearchURL)
 					</td>
 				</tr>
 			}
@@ -90,14 +89,11 @@ templ syntaxTable(columns []string, sortable bool, rows []searchdoc.Row) {
 // search, or a sidebar order icon with its optional label.
 templ syntaxTerm(r searchdoc.Row) {
 	if r.Query() {
-		for _, q := range r.Queries() {
+		for _, q := range r.Examples {
 			<a rel="nofollow" href={ templ.SafeURL(SearchURL(q)) }><code>{ q }</code></a>
 		}
 	} else {
 		<span class="mk-facet-mode syntax-icon" data-mode={ r.Icon } role="img" aria-label={ syntaxIcons[r.Icon] }></span>
-		if r.Term != "" {
-			{ " " + r.Term }
-		}
 	}
 }
 
@@ -105,7 +101,7 @@ templ syntaxTerm(r searchdoc.Row) {
 // (/syntax/content).
 templ SyntaxHelp() {
 	<div class="syntax">
-		@SyntaxContent()
+		@SyntaxContent(false)
 	</div>
 }
 
@@ -118,12 +114,12 @@ templ quickHead(tag string) {
 		} else {
 			<h2 id="intro-title">{ quickTitle }</h2>
 		}
-		<button type="button" class="mk-button mk-small" data-intro-always aria-pressed="false" title="Show the quick examples on each visit">Always show this</button>
+		<button type="button" class="mk-button mk-small" data-intro-always aria-pressed="false" title="Open the search examples on each visit">Show on each visit</button>
 	</div>
 }
 
 // IntroDialog shows the quick examples to a first-time reader. search.js
-// opens it once, or on each visit after "Always show this".
+// opens it once, or on each visit after "Show on each visit".
 templ IntroDialog() {
 	<dialog id="intro" class="mk-dialog syntax-intro" aria-labelledby="intro-title">
 		<div class="mk-dialog-head">
@@ -139,7 +135,7 @@ templ IntroDialog() {
 						@searchdoc.Inline(p, SearchURL)
 					</p>
 				}
-				@syntaxTable(sec.Columns, false, sec.Rows)
+				@syntaxTable(sec.Columns, false, syntaxDoc.Rows(sec.Table))
 			}
 			<p>Press <kbd>?</kbd> or use Help in the menu for every example.</p>
 		</div>
