@@ -15,7 +15,7 @@ import (
 // A deck card object has one printing and no packet, so card() lacks them.
 var galleryOnly = regexp.MustCompile(
 	`\b(sort|print|order|unique|seed|limit|language|lang|notes?|packet):` +
-		`|\bis:(mv|packet|note|copies\d)\b`,
+		`|\bis:(mv|packet|note|copies\d|community|vaultassault)\b`,
 )
 
 // TestSyntaxInCardQuery checks that each query of the search examples page

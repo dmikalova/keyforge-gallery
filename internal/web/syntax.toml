@@ -16,9 +16,7 @@ title = "Search examples"
 
 [[section]]
 text = """
-Use the search bar to filter KeyForge cards by their attributes, such as house,
-power, keywords, type, set, rarity, and more. Search terms can also be added by
-clicking on attributes in the side panel or card view.
+Use the search bar to filter KeyForge cards by their attributes, such as set, house, name, power, type, text, and more. Search terms can also be added by clicking on attributes in the side panel or card view.
 """
 
 [[section]]
@@ -58,7 +56,7 @@ term = "-rarity:common"
 text = "Use `-` to exclude cards that match the specified criteria."
 
 [[section.row]]
-term = "(set:dt or set:cc) t:creature"
+term = "(set:dt or set:cc) and t:action"
 text = "Use parentheses to group terms together."
 
 [[section.row]]
@@ -67,13 +65,7 @@ text = "The start of search terms is enough and will be expanded."
 
 [[section]]
 title = "Fields"
-text = """
-Fields allow you to search for cards based on specific attributes.
-
-A field with `:` and no value matches the cards with any value: [`enhance:`]
-finds every card with an enhance icon. A `:` before a comparison is dropped:
-`a:>=2` is [`a>=2`].
-"""
+text = "Fields allow you to search for cards based on specific attributes."
 fields = true
 
 # The field table. examples are links to their search.
@@ -129,7 +121,7 @@ notes = "Matches on a keyword, with an optional number."
 [[field]]
 name = "text"
 alias = "x"
-examples = ['x:"steal 2"']
+examples = ['x:"steal 2 amber"']
 notes = "Matches on the card text."
 
 [[field]]
@@ -148,7 +140,7 @@ notes = "Matches on printed bonus Æmber. `amber:` alone matches more than 0."
 name = "enhance"
 alias = "en"
 examples = ["enhance:draw", "en:draw and en:discard>1", "enhance:"]
-notes = "Matches on enhance icons. `enhance:` alone matches any icon."
+notes = "Matches on enhance icons."
 
 [[field]]
 name = "rarity"
@@ -173,12 +165,6 @@ name = "artist"
 alias = "art"
 examples = ["art:fabio"]
 notes = "Matches on the artist of a printing."
-
-[[field]]
-name = "group"
-alias = "g"
-examples = ["g:anomaly"]
-notes = "Matches on the group of a card without a house."
 
 [[field]]
 name = "notes"
@@ -261,7 +247,15 @@ text = "A card of a Menagerie packet."
 
 [[section.row]]
 term = "is:mv, -is:mv"
-text = "A Master Vault card: no Community card and no Vault Assault card."
+text = "A card that is found in Master Vault decks."
+
+[[section.row]]
+term = "is:community"
+text = "A Community card."
+
+[[section.row]]
+term = "is:vaultassault"
+text = "A Vault Assault card."
 
 [[section.row]]
 term = "is:mverror"

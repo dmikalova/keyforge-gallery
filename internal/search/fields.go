@@ -113,9 +113,6 @@ const (
 // FieldPacket is the field of the Menagerie packets of a card (CardPackets).
 const FieldPacket = "packet"
 
-// FieldGroup is the field of the groups of the cards without a house.
-const FieldGroup = "group"
-
 // HouseNone is the house value of a card without a house.
 const HouseNone = "none"
 
@@ -193,18 +190,6 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			},
 		},
 		{
-			// group is the sort group of a card without a house (GroupOf). A
-			// card with a house has no group.
-			Name: FieldGroup, Alias: "g", Kind: query.KindEnum, Values: groupOrder,
-			Strings: func(en *Entry) []string {
-				if !lastGroup(en.Card) {
-					return nil
-				}
-
-				return []string{cardquery.GroupOf(en.Card)}
-			},
-		},
-		{
 			Name: "set", Alias: "s", Kind: query.KindEnum, Values: setValues, Canon: setCanon,
 			Strings: func(en *Entry) []string {
 				return each(en, func(p *card.Printing) []string { return setNames(p.Set) })
@@ -220,7 +205,9 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 			Strings: func(en *Entry) []string { return []string{en.Card.Type} },
 		},
 		{
-			Name: "rarity", Alias: "r", Kind: query.KindEnum, Values: rarities,
+			// The rarity values are the printed rarities only. An anomaly or a
+			// token creature is a flag: is:anomaly, is:tokencreature.
+			Name: "rarity", Alias: "r", Kind: query.KindEnum, Values: realRarities(rarities),
 			Strings: func(en *Entry) []string {
 				return each(en, func(p *card.Printing) []string { return []string{p.Rarity} })
 			},
@@ -400,9 +387,10 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 		out = append(out, cardFlag(name))
 	}
 
-	// Each group of the cards without a house is a flag too: is:prophecy is
-	// group:prophecy. A card flag of the same name also counts.
-	for _, name := range card.HouselessGroups {
+	// Each group of the cards without a house is a flag: is:prophecy, and
+	// is:community for the variant cards. A card flag of the same name also
+	// counts.
+	for _, name := range groupOrder {
 		if !slices.Contains(known, name) {
 			known = append(known, name)
 			out = append(out, groupFlag(name))
@@ -581,6 +569,23 @@ func noteTexts(en *Entry) []string {
 	out := make([]string, len(en.Card.Notes))
 	for i, n := range en.Card.Notes {
 		out[i] = n.Text
+	}
+
+	return out
+}
+
+// printedRarities are the rarities printed on the cards, in order.
+var printedRarities = []string{"common", "uncommon", "rare", "special"}
+
+// realRarities returns the printed rarities among the rarities of the data,
+// in the printed order.
+func realRarities(have []string) []string {
+	var out []string
+
+	for _, r := range printedRarities {
+		if slices.ContainsFunc(have, func(h string) bool { return strings.EqualFold(h, r) }) {
+			out = append(out, r)
+		}
 	}
 
 	return out

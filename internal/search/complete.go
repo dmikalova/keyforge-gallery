@@ -117,7 +117,6 @@ var fieldDocs = map[string]string{
 	"text":            "Card text",
 	"flavor":          "Flavor text",
 	"house":           "House",
-	FieldGroup:        "Houseless group: anomaly, prophecy",
 	"set":             "Printed in the set",
 	"first":           "First printed in the set",
 	"type":            "Card type",
@@ -187,10 +186,6 @@ func (e *Engine) valueLabel(field, v string) string {
 
 	if field == query.FlagField {
 		return e.labels.Flag(v)
-	}
-
-	if field == FieldGroup {
-		return e.labels.Group(v)
 	}
 
 	return v
@@ -423,8 +418,9 @@ func (e *Engine) enumValues(f query.FieldInfo) ([]string, map[string]string) {
 		}
 
 		// The factions of a house (Elders) are not offered: the site shows
-		// them as their house.
-		if _, faction := HouseParents[n]; faction && f.Name == "house" {
+		// them as their house. Darkness is not offered either: its cards
+		// show only for a search that names it, such as h:darkness or s:cd.
+		if _, faction := HouseParents[n]; (faction && f.Name == "house") || n == HouseDarkness {
 			continue
 		}
 

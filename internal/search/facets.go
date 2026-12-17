@@ -109,7 +109,9 @@ func (t *tally) card(e *Engine, c *card.Card) {
 func (t *tally) printing(e *Engine, it Item) {
 	p := it.Printing
 	t.sets[it.Set.Code]++
-	t.rarities[p.Rarity]++
+	if printed(p.Rarity) {
+		t.rarities[p.Rarity]++
+	}
 	for _, h := range []string{ParentHouse(PrintHouse(it.Card, p))} {
 		t.houses[h]++
 	}
@@ -417,12 +419,13 @@ func cardArtists(c *card.Card) []string {
 	return out
 }
 
-// cardRarities returns the rarities of a card's printings, one time each.
+// cardRarities returns the printed rarities of a card's printings, one time
+// each. An anomaly or a token creature rarity is a flag, not a rarity.
 func cardRarities(c *card.Card) []string {
 	var out []string
 
 	for _, p := range c.Printings {
-		if p.Rarity != "" && !slices.Contains(out, p.Rarity) {
+		if printed(p.Rarity) && !slices.Contains(out, p.Rarity) {
 			out = append(out, p.Rarity)
 		}
 	}
@@ -505,4 +508,10 @@ func typeRank(t string) int {
 	default:
 		return 0
 	}
+}
+
+// printed reports whether a rarity is one that cards print, not a card kind
+// such as Anomaly or Token Creature.
+func printed(rarity string) bool {
+	return len(realRarities([]string{rarity})) == 1
 }

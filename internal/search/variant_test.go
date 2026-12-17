@@ -34,8 +34,8 @@ func TestVariantCardsSearch(t *testing.T) {
 		q    string
 		want []string
 	}{
-		{"group:community", []string{"community-001", "community-074"}},
-		{"g:vaultassault", []string{"va-va01", "va-va04"}},
+		{"is:community", []string{"community-001", "community-074"}},
+		{"is:vaultassault", []string{"va-va01", "va-va04"}},
 		{"s:com25", []string{"community-001"}},
 		{`set:"Community 2026"`, []string{"community-074"}},
 		{"s:va", []string{"va-va01", "va-va04"}},
@@ -44,12 +44,12 @@ func TestVariantCardsSearch(t *testing.T) {
 		{"t:title", []string{"va-va01"}},
 		{"#VA04", []string{"va-va04"}},
 		{"r:uncommon s:com25,com26", nil},
-		{"r:common g:community", []string{"community-001", "community-074"}},
+		{"r:common is:community", []string{"community-001", "community-074"}},
 		// The lore and the skip cost are card text.
 		{`x:"preliminary results"`, []string{"community-074"}},
 		{`x:"cannot be skipped"`, []string{"community-001"}},
 		{`art:"Daniel Cotter"`, []string{"va-va04"}},
-		{"is:mv g:community", nil},
+		{"is:mv is:community", nil},
 		{"-is:mv", variantIDs},
 	}
 

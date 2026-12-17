@@ -92,7 +92,6 @@ func TestSearchMatches(t *testing.T) {
 			[]string{"dark-aember-vault", "gateway-to-dis-dis", "mothergun-mars"},
 		},
 		{"tr:giant ar>=1", nil},
-		{"r:token", []string{"berserker-brobnar"}},
 	}
 
 	for _, c := range cases {
