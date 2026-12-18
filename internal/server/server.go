@@ -583,11 +583,19 @@ func (s *Server) export(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Component) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if w.Header().Get("Cache-Control") == "" {
+		w.Header().Set("Cache-Control", htmlCache)
+	}
 
 	if err := c.Render(r.Context(), w); err != nil {
 		s.log.Warn("render a page", "error", err)
 	}
 }
+
+// htmlCache is the Cache-Control of a page. The cards change only with a
+// new dataset, so the browser keeps a page for 5 minutes. The header can
+// show the reader's account, so no shared cache keeps it.
+const htmlCache = "private, max-age=300"
 
 // health reports the dataset version and the number of cards.
 func (s *Server) health(w http.ResponseWriter, _ *http.Request) {

@@ -313,6 +313,7 @@ func TestSecurityHeaders(t *testing.T) {
 		"X-Content-Type-Options":    httpx.NoSniff,
 		"X-Frame-Options":           httpx.Frame,
 		"Referrer-Policy":           httpx.Referrer,
+		"Cache-Control":             htmlCache,
 	} {
 		if got := w.Header().Get(name); got != want {
 			t.Errorf("%s = %q, want %q", name, got, want)
