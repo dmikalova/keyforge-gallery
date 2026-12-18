@@ -134,9 +134,6 @@ type PageView struct {
 	// Collage is the absolute URL of the link preview image of the page: a
 	// collage of cards (/og.jpg), or empty.
 	Collage string
-	// CollageAlt describes the Collage image. The default is a collage of
-	// cards.
-	CollageAlt string
 	// Example is the one-term query that the empty search bar shows as a
 	// hint. The server picks one at random for each page load.
 	Example string

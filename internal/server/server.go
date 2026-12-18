@@ -293,7 +293,6 @@ func (s *Server) queryPage(
 		v.Collage = siteURL(r) + "/og.jpg?" + collageParams(q, s.seed())
 	} else if d := previewCard(e, rand.Uint64()); d != nil {
 		v.Collage = siteURL(r) + web.CardPageURL(d.ID) + "/og.jpg"
-		v.CollageAlt = d.Title + ", a KeyForge card, with its text"
 	}
 
 	if c != nil {

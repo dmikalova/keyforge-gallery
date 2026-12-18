@@ -576,7 +576,6 @@ func (c *checker) cardPage() {
 			`property="og:image" content="http`,
 			`property="og:image:width" content="1200"`,
 			`property="og:image:height" content="630"`,
-			`property="og:image:alt" content="Troll"`,
 			`name="twitter:card" content="summary_large_image"`,
 		)
 	}
