@@ -120,7 +120,7 @@ func SearchPage(v PageView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = page(PageTitle(v.Query), "Search every KeyForge card by house, set, type, keyword, power, and more.", v, true).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = page(PageTitle(v.Query), "Search every KeyForge card by house, set, type, keyword, power, and more. Open a card to see its art, its text, and the cards related to it.", v, true).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

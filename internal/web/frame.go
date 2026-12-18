@@ -2,7 +2,6 @@ package web
 
 import (
 	"cmp"
-	"encoding/json"
 	"net/url"
 	"strconv"
 
@@ -141,23 +140,9 @@ const Origin = "https://gallery.keyforge.cards"
 // jsonLD is the structured data of the site: a WebSite with a SearchAction,
 // so a search engine can offer the search of the gallery.
 func jsonLD() templ.Component {
-	b, err := json.Marshal(map[string]any{
-		"@context": "https://schema.org",
-		"@type":    "WebSite",
-		"name":     "KeyForge card gallery",
-		"url":      Origin + "/",
-		"potentialAction": map[string]any{
-			"@type":       "SearchAction",
-			"target":      Origin + "/?q={search_term_string}",
-			"query-input": "required name=search_term_string",
-		},
-	})
-	if err != nil {
-		return templ.NopComponent
-	}
-
-	// json.Marshal escapes <, > and &, so the text cannot end the script.
-	return templ.Raw(`<script type="application/ld+json">` + string(b) + `</script>`)
+	return layout.JSONLD(layout.WebSite(
+		"KeyForge card gallery", Origin+"/", "", Origin+"/?q={search_term_string}",
+	))
 }
 
 // galleryOG is the link preview of a page without its own: the Cards

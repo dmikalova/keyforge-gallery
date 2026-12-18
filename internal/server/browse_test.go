@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/dmikalova/mklv-ui/httpx"
 	"github.com/dmikalova/mklv-ui/robots"
 
 	"github.com/dmikalova/keyforge-gallery/internal/search"
@@ -116,6 +118,9 @@ func TestBrowseRedirects(t *testing.T) {
 		"/set/%C3%86mber%20Skies": "/set/aemberskies",
 		"/type/Creature":          "/type/creature",
 		"/rarity/RARE":            "/rarity/rare",
+		// A trailing slash goes to the path without it (httpx.TrimSlash).
+		"/house/":     "/house",
+		"/house/dis/": "/house/dis",
 	} {
 		w := get(t, h, from)
 		if w.Code != http.StatusMovedPermanently || w.Header().Get("Location") != to {
@@ -125,7 +130,7 @@ func TestBrowseRedirects(t *testing.T) {
 
 	for _, path := range []string{
 		"/house/nosuch", "/set/nosuch", "/type/nosuch", "/rarity/nosuch", "/house/none",
-		"/house/", "/house/dis/",
+		"/house",
 	} {
 		w := get(t, h, path)
 		if w.Code != http.StatusNotFound {
@@ -293,5 +298,27 @@ func TestSearchRedirectsToBrowsePage(t *testing.T) {
 	if !strings.Contains(body, `"url":"/house/dis"`) ||
 		!strings.Contains(body, `"title":"Dis cards · KeyForge card gallery"`) {
 		t.Errorf("the live search has no browse page URL:\n%s", body)
+	}
+}
+
+// TestSecurityHeaders checks that a page has the shared security headers,
+// with HSTS, and the robots tag of the site.
+func TestSecurityHeaders(t *testing.T) {
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.Header.Set("X-Forwarded-Proto", "https")
+	w := httptest.NewRecorder()
+	handler(t).ServeHTTP(w, r)
+	for name, want := range map[string]string{
+		"Strict-Transport-Security": httpx.HSTS,
+		"X-Content-Type-Options":    httpx.NoSniff,
+		"X-Frame-Options":           httpx.Frame,
+		"Referrer-Policy":           httpx.Referrer,
+	} {
+		if got := w.Header().Get(name); got != want {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
+	}
+	if w.Header().Get("X-Robots-Tag") == "" {
+		t.Error("no X-Robots-Tag")
 	}
 }

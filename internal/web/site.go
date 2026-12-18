@@ -35,7 +35,7 @@ var Site = func() *layout.Site {
 		App:         kfui.Gallery,
 		Static:      Static,
 		Title:       "KeyForge card gallery",
-		Description: "Search every KeyForge card by house, set, type, keyword, power, and more.",
+		Description: "Search every KeyForge card by house, set, type, keyword, power, and more. Open a card to see its art, its text, and the cards related to it.",
 		Intro:       aboutIntro(),
 		Credits: []layout.Credit{
 			kfui.CreditMasterVault,

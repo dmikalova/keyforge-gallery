@@ -19,6 +19,7 @@ import (
 	kfui "github.com/dmikalova/keyforge-ui"
 	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 	"github.com/dmikalova/mklv-ui/feedback"
+	"github.com/dmikalova/mklv-ui/httpx"
 	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/peek"
 	"github.com/dmikalova/mklv-ui/robots"
@@ -171,18 +172,14 @@ func (s *Server) Handler() http.Handler {
 	// Every other path gets the 404 page: the search page with a notice.
 	mux.HandleFunc("GET /", s.notFound)
 
-	return limit(compress.Wrap(securityHeaders(mux), compress.Default))
-}
+	h := httpx.Headers(
+		httpx.TrimSlash(mux),
+		httpx.WithFunc("X-Robots-Tag", func(r *http.Request) string {
+			return robots.Tag(r, web.NoIndex...)
+		}),
+	)
 
-func securityHeaders(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h := w.Header()
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		h.Set("X-Frame-Options", "DENY")
-		h.Set("X-Robots-Tag", robots.Tag(r, web.NoIndex...))
-		next.ServeHTTP(w, r)
-	})
+	return limit(compress.Wrap(h, compress.Default))
 }
 
 func queryOf(r *http.Request) string {
