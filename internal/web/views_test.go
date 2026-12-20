@@ -160,6 +160,29 @@ func TestCardViewSkybeastRarity(t *testing.T) {
 	}
 }
 
+// TestPrintsShowTheirOwnRarity checks that an anomaly printing and a common
+// reprint each show only their own rarity.
+func TestPrintsShowTheirOwnRarity(t *testing.T) {
+	c := &card.Card{
+		ID: "ecto", Title: "Ecto-Charge", Type: "action",
+		Printings: []card.Printing{
+			{Set: "winds", Number: "A11", Rarity: "Rare", Anomaly: true},
+			{Set: "grimreminders", Number: "155", Rarity: "Common"},
+		},
+	}
+	v := NewCardView(c, 0, nil,
+		func(string) (string, string) { return "X", "Set" },
+		func(string) *card.Card { return nil })
+
+	if got := v.Prints[0].Rarity.Value; got != "Anomaly" {
+		t.Errorf("print 0 rarity = %q, want Anomaly", got)
+	}
+
+	if got := v.Prints[1].Rarity.Value; got != "Common" {
+		t.Errorf("print 1 rarity = %q, want Common", got)
+	}
+}
+
 func TestDecksURL(t *testing.T) {
 	t.Parallel()
 

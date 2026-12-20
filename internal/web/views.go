@@ -534,6 +534,11 @@ func NewCardView(
 		}
 
 		r := printRarity(c, p)
+		v.Prints[i].Rarity = Field{
+			Label: "Rarity", Value: rarityLabel(r), Icon: RarityIcon(r),
+			Term: search.FieldTerm("rarity", strings.ToLower(p.Rarity)),
+		}
+
 		if !slices.ContainsFunc(
 			v.Rarities,
 			func(f Field) bool { return f.Value == rarityLabel(r) },
@@ -594,7 +599,7 @@ func (v *CardView) Mark(f *search.Filters) {
 	}
 
 	for i := range v.Prints {
-		mark(v.Prints[i].Set, v.Prints[i].Artist)
+		mark(v.Prints[i].Set, v.Prints[i].Artist, v.Prints[i].Rarity)
 	}
 }
 
