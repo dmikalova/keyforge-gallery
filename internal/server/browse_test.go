@@ -222,9 +222,9 @@ func TestSlugOf(t *testing.T) {
 	}
 }
 
-// TestSkippedValuesHaveNoPage checks that the reference type and the
-// anomaly and token creature rarities get no browse page, no alias, and
-// no sitemap entry.
+// TestSkippedValuesHaveNoPage checks that the reference type and the token
+// creature rarity get no browse page, no alias, and no sitemap entry. An
+// anomaly is a shown rarity, so it has a page.
 func TestSkippedValuesHaveNoPage(t *testing.T) {
 	e := testSource(t).Engine()
 	idx := newBrowseIndex(e)
@@ -234,7 +234,6 @@ func TestSkippedValuesHaveNoPage(t *testing.T) {
 		n    search.Count
 	}{
 		{kindType, search.Count{Value: "reference", Label: "Reference", N: 1, Term: "t:reference"}},
-		{kindRarity, search.Count{Value: "Anomaly", Label: "Anomaly", N: 1, Term: "r:Anomaly"}},
 		{kindRarity, search.Count{
 			Value: "Token Creature", Label: "Token Creature", N: 1, Term: `r:"Token Creature"`,
 		}},
@@ -250,7 +249,7 @@ func TestSkippedValuesHaveNoPage(t *testing.T) {
 	h := handler(t)
 	sm := get(t, h, "/sitemap.xml").Body.String()
 
-	for _, path := range []string{"/type/reference", "/rarity/anomaly", "/rarity/tokencreature"} {
+	for _, path := range []string{"/type/reference", "/rarity/tokencreature"} {
 		if w := get(t, h, path); w.Code != http.StatusNotFound {
 			t.Errorf("%s: status %d, want 404", path, w.Code)
 		}

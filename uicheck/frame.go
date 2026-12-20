@@ -270,19 +270,19 @@ func (c *checker) helpDialog() {
 	got = c.eval(`(() => {
 		const d = document.getElementById('mk-help');
 		const icon = d.querySelector('.syntax-icon').getBoundingClientRect();
-		return [d.querySelector('td a[href*="is%3Aanomaly"], td a[href*="is:anomaly"]') !== null, icon.width > 0].join(' ');
+		return [d.querySelector('td a[href*="is%3Areprint"], td a[href*="is:reprint"]') !== null, icon.width > 0].join(' ');
 	})()`)
 	c.expect("a flag row links to its search, an order icon shows", got == "true true", got)
 
 	// A click on an example adds it to the query, and the help stays open.
-	c.jsClick(`#mk-help td a[href*="is%3Aanomaly"]`)
+	c.jsClick(`#mk-help td a[href*="is%3Areprint"]`)
 	c.wait(1500 * time.Millisecond)
 	got = c.eval(
 		`document.getElementById('mk-help').open + ' ' + document.getElementById('q').value`,
 	)
 	c.expect("an example click adds to the query, the help stays open",
 		strings.HasPrefix(got, "true ") && strings.Contains(got, "house:dis") &&
-			strings.Contains(got, "is:anomaly"), got)
+			strings.Contains(got, "is:reprint"), got)
 
 	// Esc closes the help and unlocks the page.
 	c.eval(

@@ -536,7 +536,7 @@ func NewCardView(
 		r := printRarity(c, p)
 		v.Prints[i].Rarity = Field{
 			Label: "Rarity", Value: rarityLabel(r), Icon: RarityIcon(r),
-			Term: search.FieldTerm("rarity", strings.ToLower(p.Rarity)),
+			Term: search.FieldTerm("rarity", strings.ToLower(r)),
 		}
 
 		if !slices.ContainsFunc(
@@ -685,17 +685,12 @@ func itoa(n int) string {
 	return strconv.Itoa(n)
 }
 
-// printRarity returns the rarity icon name of a printing of c. An anomaly has
-// the anomaly icon. A special skybeast or revenant has the rarity of its group,
-// as on Master Vault. The rarity filters keep these cards under special.
+// printRarity returns the rarity icon name of a printing of c: the shown
+// rarity (search.ShownRarity), or the data rarity of a printing without
+// one, such as a token creature.
 func printRarity(c *card.Card, p card.Printing) string {
-	if p.Anomaly {
-		return "anomaly"
-	}
-
-	if g := c.Group; (g == "skybeast" || g == "revenant") &&
-		strings.EqualFold(p.Rarity, "special") {
-		return g
+	if r := search.ShownRarity(c, &p); r != "" {
+		return strings.ToLower(r)
 	}
 
 	return p.Rarity

@@ -149,7 +149,7 @@ func TestFacetCountsMatchTheirClick(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A card with an anomaly printing beside its normal printing: the
-	// rarity facet counts only the printed rarities.
+	// anomaly is a shown rarity, so the rarity facet counts it.
 	c := &ds.Cards[0]
 	c.Printings = append(c.Printings, card.Printing{
 		Set: "worldscollide", Number: "A99", Rarity: "Anomaly", Anomaly: true,
@@ -162,12 +162,12 @@ func TestFacetCountsMatchTheirClick(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if slices.ContainsFunc(all.Facets.Rarities, func(c Count) bool {
+	if !slices.ContainsFunc(all.Facets.Rarities, func(c Count) bool {
 		return c.Value == "Anomaly"
 	}) {
-		t.Errorf("rarities = %v, want no Anomaly", all.Facets.Rarities)
+		t.Errorf("rarities = %v, want Anomaly", all.Facets.Rarities)
 	}
-	for _, q := range []string{"", "h:brobnar", "t:creature", "s:cota", "r:rare"} {
+	for _, q := range []string{"", "h:brobnar", "t:creature", "s:cota", "r:rare", "r:anomaly"} {
 		res, err := e.Search(q)
 		if err != nil {
 			t.Fatal(q, err)

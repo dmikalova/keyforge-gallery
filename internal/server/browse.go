@@ -27,11 +27,11 @@ const (
 var browseKinds = []string{kindHouse, kindSet, kindType, kindRarity}
 
 // skipped are the values that get no browse page, by kind: the reference
-// cards, and the rarities that are not a printed rarity of a deck card. A
+// cards, and the token creature rarity, which no deck card has. A
 // path with one of them gets the 404 page.
 var skipped = map[string][]string{
 	kindType:   {"reference"},
-	kindRarity: {"anomaly", "tokencreature"},
+	kindRarity: {"tokencreature"},
 }
 
 // browsePage is one browse page: the results of one facet term.

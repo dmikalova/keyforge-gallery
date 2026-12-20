@@ -73,10 +73,12 @@ const (
 
 // hiddenFlags are the old flag spellings that the parser still reads, but
 // that the site does not offer. The reference cards and the token creature
-// are types now: is:prophecy is type:prophecy.
+// are types now: is:prophecy is type:prophecy. An anomaly, a skybeast, a
+// revenant and a mercenary are rarities: is:skybeast is rarity:skybeast.
 var hiddenFlags = []string{
 	FlagNote, FlagChanged, FlagReference, FlagTokenCreature,
 	"thetide", "prophecy", "archonpower",
+	FlagAnomaly, "skybeast", "revenant", "mercenary",
 }
 
 // The directives.
@@ -203,8 +205,19 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		// first: is the old form of print:new. The site does not offer it.
 		with("first", func(f *query.Field[*Entry]) { f.Canon, f.Hidden = setCanon, true }),
 		with("type", nil),
-		// The rarity values are the printed rarities, in rarity order.
-		with("rarity", func(f *query.Field[*Entry]) { f.Values = realRarities(f.Values) }),
+		// The rarity values are the shown rarities, in rarity order.
+		with("rarity", func(f *query.Field[*Entry]) {
+			f.Values = realRarities(cardsRarities(cards))
+			f.Strings = func(en *Entry) []string {
+				return each(en, func(p *card.Printing) []string {
+					if r := ShownRarity(en.Card, p); r != "" {
+						return []string{r}
+					}
+
+					return nil
+				})
+			}
+		}),
 		with("keyword", nil),
 		with("ability", nil),
 		with("trait", nil),
@@ -269,6 +282,25 @@ func withAnyValue(fields []query.Field[*Entry]) []query.Field[*Entry] {
 	}
 
 	return fields
+}
+
+// cardsRarities returns the shown rarities of all the printings.
+func cardsRarities(cards []card.Card) []string {
+	var out []string
+
+	for i := range cards {
+		for j := range cards[i].Printings {
+			if r := ShownRarity(
+				&cards[i],
+				&cards[i].Printings[j],
+			); r != "" &&
+				!slices.Contains(out, r) {
+				out = append(out, r)
+			}
+		}
+	}
+
+	return out
 }
 
 // each returns the strings of each printing of the entry.
@@ -465,19 +497,50 @@ func noteTexts(en *Entry) []string {
 	return out
 }
 
-// printedRarities are the rarities printed on the cards, in order.
-var printedRarities = []string{"common", "uncommon", "rare", "special"}
+// shownRarities are the rarities that a printing shows, in order. A
+// skybeast, a revenant and an anomaly show their own rarity, as on Master
+// Vault, so rarity:skybeast finds them and is:skybeast is not needed.
+var shownRarities = []string{
+	"common",
+	"uncommon",
+	"rare",
+	"special",
+	"skybeast",
+	"revenant",
+	"anomaly",
+}
 
-// realRarities returns the printed rarities among the rarities of the data,
-// in the printed order.
+// realRarities returns the shown rarities among the rarities of the data,
+// in the shown order.
 func realRarities(have []string) []string {
 	var out []string
 
-	for _, r := range printedRarities {
+	for _, r := range shownRarities {
 		if slices.ContainsFunc(have, func(h string) bool { return strings.EqualFold(h, r) }) {
 			out = append(out, r)
 		}
 	}
 
 	return out
+}
+
+// ShownRarity is the rarity that a printing shows, in the case of the
+// data ("Rare"), or "" for a printing with no printed rarity. An anomaly
+// shows the anomaly rarity. A special skybeast or revenant shows the rarity
+// of its group.
+func ShownRarity(c *card.Card, p *card.Printing) string {
+	if p.Anomaly {
+		return "Anomaly"
+	}
+
+	if g := c.Group; (g == "skybeast" || g == "revenant") &&
+		strings.EqualFold(p.Rarity, "special") {
+		return strings.ToUpper(g[:1]) + g[1:]
+	}
+
+	if len(realRarities([]string{p.Rarity})) == 0 {
+		return ""
+	}
+
+	return p.Rarity
 }
