@@ -803,5 +803,37 @@
         "mv_ids": []
       }
     ]
+  },
+  {
+    "id": "mastermindy-shadows",
+    "title": "Mastermindy",
+    "folded": "mastermindy",
+    "house": "shadows",
+    "type": "creature",
+    "traits": [
+      "human",
+      "thief"
+    ],
+    "text": "Elusive.\nAt the end of your turn, put a scheme counter on Mastermindy.\nAction: Remove each scheme counter from Mastermindy. Steal 1 Æmber for each scheme counter removed this way.",
+    "power": "3",
+    "armor": 0,
+    "keywords": {
+      "elusive": 0
+    },
+    "abilities": [
+      "action"
+    ],
+    "counters": [
+      "scheme"
+    ],
+    "printings": [
+      {
+        "set": "massmutation",
+        "number": "304",
+        "rarity": "Rare",
+        "image": "massmutation/304.webp",
+        "mv_ids": []
+      }
+    ]
   }
 ]

@@ -389,7 +389,7 @@ func (e *Engine) facetLabel(field, value string) string {
 		return e.labels.Keyword(value)
 	case "ability":
 		return e.labels.Ability(value)
-	case "trait":
+	case "trait", FieldCounter:
 		return traitLabel(value)
 	case "artist":
 		return artistLabel(value)

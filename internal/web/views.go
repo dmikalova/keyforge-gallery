@@ -305,6 +305,7 @@ func NewFacets(e *search.Engine, q string, f search.Facets) []FacetGroup {
 		group("Ability", "ability", f.Abilities, false),
 		group("Flags", "is", f.Flags, false),
 		group("Trait", "trait", f.Traits, true),
+		group("Counter", search.FieldCounter, f.Counters, false),
 		group("Artist", "artist", f.Artists, true),
 	} {
 		if len(g.Counts) > 0 {
@@ -442,6 +443,12 @@ func NewCardView(
 
 	for _, t := range c.Traits {
 		v.Traits = append(v.Traits, Field{Value: capitalize(t), Term: search.FieldTerm("trait", t)})
+	}
+
+	for _, co := range c.Counters {
+		v.Counters = append(v.Counters, Field{
+			Value: capitalize(co), Term: search.FieldTerm(search.FieldCounter, co),
+		})
 	}
 
 	for _, a := range c.Abilities {
@@ -601,7 +608,7 @@ func (v *CardView) Mark(f *search.Filters) {
 
 	mark(v.House, v.Type)
 
-	for _, fs := range [][]Field{v.Traits, v.Stats, v.Keywords, v.Abilities, v.Enhance, v.Flags, v.Rarities} {
+	for _, fs := range [][]Field{v.Traits, v.Counters, v.Stats, v.Keywords, v.Abilities, v.Enhance, v.Flags, v.Rarities} {
 		mark(fs...)
 	}
 

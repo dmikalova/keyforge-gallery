@@ -128,6 +128,14 @@ examples = ["trait:giant", "tr:knight"]
 notes = "Matches on a card trait."
 
 [[field]]
+name = "counter"
+examples = ["counter:scheme", "counter:"]
+notes = """
+Matches on a counter type that the card text names, such as doom or time.
+A bare counter: matches every card with a counter type.
+"""
+
+[[field]]
 name = "keyword"
 alias = "k"
 examples = ["keyword:taunt", "k:assault>2"]

@@ -117,6 +117,10 @@ var sortKeys = []string{
 	SortRandom, SortDefault,
 }
 
+// FieldCounter is the field of the counter types of a card, such as
+// counter:doom.
+const FieldCounter = cardquery.FieldCounter
+
 // FieldAmber is the field of the bonus æmber of a card. oldAmber is its
 // old name, which a query can still use.
 const (
@@ -226,6 +230,7 @@ func (e *Engine) fields(cards []card.Card) []query.Field[*Entry] {
 		with("keyword", nil),
 		with("ability", nil),
 		with("trait", nil),
+		with(FieldCounter, nil),
 		{
 			// A packet name is matched in the enum form: packet:bot-team and
 			// packet:"Bot Team" are one value.

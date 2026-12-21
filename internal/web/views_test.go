@@ -233,3 +233,18 @@ func TestArchitectName(t *testing.T) {
 		}
 	}
 }
+
+// TestCardViewCounters checks that each counter type of a card is a value
+// of the view that searches counter:<type>.
+func TestCardViewCounters(t *testing.T) {
+	t.Parallel()
+
+	c := &card.Card{ID: "x", Title: "X", Counters: []string{"nay", "yea"}}
+	v := NewCardView(c, 0, search.Labels{}, func(string) (string, string) { return "", "" },
+		func(string) *card.Card { return nil })
+
+	if len(v.Counters) != 2 || v.Counters[0].Value != "Nay" ||
+		v.Counters[1].Term != "counter:yea" {
+		t.Errorf("Counters = %+v, want Nay and Yea with counter: terms", v.Counters)
+	}
+}

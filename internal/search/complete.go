@@ -124,6 +124,7 @@ var fieldDocs = map[string]string{
 	"keyword":         "Keyword, with a number: keyword:assault>=2",
 	"ability":         "Ability trigger: play, fight, reap",
 	"trait":           "Trait",
+	FieldCounter:      "Counter type, or any: counter:doom, counter:",
 	FieldPacket:       "Menagerie packet: packet:bot-team",
 	FieldArtist:       "Artist, or none: artist:none",
 	FieldLanguage:     "Language of a printing: lang:ru",

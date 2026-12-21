@@ -41,11 +41,12 @@ type Facets struct {
 	Armor []Count
 	// Aember counts the cards by bonus aember, in numeric order.
 	Aember []Count
-	// Keywords, Abilities, and Traits count the cards that have each value,
-	// most first.
+	// Keywords, Abilities, Traits, and Counters count the cards that have
+	// each value, most first.
 	Keywords  []Count
 	Abilities []Count
 	Traits    []Count
+	Counters  []Count
 	// Flags count the cards that have each "is:" flag, most first.
 	Flags []Count
 	// Enhance counts the cards that have each enhance icon: the icons
@@ -60,6 +61,7 @@ type Facets struct {
 type tally struct {
 	houses, types, rarities, sets, power, armor, aember  map[string]int
 	keywords, abilities, traits, artists, flags, enhance map[string]int
+	counters                                             map[string]int
 }
 
 func newTally() *tally {
@@ -68,7 +70,7 @@ func newTally() *tally {
 		sets: map[string]int{}, power: map[string]int{}, armor: map[string]int{},
 		aember: map[string]int{}, keywords: map[string]int{}, abilities: map[string]int{},
 		traits: map[string]int{}, artists: map[string]int{}, flags: map[string]int{},
-		enhance: map[string]int{},
+		enhance: map[string]int{}, counters: map[string]int{},
 	}
 }
 
@@ -152,6 +154,10 @@ func (t *tally) item(it Item) {
 		t.traits[tr]++
 	}
 
+	for _, co := range c.Counters {
+		t.counters[co]++
+	}
+
 	for k := range c.Enhance {
 		t.enhance[k]++
 	}
@@ -226,6 +232,7 @@ func (e *Engine) count(items []Item, prints bool) Facets {
 		Keywords:  counts(t.keywords, "k", e.labels.Keyword, byCount(t.keywords)),
 		Abilities: counts(t.abilities, "ab", e.labels.Ability, byCount(t.abilities)),
 		Traits:    counts(t.traits, "tr", traitLabel, byCount(t.traits)),
+		Counters:  counts(t.counters, FieldCounter, traitLabel, byCount(t.counters)),
 		Flags:     counts(t.flags, "is", e.labels.Flag, byCount(t.flags)),
 		Enhance: counts(t.enhance, "en", e.labels.Enhance, func(a, b string) int {
 			return cmp.Or(cmp.Compare(enhanceRank(a), enhanceRank(b)), cmp.Compare(a, b))
@@ -411,7 +418,7 @@ func (e *Engine) setLabel(code string) string {
 var facetFields = map[string]string{
 	"h": "house", "t": "type", "r": "rarity", "s": "set", "p": "power", "ar": "armor",
 	"a": FieldAmber, "k": "keyword", "ab": "ability", "tr": "trait", "art": "artist",
-	"is": "is", "en": "enhance",
+	"is": "is", "en": "enhance", FieldCounter: FieldCounter,
 }
 
 // cardArtists returns the artists of a card's printings, one time each,
@@ -501,7 +508,8 @@ func (f Facets) Zeroed() Facets {
 		Houses: zero(f.Houses), Types: zero(f.Types), Rarities: zero(f.Rarities),
 		Sets: zero(f.Sets), Power: zero(f.Power), Armor: zero(f.Armor),
 		Aember: zero(f.Aember), Keywords: zero(f.Keywords), Abilities: zero(f.Abilities),
-		Traits: zero(f.Traits), Flags: zero(f.Flags), Enhance: zero(f.Enhance),
+		Traits: zero(f.Traits), Counters: zero(f.Counters), Flags: zero(f.Flags),
+		Enhance: zero(f.Enhance),
 		Artists: zero(f.Artists),
 	}
 }
