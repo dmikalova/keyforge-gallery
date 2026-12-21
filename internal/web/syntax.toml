@@ -263,6 +263,10 @@ examples = ["is:mverror"]
 notes = "A printing with a Master Vault data error."
 
 [[flag]]
+examples = ["is:architect"]
+notes = "A printing of Architects of the Crucible: a card that a backer helped to make."
+
+[[flag]]
 examples = ["is:copies2"]
 notes = "A card that is always in a deck 2 or more times."
 

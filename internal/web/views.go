@@ -524,6 +524,13 @@ func NewCardView(
 			v.Prints[i].Artist = Field{Value: p.Artist, Term: ArtistTerm(p.Artist)}
 		}
 
+		if a := p.Architect; a != nil {
+			v.Prints[i].Architect = Field{
+				Value: architectName(a),
+				Term:  "is:" + search.FlagArchitect,
+			}
+		}
+
 		for _, e := range p.Errors {
 			// The gallery does not show the maverick marking of a printing.
 			if e == card.ErrGreyFrame {
@@ -825,6 +832,19 @@ func commas(n int) string {
 		s = s[:i] + "," + s[i:]
 	}
 	return s
+}
+
+// architectName is the name that a printing shows for its architect. An
+// anonymous architect shows no name, even if the data had one.
+func architectName(a *card.Architect) string {
+	switch {
+	case a.Kind == card.ArchitectPublic && a.Name != "":
+		return a.Name
+	case a.Kind == card.ArchitectAnonymous:
+		return "Anonymous"
+	}
+
+	return "Unknown"
 }
 
 // ArtistTerm returns the query term for an artist: artist:"Fábio Perez".

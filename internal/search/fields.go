@@ -43,7 +43,9 @@ var printingFields = []string{
 }
 
 // printingFlags are the flags that test a printing, not the card.
-var printingFlags = []string{FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError}
+var printingFlags = []string{
+	FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError, FlagArchitect,
+}
 
 // The flags that every dataset has. The houseless kind labels come from the
 // card data.
@@ -57,7 +59,10 @@ const (
 	FlagChanged = "changed"
 	// FlagMVError marks a printing with a Master Vault data error
 	// (card.Printing.Errors), for example a blank art box.
-	FlagMVError       = "mverror"
+	FlagMVError = "mverror"
+	// FlagArchitect marks an Architects of the Crucible printing
+	// (card.Printing.Architect).
+	FlagArchitect     = cardquery.FlagArchitect
 	FlagHouseless     = "houseless"
 	FlagReference     = "reference"
 	FlagTokenCreature = "tokencreature"
@@ -348,8 +353,20 @@ func (e *Engine) flags(cards []card.Card) []query.Flag[*Entry] {
 	// The completions list the flags in this order, then the flags of the
 	// card data.
 	order := slices.Concat([]string{
-		FlagAnomaly, FlagReprint, FlagErrata, FlagChanged, FlagMVError, FlagNote, FlagPacket,
-		FlagMV, FlagHouseless, FlagReference, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
+		FlagAnomaly,
+		FlagReprint,
+		FlagErrata,
+		FlagChanged,
+		FlagMVError,
+		FlagArchitect,
+		FlagNote,
+		FlagPacket,
+		FlagMV,
+		FlagHouseless,
+		FlagReference,
+		FlagTokenCreature,
+		FlagGigantic,
+		FlagEvilTwin,
 	}, groupOrder)
 	rank := func(name string) int {
 		if i := slices.Index(order, name); i >= 0 {
@@ -378,7 +395,7 @@ func groupFlag(name string) query.Flag[*Entry] {
 // check that the syntax page names each one. The data can add more.
 func OfferedFlags() []string {
 	out := []string{
-		FlagAnomaly, FlagReprint, FlagErrata, FlagMVError, FlagPacket, FlagMV,
+		FlagAnomaly, FlagReprint, FlagErrata, FlagMVError, FlagArchitect, FlagPacket, FlagMV,
 		FlagHouseless, FlagTokenCreature, FlagGigantic, FlagEvilTwin,
 	}
 	out = append(out, slices.Collect(maps.Keys(flagNames))...)

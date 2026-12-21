@@ -214,3 +214,22 @@ func TestDecksURL(t *testing.T) {
 		}
 	}
 }
+
+// TestArchitectName checks that an anonymous architect shows no name, even
+// if the data has one.
+func TestArchitectName(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		a    card.Architect
+		want string
+	}{
+		{card.Architect{Kind: card.ArchitectPublic, Name: "dmikalova"}, "dmikalova"},
+		{card.Architect{Kind: card.ArchitectAnonymous, Name: "secret"}, "Anonymous"},
+		{card.Architect{Kind: card.ArchitectUnknown}, "Unknown"},
+	} {
+		if got := architectName(&tc.a); got != tc.want {
+			t.Errorf("architectName(%+v) = %q, want %q", tc.a, got, tc.want)
+		}
+	}
+}
