@@ -264,7 +264,7 @@ notes = "A printing with a Master Vault data error."
 
 [[flag]]
 examples = ["is:architect"]
-notes = "A printing of Architects of the Crucible: a card that a backer helped to make."
+notes = "A card featuring a community member."
 
 [[flag]]
 examples = ["is:copies2"]
