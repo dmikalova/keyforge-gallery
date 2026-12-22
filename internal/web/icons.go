@@ -90,7 +90,7 @@ func SetIcon(slug, name string) Icon {
 	case search.SetCertainDarkness:
 		// keyforge-data publishes this icon, but the icon list of cardview
 		// does not have it yet.
-		return Icon{URL: kfui.IconBase + "set/" + slug + ".svg", Mask: true, Label: name}
+		return Icon{URL: kfui.Icon("set/" + slug + ".svg"), Mask: true, Label: name}
 	}
 
 	return cardview.SetIcon(slug, name)

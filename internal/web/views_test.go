@@ -69,10 +69,10 @@ func TestCardViewNamesFlagsAndSets(t *testing.T) {
 	if len(flags) != 2 || flags[0] != "Reference" || flags[1] != "Token Creature" {
 		t.Errorf("flags = %v", flags)
 	}
-	if v.Type.Icon.URL != kfui.IconBase+"type/creature.svg" {
+	if v.Type.Icon.URL != kfui.Icon("type/creature.svg") {
 		t.Errorf("type icon = %q, want the creature icon", v.Type.Icon.URL)
 	}
-	if v.Rarities[0].Icon.URL != kfui.IconBase+"type/tokencreature.svg" {
+	if v.Rarities[0].Icon.URL != kfui.Icon("type/tokencreature.svg") {
 		t.Errorf("rarity icon = %q, want the token creature icon", v.Rarities[0].Icon.URL)
 	}
 	if p := v.Prints[0]; p.Label != "WoE #T01" || p.Name != "Winds of Exchange #T01" ||
@@ -154,7 +154,7 @@ func TestCardViewSkybeastRarity(t *testing.T) {
 		func(string) *card.Card { return nil })
 
 	r := v.Rarities[0]
-	if r.Value != "Skybeast" || r.Icon.URL != kfui.IconBase+"rarity/skybeast.svg" ||
+	if r.Value != "Skybeast" || r.Icon.URL != kfui.Icon("rarity/skybeast.svg") ||
 		r.Term != search.FieldTerm("rarity", "special") {
 		t.Errorf("rarity = %+v", r)
 	}

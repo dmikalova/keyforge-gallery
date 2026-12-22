@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	kfui "github.com/dmikalova/keyforge-ui"
+
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
 )
@@ -33,10 +35,10 @@ func TestCertainDarknessResults(t *testing.T) {
 
 	cd := get(t, h, "/?q="+url.QueryEscape("h:darkness r:common,uncommon,rare")).Body.String()
 	for _, want := range []string{
-		"images/art/certaindarkness/001-seething-corruption.webp",
-		"images/art/certaindarkness/003-black-razor.webp",
-		"images/art/certaindarkness/006-mark-of-the-dark.webp",
-		"images/icons/set/certaindarkness.svg",
+		kfui.ArtURL("certaindarkness/001-seething-corruption.webp"),
+		kfui.ArtURL("certaindarkness/003-black-razor.webp"),
+		kfui.ArtURL("certaindarkness/006-mark-of-the-dark.webp"),
+		kfui.Icon("set/certaindarkness.svg"),
 	} {
 		if !strings.Contains(cd, want) {
 			t.Errorf("the Darkness results have no %q", want)
@@ -55,7 +57,7 @@ func TestCertainDarknessCardView(t *testing.T) {
 	body := get(t, darknessHandler(t), "/?card=black-razor-darkness").Body.String()
 
 	for _, want := range []string{
-		"images/art/certaindarkness/003-black-razor.webp",
+		kfui.ArtURL("certaindarkness/003-black-razor.webp"),
 		"Darkness",
 		`href="/set/certaindarkness"`,
 		"Arthur Magalhaes",
@@ -83,7 +85,7 @@ func TestCertainDarknessSetPage(t *testing.T) {
 	body := w.Body.String()
 
 	if w.Code != http.StatusOK || !strings.Contains(body, "Certain Darkness") ||
-		!strings.Contains(body, "certaindarkness/003-black-razor.webp") {
+		!strings.Contains(body, kfui.ArtURL("certaindarkness/003-black-razor.webp")) {
 		t.Errorf("set page = %d", w.Code)
 	}
 }

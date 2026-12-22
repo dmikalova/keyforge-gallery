@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	kfui "github.com/dmikalova/keyforge-ui"
+
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
 )
 
@@ -91,7 +93,9 @@ func TestCertainDarknessCard(t *testing.T) {
 	}
 
 	if p.Set != SetCertainDarkness || p.Number != "003" || p.Rarity != "Uncommon" ||
-		p.Image != ArtBase+"certaindarkness/003-black-razor.webp" || p.Artist != "Arthur Magalhaes" {
+		p.Image != kfui.ArtURL(
+			"certaindarkness/003-black-razor.webp",
+		) || p.Artist != "Arthur Magalhaes" {
 		t.Errorf("printing = %+v", p)
 	}
 

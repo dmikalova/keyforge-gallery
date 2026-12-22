@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	kfui "github.com/dmikalova/keyforge-ui"
 
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
 )
@@ -101,7 +102,7 @@ func TestVariantCards(t *testing.T) {
 	p := c.Printings[0]
 	if c.House != "" || c.Type != TypeCommunity || p.Set != SetCommunity2026 ||
 		p.Rarity != "Common" || p.Number != "074" ||
-		p.Image != ArtBase+"community/074-spire.webp" {
+		p.Image != kfui.ArtURL("community/074-spire.webp") {
 		t.Errorf("community-074 = %+v", c)
 	}
 
@@ -198,12 +199,12 @@ func TestWithVariantLabelsKeepsTheDatasetLabels(t *testing.T) {
 }
 
 func TestArtURL(t *testing.T) {
-	if artURL("") != "" || artURL("a/b.webp") != ArtBase+"a/b.webp" {
+	if artURL("") != "" || artURL("a/b.webp") != kfui.ArtURL("a/b.webp") {
 		t.Error("artURL")
 	}
 
-	if !strings.HasSuffix(ArtBase, "/images/art/") {
-		t.Errorf("ArtBase = %q", ArtBase)
+	if !strings.Contains(artURL("a/b.webp"), "/images/art/a/b") {
+		t.Errorf("artURL = %q", artURL("a/b.webp"))
 	}
 }
 

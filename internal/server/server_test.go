@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	kfui "github.com/dmikalova/keyforge-ui"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
@@ -62,7 +63,7 @@ func TestPageShowsResultsAndFacets(t *testing.T) {
 		` House</button></h2>`,
 		`Power</button></h2>`,
 		`Æmber</button></h2>`,
-		`stat/aember.svg`,
+		kfui.Icon("stat/aember.svg"),
 		`id="sentinel"`,
 		// The count is a polite live region, and the skip link jumps to the
 		// results.
@@ -514,7 +515,9 @@ func TestSortChipsBuildTheList(t *testing.T) {
 func TestCompletionsHaveEnhanceAndHouseIcons(t *testing.T) {
 	body := get(t, handler(t), "/").Body.String()
 
-	for _, want := range []string{"bonus/capture.svg", "house-circle/dis.webp", "house/other.svg"} {
+	for _, want := range []string{
+		kfui.Icon("bonus/capture.svg"), kfui.Icon("house-circle/dis.webp"), kfui.Icon("house/other.svg"),
+	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page has no %s", want)
 		}

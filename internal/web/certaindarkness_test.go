@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	kfui "github.com/dmikalova/keyforge-ui"
 
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
 	"github.com/dmikalova/keyforge-gallery/internal/search"
@@ -67,7 +68,7 @@ func TestFacetsOfCertainDarkness(t *testing.T) {
 
 func TestSetIconOfCertainDarkness(t *testing.T) {
 	i := facetIcon("Set", search.SetCertainDarkness, "Certain Darkness")
-	if !strings.HasSuffix(i.URL, "/set/certaindarkness.svg") || !i.Mask ||
+	if i.URL != kfui.Icon("set/certaindarkness.svg") || !i.Mask ||
 		i.Label != "Certain Darkness" {
 		t.Errorf("icon = %+v, want the Certain Darkness set icon", i)
 	}
@@ -81,7 +82,7 @@ func TestCardViewOfACertainDarknessCard(t *testing.T) {
 		Type: "creature", Power: &card.Power{N: 3},
 		Printings: []card.Printing{{
 			Set: search.SetCertainDarkness, Number: "003", Rarity: "Uncommon",
-			Image: search.ArtBase + "certaindarkness/003-black-razor.webp",
+			Image: kfui.ArtURL("certaindarkness/003-black-razor.webp"),
 		}},
 	}
 	v := NewCardView(c, 0, search.Labels{},
@@ -97,7 +98,7 @@ func TestCardViewOfACertainDarknessCard(t *testing.T) {
 	}
 
 	if len(v.Prints) != 1 ||
-		!strings.HasSuffix(v.Prints[0].Set.Icon.URL, "/set/certaindarkness.svg") {
+		v.Prints[0].Set.Icon.URL != kfui.Icon("set/certaindarkness.svg") {
 		t.Errorf("prints = %+v", v.Prints)
 	}
 }

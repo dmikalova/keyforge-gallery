@@ -1,19 +1,20 @@
 package web
 
 import (
-	"strings"
 	"testing"
+
+	kfui "github.com/dmikalova/keyforge-ui"
 
 	"github.com/dmikalova/keyforge-gallery/internal/search"
 )
 
 func TestTypeIconOfCommunity(t *testing.T) {
 	i := facetIcon("Type", search.TypeCommunity, "Community")
-	if !strings.HasSuffix(i.URL, "/set/community.svg") || !i.Mask {
+	if i.URL != kfui.Icon("set/community.svg") || !i.Mask {
 		t.Errorf("icon = %+v, want the Community set icon", i)
 	}
 
-	if i := TypeIcon("creature", "Creature"); !strings.HasSuffix(i.URL, "/type/creature.svg") {
+	if i := TypeIcon("creature", "Creature"); i.URL != kfui.Icon("type/creature.svg") {
 		t.Errorf("creature icon = %+v", i)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/dmikalova/keyforge-data/cardquery"
 	"github.com/dmikalova/keyforge-data/query"
 	"github.com/dmikalova/keyforge-data/sets"
+	kfui "github.com/dmikalova/keyforge-ui"
 )
 
 // The groups of the variant cards (card.Card.Group). A variant card is a
@@ -69,11 +70,6 @@ var variantLabels = map[string]map[string]string{
 		cardquery.TypeProphecy: "Prophecy", cardquery.TypeArchonPower: "Archon Power",
 	},
 }
-
-// ArtBase is the public URL of the shared game art (keyforge-data ADR
-// 0010). The images of the variant cards and of the Certain Darkness
-// cards are under it.
-var ArtBase = strings.TrimSuffix(card.ImageBase, "cards/") + "art/"
 
 // Variant is the data of a variant card that card.Card has no field for.
 // Each field is empty if the card does not print it.
@@ -143,13 +139,13 @@ func variantCard(id, title, typ, group, text string) card.Card {
 	}
 }
 
-// artURL returns the absolute URL of an image path under ArtBase, or "".
+// artURL returns the absolute URL of an image path under the shared art, or "".
 func artURL(path string) string {
 	if path == "" {
 		return ""
 	}
 
-	return ArtBase + path
+	return kfui.ArtURL(path)
 }
 
 // withVariantSets returns the sets and the variant sets that the cards

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/keyforge-data/card"
+	kfui "github.com/dmikalova/keyforge-ui"
 
 	"github.com/dmikalova/keyforge-gallery/internal/search"
 )
@@ -17,7 +18,7 @@ func variantView(t *testing.T, x *search.Variant) CardView {
 		Group: search.GroupCommunity, Text: "Reveal: Gain 3 skip tokens.",
 		Printings: []card.Printing{{
 			Set: search.SetCommunity2026, Number: "074", Rarity: "Common",
-			Image: search.ArtBase + "community/074-spire.webp",
+			Image: kfui.ArtURL("community/074-spire.webp"),
 		}},
 	}
 	v := NewCardView(c, 0, search.Labels{},
@@ -65,11 +66,11 @@ func TestCardViewOfACommunityCard(t *testing.T) {
 		t.Errorf("DecksURL = %q, want none", v.DecksURL)
 	}
 
-	if v.Prints[0].Image != search.ArtBase+"community/074-spire.webp" {
+	if v.Prints[0].Image != kfui.ArtURL("community/074-spire.webp") {
 		t.Errorf("image = %q", v.Prints[0].Image)
 	}
 
-	if !strings.HasSuffix(v.Prints[0].SetIcon.URL, "/set/community.svg") ||
+	if v.Prints[0].SetIcon.URL != kfui.Icon("set/community.svg") ||
 		!v.Prints[0].SetIcon.Mask {
 		t.Errorf("set icon = %+v, want the Community set icon", v.Prints[0].SetIcon)
 	}

@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	kfui "github.com/dmikalova/keyforge-ui"
+
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
 	"github.com/dmikalova/keyforge-gallery/internal/search"
@@ -37,13 +39,13 @@ func TestCommunityCardView(t *testing.T) {
 	body := get(t, variantHandler(t), "/?card=community-001").Body.String()
 
 	for _, want := range []string{
-		`images/art/community/001-keyforge.webp`,
+		kfui.ArtURL("community/001-keyforge.webp"),
 		`class="kf-cv-text kf-cv-text-after"`,
 		`<strong>Skip:</strong> This card cannot be skipped.`,
 		`<a class="kf-cv-value" href="https://keyforging.com/" target="_blank" rel="noopener nofollow">`,
 		`keyforging.com`,
 		`href="/set/community2025"`,
-		`images/icons/set/community.svg`,
+		kfui.Icon("set/community.svg"),
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("card view has no %q", want)
@@ -59,7 +61,7 @@ func TestVaultAssaultPeek(t *testing.T) {
 	w := get(t, variantHandler(t), "/peek/va-va04")
 	body := w.Body.String()
 
-	for _, want := range []string{"Destruction", "Initiative", "va04-destruction.webp", "Boon"} {
+	for _, want := range []string{"Destruction", "Initiative", kfui.ArtURL("vaultassault/va04-destruction.webp"), "Boon"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("peek has no %q", want)
 		}
@@ -74,11 +76,12 @@ func TestIsMVResults(t *testing.T) {
 	all := get(t, h, "/?q="+url.QueryEscape("h:none")).Body.String()
 	mv := get(t, h, "/?q="+url.QueryEscape("h:none is:mv")).Body.String()
 
-	if !strings.Contains(all, "va01-first-player.webp") {
+	if !strings.Contains(all, kfui.ArtURL("vaultassault/va01-first-player.webp")) {
 		t.Error("the search has no Vault Assault card")
 	}
 
-	if strings.Contains(mv, "va01-first-player.webp") || strings.Contains(mv, "/community/") {
+	if strings.Contains(mv, kfui.ArtURL("vaultassault/va01-first-player.webp")) ||
+		strings.Contains(mv, "/community/") {
 		t.Error("is:mv shows a variant card")
 	}
 }
