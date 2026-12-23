@@ -390,3 +390,54 @@ func TestMaverickPrinting(t *testing.T) {
 		t.Errorf("#233 shows %s %s", p.Set, p.Number)
 	}
 }
+
+// TestCardByKeyEvilTwin checks the Archon Arcana page name of an evil twin:
+// "(Evil Twin)" finds only the twin, and the plain title finds the card
+// that is not one, whatever the order of the cards.
+func TestCardByKeyEvilTwin(t *testing.T) {
+	e, err := New(&card.Dataset{Cards: []card.Card{
+		{
+			ID:    "operativeespion-staralliance-eviltwin",
+			Title: "Operative Espion",
+			House: "staralliance",
+			Type:  "creature",
+			Flags: []string{FlagEvilTwin},
+		},
+		{
+			ID:    "operativeespion-staralliance",
+			Title: "Operative Espion",
+			House: "staralliance",
+			Type:  "creature",
+		},
+		{
+			ID:    "lonetwin-dis-eviltwin",
+			Title: "Lone Twin",
+			House: "dis",
+			Type:  "creature",
+			Flags: []string{FlagEvilTwin},
+		},
+		{ID: "anger-brobnar", Title: "Anger", House: "brobnar", Type: "action"},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct{ key, want string }{
+		{"Operative Espion (Evil Twin)", "operativeespion-staralliance-eviltwin"},
+		{"operative espion (evil twin)", "operativeespion-staralliance-eviltwin"},
+		{"Operative Espion", "operativeespion-staralliance"},
+		{"Lone Twin", "lonetwin-dis-eviltwin"},
+		{"Anger (Evil Twin)", ""},
+	}
+
+	for _, tt := range tests {
+		got := ""
+		if c := e.CardByKey(tt.key); c != nil {
+			got = c.ID
+		}
+
+		if got != tt.want {
+			t.Errorf("CardByKey(%q) = %q, want %q", tt.key, got, tt.want)
+		}
+	}
+}

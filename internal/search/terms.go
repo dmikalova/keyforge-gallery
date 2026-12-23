@@ -116,13 +116,23 @@ func (e *Engine) Card(id string) *card.Card {
 	return nil
 }
 
+// evilTwinMark ends the page name of an evil twin, as Archon Arcana names
+// it: "Operative Espion (Evil Twin)".
+const evilTwinMark = " (evil twin)"
+
 // CardByKey returns the card with the ID, or else the first card whose title
-// has the slug of key: "Æmber Imp" and "aember-imp" find Æmber Imp. Another
-// site that knows only the title links to a card this way. It returns nil
-// when no card matches.
+// has the slug of key: "Æmber Imp" and "aember-imp" find Æmber Imp. A key
+// that ends in " (Evil Twin)" finds only the evil twin, and a plain title
+// finds the card that is not one when there is one. Another site that knows only
+// the title links to a card this way. It returns nil when no card matches.
 func (e *Engine) CardByKey(key string) *card.Card {
 	if c := e.Card(key); c != nil {
 		return c
+	}
+
+	twin := (len(key) >= len(evilTwinMark) && strings.EqualFold(key[len(key)-len(evilTwinMark):], evilTwinMark))
+	if twin {
+		key = key[:len(key)-len(evilTwinMark)]
 	}
 
 	s := TitleSlug(key)
@@ -130,13 +140,23 @@ func (e *Engine) CardByKey(key string) *card.Card {
 		return nil
 	}
 
+	var other *card.Card
+
 	for _, en := range e.cards {
-		if TitleSlug(en.Card.Title) == s {
+		if TitleSlug(en.Card.Title) != s {
+			continue
+		}
+
+		if en.Card.HasFlag(FlagEvilTwin) == twin {
 			return en.Card
+		}
+
+		if other == nil && !twin {
+			other = en.Card
 		}
 	}
 
-	return nil
+	return other
 }
 
 // TitleSlug is the folded title with each run of other characters as one
