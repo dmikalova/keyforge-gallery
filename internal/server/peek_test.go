@@ -26,7 +26,7 @@ func TestPeekFragment(t *testing.T) {
 		body := w.Body.String()
 		for _, want := range []string{
 			`<div class="mk-card">`,
-			`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
+			`<h2 class="mk-card-title"><a href="https://gallery.keyforge.cards/card/troll-brobnar" target="_blank" rel="noopener">Troll<svg class="mk-icon mk-card-ext"`,
 			`<dl class="kf-cv-facts">`,
 			`<div class="kf-cv-text">`,
 		} {
