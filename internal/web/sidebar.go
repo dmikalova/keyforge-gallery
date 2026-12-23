@@ -37,7 +37,8 @@ func sidebar(r Results, head templ.Component) facets.Sidebar {
 	}
 }
 
-// sortSection is the sort panel: one chip for each sort key.
+// sortSection is the sort panel: one chip for each sort key. It is wide,
+// so on a phone it sits above the row of filters that scrolls sideways.
 func sortSection(rows []SortLink) facets.Section {
 	vs := make([]facets.Value, 0, len(rows))
 
@@ -57,7 +58,7 @@ func sortSection(rows []SortLink) facets.Section {
 		vs = append(vs, v)
 	}
 
-	return facets.Section{Key: "Sort", Chips: true, Values: vs}
+	return facets.Section{Key: "Sort", Wide: true, Chips: true, Values: vs}
 }
 
 // facetSection is one facet.
