@@ -118,7 +118,7 @@ func TestPacketViews(t *testing.T) {
 
 	for _, want := range []string{
 		`<h3 class="mk-card-sub">Menagerie packet: Clocks</h3><p class="kf-cv-packet-text">Clocks appear.</p>`,
-		`<a class="kf-cv-related-card" title="Gear" data-card="gear-logos"`,
+		`<a class="kf-cv-related-card" data-card="gear-logos"`,
 		`<h3 class="mk-card-sub">Menagerie packet: Leader</h3></section>`,
 	} {
 		if !strings.Contains(b.String(), want) {
