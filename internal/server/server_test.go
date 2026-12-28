@@ -14,6 +14,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	kfui "github.com/dmikalova/keyforge-ui"
+	"github.com/dmikalova/mklv-ui/lazylink"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
@@ -363,8 +364,9 @@ func TestRobots(t *testing.T) {
 		t.Error("a query page has no noindex")
 	}
 
-	if !strings.Contains(page, `rel="nofollow"`) {
-		t.Error("the facet links have no nofollow")
+	if !strings.Contains(page, lazylink.Attr+`="`) ||
+		strings.Contains(page, `href="/?q=house%3Abrobnar`) {
+		t.Error("the facet links have their URL in the HTML")
 	}
 }
 
@@ -499,11 +501,11 @@ func TestSortChipsBuildTheList(t *testing.T) {
 
 	for _, want := range []string{
 		// Power is in the list: a click turns it around.
-		web.SearchURL("sort:-power,-rarity"),
+		lazylink.Encode(web.SearchURL("sort:-power,-rarity")),
 		// Rarity is turned: a click removes it.
-		web.SearchURL("sort:power"),
+		lazylink.Encode(web.SearchURL("sort:power")),
 		// Name is not in the list: a click adds it at the end.
-		web.SearchURL("sort:power,-rarity,name"),
+		lazylink.Encode(web.SearchURL("sort:power,-rarity,name")),
 		`class="mk-facet-place"`,
 	} {
 		if !strings.Contains(body, strings.ReplaceAll(want, "&", "&amp;")) {
