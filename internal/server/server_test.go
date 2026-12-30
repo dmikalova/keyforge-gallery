@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -462,37 +463,33 @@ func TestSyntaxCoversTheLanguage(t *testing.T) {
 	}
 }
 
-func TestManifestMakesAnInstallableApp(t *testing.T) {
-	w := get(t, handler(t), "/manifest.webmanifest")
-	if ct := w.Header().Get("Content-Type"); ct != "application/manifest+json" {
-		t.Errorf("content type = %q", ct)
+func TestSiteJoinsTheLandingPageApp(t *testing.T) {
+	w := get(t, handler(t), "/.well-known/web-app-origin-association")
+	if w.Code != http.StatusOK {
+		t.Fatalf("association: status %d", w.Code)
 	}
 
-	var m struct {
-		Display string `json:"display"`
-		Icons   []struct {
-			Src string `json:"src"`
-		} `json:"icons"`
-	}
-	if err := json.Unmarshal(w.Body.Bytes(), &m); err != nil {
+	var got map[string]map[string]string
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
 
-	if m.Display != "fullscreen" || len(m.Icons) == 0 {
-		t.Errorf("manifest = %+v", m)
+	want := map[string]map[string]string{"https://keyforge.cards/": {"scope": "/"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("association = %v, want %v", got, want)
 	}
 
-	for _, i := range m.Icons {
-		if got := get(t, handler(t), i.Src).Code; got != http.StatusOK {
-			t.Errorf("icon %s: status %d", i.Src, got)
-		}
+	if code := get(t, handler(t), "/manifest.webmanifest").Code; code != http.StatusNotFound {
+		t.Errorf("manifest: status %d, want 404", code)
 	}
 
-	if body := get(t, handler(t), "/").Body.String(); !strings.Contains(
-		body,
-		`<link rel="manifest" href="/manifest.webmanifest">`,
-	) {
-		t.Error("page has no manifest link")
+	body := get(t, handler(t), "/").Body.String()
+	if strings.Contains(body, `rel="manifest"`) {
+		t.Error("page has a manifest link")
+	}
+
+	if !strings.Contains(body, "data-mk-install") {
+		t.Error("page has no install menu item")
 	}
 }
 

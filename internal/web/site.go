@@ -56,12 +56,9 @@ var Site = func() *layout.Site {
 			// The Keys section of syntax.toml shows the keys.
 			OwnKeys: true,
 		},
-		Search:         true,
-		Random:         true,
-		Shortcuts:      shortcuts(),
-		Manifest:       "/manifest.webmanifest",
-		AppleTouchIcon: "img/apple-touch-icon.png",
-		AppTitle:       "KF Gallery",
+		Search:    true,
+		Random:    true,
+		Shortcuts: shortcuts(),
 		Styles: []string{
 			assets.PeekCSS, kfui.CardViewCSS, facets.CSS, kfui.SearchDocCSS, "css/app.css",
 		},
@@ -89,12 +86,8 @@ func WithFeedback(on bool) *layout.Site {
 // assets and the themes.
 func StaticHandler() http.Handler { return Site.Files.Handler() }
 
-// ManifestHandler serves the web app manifest, so a phone can install the
-// site as a full-screen app.
-func ManifestHandler() http.Handler { return Site.Files.File("manifest.webmanifest") }
-
 // FaviconHandler serves the favicon of the default theme at /favicon.svg,
-// for the manifest and for clients that ask for it there.
+// for clients that ask for it there.
 func FaviconHandler() http.Handler { return Site.Files.File(Site.Theme.DefaultFavicon()) }
 
 // NoIndex is the path prefixes that search engines skip, with a query too:
