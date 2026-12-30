@@ -162,8 +162,11 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /static/", web.StaticHandler())
 	mux.HandleFunc("GET /health", s.health)
 	mux.Handle("GET /robots.txt", web.RobotsHandler())
-	mux.Handle("GET /manifest.webmanifest", web.ManifestHandler())
 	mux.Handle("GET /favicon.svg", web.FaviconHandler())
+	// The landing page serves the one manifest. This opts the site into its scope.
+	if err := kfui.MountPWA(mux, kfui.Gallery); err != nil {
+		panic(err)
+	}
 
 	sm := sitemap.Handler(s.sitemapURLs)
 	mux.Handle("GET "+sitemap.Path, sm)
