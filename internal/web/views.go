@@ -564,6 +564,7 @@ func NewCardView(
 		}
 	}
 
+	v.CodexTitle = c.Title
 	v.Related = relatedViews(c, find)
 
 	return v
