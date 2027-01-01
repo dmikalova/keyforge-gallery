@@ -10,6 +10,7 @@ import (
 func TestPagesAreCompressed(t *testing.T) {
 	r := httptest.NewRequest(http.MethodGet, "/?q=house%3Abrobnar+sort%3Aname", nil)
 	r.Header.Set("Accept-Encoding", "gzip, deflate, br")
+	r.AddCookie(&http.Cookie{Name: gateCookie, Value: "1"})
 
 	w := httptest.NewRecorder()
 	handler(t).ServeHTTP(w, r)

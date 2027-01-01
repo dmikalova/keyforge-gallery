@@ -42,11 +42,15 @@ func handler(t *testing.T) http.Handler {
 	return s.Handler()
 }
 
+// get sends a request as a browser that ran the script of the gate page.
 func get(t *testing.T, h http.Handler, target string) *httptest.ResponseRecorder {
 	t.Helper()
 
+	r := httptest.NewRequest(http.MethodGet, target, nil)
+	r.AddCookie(&http.Cookie{Name: gateCookie, Value: "1"})
+
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, target, nil))
+	h.ServeHTTP(w, r)
 
 	return w
 }

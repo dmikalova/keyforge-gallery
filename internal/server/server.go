@@ -182,7 +182,9 @@ func (s *Server) Handler() http.Handler {
 		}),
 	)
 
-	return limit(compress.Wrap(h, compress.Default))
+	// The gate answers first, so a crawler costs no compression and no limit
+	// entry.
+	return gate(limit(compress.Wrap(h, compress.Default)))
 }
 
 func queryOf(r *http.Request) string {

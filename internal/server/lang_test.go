@@ -111,6 +111,7 @@ func TestPageLanguageFromCookie(t *testing.T) {
 
 	r := httptest.NewRequest(http.MethodGet, "/?q=punch", nil)
 	r.AddCookie(&http.Cookie{Name: kfui.LangCookie, Value: "de"})
+	r.AddCookie(&http.Cookie{Name: gateCookie, Value: "1"})
 
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
