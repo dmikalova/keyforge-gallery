@@ -10,6 +10,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	kfui "github.com/dmikalova/keyforge-ui"
+	"github.com/dmikalova/mklv-ui/gate"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
 	"github.com/dmikalova/keyforge-gallery/internal/fixture"
@@ -111,7 +112,7 @@ func TestPageLanguageFromCookie(t *testing.T) {
 
 	r := httptest.NewRequest(http.MethodGet, "/?q=punch", nil)
 	r.AddCookie(&http.Cookie{Name: kfui.LangCookie, Value: "de"})
-	r.AddCookie(&http.Cookie{Name: gateCookie, Value: "1"})
+	r.AddCookie(&http.Cookie{Name: gate.Cookie, Value: "1"})
 
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)

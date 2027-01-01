@@ -19,6 +19,7 @@ import (
 	kfui "github.com/dmikalova/keyforge-ui"
 	kfpreview "github.com/dmikalova/keyforge-ui/preview"
 	"github.com/dmikalova/mklv-ui/feedback"
+	"github.com/dmikalova/mklv-ui/gate"
 	"github.com/dmikalova/mklv-ui/httpx"
 	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/peek"
@@ -184,7 +185,7 @@ func (s *Server) Handler() http.Handler {
 
 	// The gate answers first, so a crawler costs no compression and no limit
 	// entry.
-	return gate(limit(compress.Wrap(h, compress.Default)))
+	return gate.Wrap(limit(compress.Wrap(h, compress.Default)), gateConfig)
 }
 
 func queryOf(r *http.Request) string {

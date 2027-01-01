@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/dmikalova/login/client"
+	"github.com/dmikalova/mklv-ui/gate"
 )
 
 const (
@@ -56,8 +57,8 @@ func TestGate(t *testing.T) {
 		{"declared crawler", card, keenAgent, "", true},
 		// robots.txt keeps a search engine off a URL with a query.
 		{"search engine on a search", search, googleAgent, "", true},
-		{"script cookie", search, chromeAgent, gateCookie, false},
-		{"script cookie on a card", card, chromeAgent, gateCookie, false},
+		{"script cookie", search, chromeAgent, gate.Cookie, false},
+		{"script cookie on a card", card, chromeAgent, gate.Cookie, false},
 		{"session cookie", search, chromeAgent, client.CookieName, false},
 		{"session cookie on a card", card, chromeAgent, client.CookieName, false},
 		{"home", "/", chromeAgent, "", false},
@@ -79,7 +80,7 @@ func TestGate(t *testing.T) {
 		}
 
 		if c.gated && (w.Header().Get("Cache-Control") != "no-store" ||
-			!bytes.Contains(w.Body.Bytes(), []byte(gateCookie+"=1"))) {
+			!bytes.Contains(w.Body.Bytes(), []byte(gate.Cookie+"=1"))) {
 			t.Errorf("%s: a cache can keep the page, or it sets no cookie", c.name)
 		}
 	}

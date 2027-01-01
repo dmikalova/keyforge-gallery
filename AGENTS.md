@@ -65,10 +65,11 @@ stub in `accountStubs` for a new live URL of a page.
 - **Keep the JavaScript small.** Datastar loads the batches.
   `internal/web/static/js/search.js` holds only the zoom view, the card size,
   and the keyboard shortcuts.
-- **A search page and a card page need the script cookie.** `gate.go` answers
-  `/?q=`, `/?card=` and `/card/{id}` with a small page that sets
-  `kf_gallery_js` and loads the URL again, because a crawler with thousands of
-  IPs took most of the egress. A signed-in person and a link preview bot
-  pass. A search engine passes on a card page without a query, so the cards
-  stay in its index. Every other route passes. Do not put a route that a
-  server or a bot reads behind it, such as `/api/cards` or `/peek/{key}`.
+- **A search page and a card page need the script cookie.** The `gate`
+  package of mklv-ui answers `/?q=`, `/?card=` and `/card/{id}` with a small
+  page that sets the `mk_js` cookie and loads the URL again, because a crawler
+  with thousands of IPs took most of the egress. `gateLevel` in `gate.go`
+  picks the routes. A signed-in person and a link preview bot pass. A search
+  engine passes on a card page without a query, so the cards stay in its
+  index. Every other route passes. Do not put a route that a server or a bot
+  reads behind it, such as `/api/cards` or `/peek/{key}`.

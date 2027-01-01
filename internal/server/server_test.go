@@ -15,6 +15,7 @@ import (
 
 	"github.com/dmikalova/keyforge-data/card"
 	kfui "github.com/dmikalova/keyforge-ui"
+	"github.com/dmikalova/mklv-ui/gate"
 	"github.com/dmikalova/mklv-ui/lazylink"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
@@ -47,7 +48,7 @@ func get(t *testing.T, h http.Handler, target string) *httptest.ResponseRecorder
 	t.Helper()
 
 	r := httptest.NewRequest(http.MethodGet, target, nil)
-	r.AddCookie(&http.Cookie{Name: gateCookie, Value: "1"})
+	r.AddCookie(&http.Cookie{Name: gate.Cookie, Value: "1"})
 
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
