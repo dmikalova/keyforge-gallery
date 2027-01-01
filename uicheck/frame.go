@@ -77,6 +77,7 @@ func (c *checker) header() {
 		)
 		c.expect("menu button opens the menu with Sign in, then the page items",
 			shown == "true Sign in|Download JSON|Feedback|About|Theme" ||
+				shown == "true Sign in|Download JSON|Install app|About|Theme" ||
 				shown == "true Sign in|Download JSON|About|Theme",
 			shown)
 		c.shot("menu")
