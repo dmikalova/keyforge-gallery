@@ -1,5 +1,7 @@
 # keyforge-gallery
 
+Part of [keyforge.cards](https://github.com/dmikalova/keyforge.cards).
+
 The KeyForge card gallery at gallery.keyforge.cards.
 
 - Go, templ, and Datastar.

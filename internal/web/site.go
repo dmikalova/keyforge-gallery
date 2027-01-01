@@ -38,15 +38,6 @@ var Site = func() *layout.Site {
 		Description: "Search every KeyForge card by house, set, type, keyword, power, and more. Open a card to see its art, its text, and the cards related to it.",
 		Intro:       aboutIntro(),
 		Gate:        true,
-		Credits: []layout.Credit{
-			kfui.CreditMasterVault,
-			{
-				Text: "The card data is built with keyforge-data",
-				URL:  "https://github.com/dmikalova/keyforge-data",
-			},
-			kfui.CreditEmoji,
-			kfui.CreditDatastar,
-		},
 		// WithFeedback turns the form off when the server has no webhook.
 		Feedback: true,
 		Help: layout.Help{
