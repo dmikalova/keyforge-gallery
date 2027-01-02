@@ -9,8 +9,13 @@ import (
 
 // signedIn is the reader check of the feedback form. A signed-in reader can
 // ask for a follow-up, and the message names the account.
-func signedIn() func(*http.Request) (feedback.Person, bool) {
-	return identify(client.New(client.Config{}))
+// A nil auth is the login client of the live site.
+func signedIn(auth *client.Client) func(*http.Request) (feedback.Person, bool) {
+	if auth == nil {
+		auth = client.New(client.Config{})
+	}
+
+	return identify(auth)
 }
 
 // identify returns the reader of a request with a valid access token of the

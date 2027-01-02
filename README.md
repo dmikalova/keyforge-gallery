@@ -39,6 +39,12 @@ hand-written fixture. With the real data:
 DATASET_URL=https://storage.googleapis.com/mklv-keyforge-cards-public/data/latest.json mage dev
 ```
 
+`mage dev` also serves `/dev/sign-in?as=user|other|admin|roles&next=/path`,
+which signs a test person in (login `client/clienttest`), with no database or
+secrets. The route and the `-dev-sign-in` flag are in a build with the tag
+`devsignin` only (`mage dev`, `mage ui:check`). The production binary has
+neither.
+
 The text of the search examples page (`/syntax`) is in
 `internal/web/syntax.toml`. Run `mage dev`, open
 <http://localhost:8080/syntax>, and edit the file: the page reloads on each

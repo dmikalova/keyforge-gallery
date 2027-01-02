@@ -56,6 +56,9 @@ type Server struct {
 	qerrs *feedback.QueryErrors
 	// rulings gives the published rulings of the cards. Nil shows none.
 	rulings Rulings
+	// devSignIn signs a test person in at /dev/sign-in. Nil turns the route
+	// off. Only a build with the tag devsignin sets it.
+	devSignIn http.Handler
 }
 
 // Rulings gives the newest index of the published rulings, such as
@@ -84,6 +87,14 @@ func New(src catalog.Source, log *slog.Logger) *Server {
 // WithFeedback turns on the feedback form, which posts to h.
 func (s *Server) WithFeedback(h *feedback.Handler) *Server {
 	s.feedback = h
+
+	return s
+}
+
+// WithDevSignIn serves h at /dev/sign-in, for local work and the browser
+// checks.
+func (s *Server) WithDevSignIn(h http.Handler) *Server {
+	s.devSignIn = h
 
 	return s
 }
@@ -160,6 +171,10 @@ func (s *Server) Handler() http.Handler {
 			http.Error(w, "feedback is off", http.StatusServiceUnavailable)
 		})
 	}
+	if s.devSignIn != nil {
+		mux.Handle("GET /dev/sign-in", s.devSignIn)
+	}
+
 	mux.Handle("GET /static/", web.StaticHandler())
 	mux.HandleFunc("GET /health", s.health)
 	mux.Handle("GET /robots.txt", web.RobotsHandler())

@@ -309,7 +309,11 @@ func TestSyntaxPageHasFeedback(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	on := New(src, nil).WithFeedback(Feedback("https://discord.example/webhook", nil)).Handler()
+	on := New(
+		src,
+		nil,
+	).WithFeedback(Feedback("https://discord.example/webhook", nil, nil)).
+		Handler()
 	for _, target := range []string{"/", "/syntax"} {
 		body := get(t, on, target).Body.String()
 		if !strings.Contains(body, `data-mk-open="mk-feedback"`) ||

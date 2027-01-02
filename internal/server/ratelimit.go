@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/dmikalova/login/client"
 	"github.com/dmikalova/mklv-ui/feedback"
 	"github.com/dmikalova/mklv-ui/ratelimit"
 )
@@ -18,11 +19,12 @@ func limit(h http.Handler) http.Handler { return ratelimit.Wrap(h) }
 // Feedback returns the handler of the feedback form. On Cloud Run it sends
 // each message to the admin inbox, with the Discord webhook as the fallback
 // (feedback.NewSender). Elsewhere it posts to the Discord webhook, and an
-// empty webhook turns the form off.
-func Feedback(webhook string, log *slog.Logger) *feedback.Handler {
+// empty webhook turns the form off. A nil auth is the login client of the
+// live site.
+func Feedback(webhook string, log *slog.Logger, auth *client.Client) *feedback.Handler {
 	return feedback.New(feedback.Config{
 		Site:     "gallery.keyforge.cards",
-		Identify: signedIn(),
+		Identify: signedIn(auth),
 		Sender:   feedback.NewSender(webhook),
 		Logger:   log,
 	})

@@ -17,6 +17,13 @@ in headless Chrome at a desk width and a phone width. It needs Chrome, so it
 is not part of `ci:check`. Set `DATASET_URL` to check the live dataset. The
 screenshots go to `tmp/ui`.
 
+`mage dev` and `mage ui:check` build with the tag `devsignin`, which adds
+`/dev/sign-in?as=user|other|admin|roles&next=/path` (login
+`client/clienttest`) behind the flag `-dev-sign-in`. The production binary
+and the image have no such flag or route (`cmd/search/devsignin.go`). `ci:check`
+builds, vets and tests with the tag too. The check signs in each person and
+answers `/api/me` with a stub.
+
 A local `mage ui:check` sends no request to a live site. Chrome sends each
 request to a keyforge.cards host to the guard in `uicheck/liveguard.go`. The
 guard answers a stub URL, such as `/api/view` of login, and blocks every

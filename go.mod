@@ -8,8 +8,8 @@ require (
 	github.com/a-h/templ v0.3.1118
 	github.com/dmikalova/keyforge-data v1.294.0
 	github.com/dmikalova/keyforge-ui v1.1.4
-	github.com/dmikalova/login v1.57.1
-	github.com/dmikalova/mklv-ui v0.101.0
+	github.com/dmikalova/login v1.68.0
+	github.com/dmikalova/mklv-ui v0.107.0
 	github.com/dmikalova/project-standards v1.53.0
 	github.com/dop251/goja v0.0.0-20261125210501-5e92a7e24d0c
 	github.com/magefile/mage v1.17.2

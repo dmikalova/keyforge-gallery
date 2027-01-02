@@ -10,6 +10,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -64,6 +65,7 @@ type checker struct {
 	out    string
 	w      width
 	failed bool
+	guard  *liveGuard
 }
 
 func run(base, out string, w width) bool {
@@ -98,8 +100,9 @@ func run(base, out string, w width) bool {
 
 	var guard *liveGuard
 	if localSite(base) {
-		guard = newLiveGuard([]string{base}, accountStubs)
+		guard = newLiveGuard([]string{base}, maps.Clone(accountStubs))
 		c.must(guard.start(ctx))
+		c.guard = guard
 	}
 
 	c.must(chromedp.Run(ctx, emulation.SetDeviceMetricsOverride(w.w, w.h, 2, w.mobile)))
@@ -162,6 +165,7 @@ func run(base, out string, w width) bool {
 	}
 
 	c.noLiveRequests(guard)
+	c.signedIn()
 
 	return !c.failed
 }

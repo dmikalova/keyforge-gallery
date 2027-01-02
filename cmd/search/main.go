@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/dmikalova/keyforge-data/rulingsfeed"
+	"github.com/dmikalova/login/client"
 	"github.com/dmikalova/mklv-ui/feedback"
 
 	"github.com/dmikalova/keyforge-gallery/internal/catalog"
@@ -26,7 +28,14 @@ const (
 	defaultPort       = "8080"
 )
 
+// devSignIn is set by devsignin.go, in a build with the tag devsignin only.
+// It returns the login client and the handler of /dev/sign-in, or a nil
+// handler when the flag is off.
+var devSignIn func(*slog.Logger) (*client.Client, http.Handler, error)
+
 func main() {
+	flag.Parse()
+
 	if err := run(); err != nil {
 		slog.Error("search stopped", "error", err)
 		os.Exit(1)
@@ -61,9 +70,25 @@ func run() error {
 	qe := feedback.NewQueryErrors("gallery.keyforge.cards", log)
 	go qe.Run(ctx)
 
+	// The live login client, unless the build has the test sign-in.
+	var (
+		auth    *client.Client
+		devSign http.Handler
+	)
+
+	if devSignIn != nil {
+		if auth, devSign, err = devSignIn(log); err != nil {
+			return err
+		}
+	}
+
 	h := server.New(src, log).
-		WithFeedback(server.Feedback(webhook, log)).
+		WithFeedback(server.Feedback(webhook, log, auth)).
 		WithQueryErrors(qe)
+
+	if devSign != nil {
+		h = h.WithDevSignIn(devSign)
+	}
 
 	// The card views show the published rulings that learn writes to the
 	// public bucket. Local work with the fixture reads no live file, unless
