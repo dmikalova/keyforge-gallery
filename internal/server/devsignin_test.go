@@ -25,8 +25,10 @@ func TestDevSignIn(t *testing.T) {
 		"admin": "Admin Tester", "roles": "Roles Tester",
 	} {
 		w := httptest.NewRecorder()
-		h.ServeHTTP(w, httptest.NewRequest(
-			http.MethodGet, "http://localhost/dev/sign-in?as="+as+"&next=/syntax", nil))
+		req := httptest.NewRequest(
+			http.MethodGet, "http://localhost/dev/sign-in?as="+as+"&next=/syntax", nil)
+		req.RemoteAddr = "127.0.0.1:50000"
+		h.ServeHTTP(w, req)
 
 		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/syntax" {
 			t.Errorf("as=%s: %d to %q", as, w.Code, w.Header().Get("Location"))
@@ -50,5 +52,15 @@ func TestDevSignIn(t *testing.T) {
 
 	if w.Code != http.StatusNotFound {
 		t.Errorf("a public host: %d, want 404", w.Code)
+	}
+
+	// A loopback Host from a remote address is no local request.
+	w = httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "http://localhost/dev/sign-in", nil)
+	req.RemoteAddr = "203.0.113.9:50000"
+	h.ServeHTTP(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Errorf("a remote address: %d, want 404", w.Code)
 	}
 }
