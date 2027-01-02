@@ -39,6 +39,9 @@ stub in `accountStubs` for a new live URL of a page.
 
 ## Rules
 
+- **Use a new browser feature as an enhancement.** A Baseline Newly available
+  feature is allowed if the page still works without it. Do not add a
+  polyfill. Do not use a feature that only one browser engine has.
 - **The query is the state.** Every page state is in `?q=`. Do not add page
   state that the URL does not hold. `sort:random` gets a seed, `sort:random(N)`, by redirect.
 - **The query language is in keyforge-data.** Add a field in
