@@ -17,7 +17,7 @@ func TestDevSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	h := New(testSource(t), nil).WithDevSignIn(s.Handler()).Handler()
+	h := New(testSource(t), nil).WithRoute("GET "+clienttest.Path, s.Handler()).Handler()
 	who := signedIn(s.Client())
 
 	for as, name := range map[string]string{

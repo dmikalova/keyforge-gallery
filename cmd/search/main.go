@@ -29,9 +29,9 @@ const (
 )
 
 // devSignIn is set by devsignin.go, in a build with the tag devsignin only.
-// It returns the login client and the handler of /dev/sign-in, or a nil
-// handler when the flag is off.
-var devSignIn func(*slog.Logger) (*client.Client, http.Handler, error)
+// It returns the login client and a func that adds the route of /dev/sign-in,
+// or a nil func when the flag is off.
+var devSignIn func(*slog.Logger) (*client.Client, func(*server.Server), error)
 
 func main() {
 	flag.Parse()
@@ -73,7 +73,7 @@ func run() error {
 	// The live login client, unless the build has the test sign-in.
 	var (
 		auth    *client.Client
-		devSign http.Handler
+		devSign func(*server.Server)
 	)
 
 	if devSignIn != nil {
@@ -87,7 +87,7 @@ func run() error {
 		WithQueryErrors(qe)
 
 	if devSign != nil {
-		h = h.WithDevSignIn(devSign)
+		devSign(h)
 	}
 
 	// The card views show the published rulings that learn writes to the

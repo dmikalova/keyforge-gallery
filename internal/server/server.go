@@ -56,9 +56,9 @@ type Server struct {
 	qerrs *feedback.QueryErrors
 	// rulings gives the published rulings of the cards. Nil shows none.
 	rulings Rulings
-	// devSignIn signs a test person in at /dev/sign-in. Nil turns the route
-	// off. Only a build with the tag devsignin sets it.
-	devSignIn http.Handler
+	// extra holds routes that a build adds, by pattern, such as the test
+	// sign-in of a build with the tag devsignin. The shipped build has none.
+	extra map[string]http.Handler
 }
 
 // Rulings gives the newest index of the published rulings, such as
@@ -91,10 +91,14 @@ func (s *Server) WithFeedback(h *feedback.Handler) *Server {
 	return s
 }
 
-// WithDevSignIn serves h at /dev/sign-in, for local work and the browser
-// checks.
-func (s *Server) WithDevSignIn(h http.Handler) *Server {
-	s.devSignIn = h
+// WithRoute serves h at a mux pattern, such as a route that only a tagged
+// build adds.
+func (s *Server) WithRoute(pattern string, h http.Handler) *Server {
+	if s.extra == nil {
+		s.extra = map[string]http.Handler{}
+	}
+
+	s.extra[pattern] = h
 
 	return s
 }
@@ -171,8 +175,8 @@ func (s *Server) Handler() http.Handler {
 			http.Error(w, "feedback is off", http.StatusServiceUnavailable)
 		})
 	}
-	if s.devSignIn != nil {
-		mux.Handle("GET /dev/sign-in", s.devSignIn)
+	for pattern, h := range s.extra {
+		mux.Handle(pattern, h)
 	}
 
 	mux.Handle("GET /static/", web.StaticHandler())

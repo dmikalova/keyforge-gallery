@@ -5,10 +5,11 @@ package main
 import (
 	"flag"
 	"log/slog"
-	"net/http"
 
 	"github.com/dmikalova/login/client"
 	"github.com/dmikalova/login/client/clienttest"
+
+	"github.com/dmikalova/keyforge-gallery/internal/server"
 )
 
 // This file is in the build of `mage dev` and `mage ui:check` only (the tag
@@ -20,7 +21,7 @@ func init() {
 		"serve /dev/sign-in, which signs a test person in, for local work and the browser checks",
 	)
 
-	devSignIn = func(log *slog.Logger) (*client.Client, http.Handler, error) {
+	devSignIn = func(log *slog.Logger) (*client.Client, func(*server.Server), error) {
 		if !*on {
 			return nil, nil, nil
 		}
@@ -32,6 +33,8 @@ func init() {
 
 		log.Warn("/dev/sign-in is on: a test person can sign in")
 
-		return s.Client(), s.Handler(), nil
+		return s.Client(), func(srv *server.Server) {
+			srv.WithRoute("GET "+clienttest.Path, s.Handler())
+		}, nil
 	}
 }

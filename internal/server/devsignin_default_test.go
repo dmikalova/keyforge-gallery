@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestNoDevSignInByDefault checks that a server without WithDevSignIn, as in
+// TestNoDevSignInByDefault checks that a server without WithRoute, as in
 // the production build, does not serve /dev/sign-in or set a session.
 func TestNoDevSignInByDefault(t *testing.T) {
 	h := handler(t)
