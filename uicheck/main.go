@@ -165,7 +165,11 @@ func run(base, out string, w width) bool {
 	}
 
 	c.noLiveRequests(guard)
-	c.signedIn()
+
+	// A deployed site has no /dev/sign-in.
+	if guard != nil {
+		c.signedIn()
+	}
 
 	return !c.failed
 }

@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"os"
+	"strings"
 
 	"github.com/dmikalova/project-standards/dev"
 	"github.com/magefile/mage/sh"
@@ -16,7 +17,10 @@ import (
 // /dev/sign-in?as=user|other|admin|roles&next=/path signs a test person in.
 func Dev(ctx context.Context) error {
 	// The test sign-in is in this build only, never in the production one.
-	if err := os.Setenv("GOFLAGS", "-tags=devsignin"); err != nil {
+	if err := os.Setenv(
+		"GOFLAGS",
+		strings.TrimSpace(os.Getenv("GOFLAGS")+" -tags=devsignin"),
+	); err != nil {
 		return err
 	}
 
