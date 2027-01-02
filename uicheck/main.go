@@ -105,6 +105,14 @@ func run(base, out string, w width) bool {
 	c.must(chromedp.Run(ctx, emulation.SetDeviceMetricsOverride(w.w, w.h, 2, w.mobile)))
 	c.scheme("dark")
 
+	// A headless Chrome has no mouse, so the focus of the search bar (which
+	// asks for a hover and a fine pointer) would not run.
+	c.must(chromedp.Run(ctx, chromedp.ActionFunc(func(ctx context.Context) error {
+		_, err := page.AddScriptToEvaluateOnNewDocument(deskPointer).Do(ctx)
+
+		return err
+	})))
+
 	// The first visit opens the quick examples. The check runs first, so the
 	// other checks start with them seen.
 	c.introDialog()
@@ -1180,3 +1188,14 @@ func (c *checker) introDialog() {
 	c.wait(500 * time.Millisecond)
 	c.expect("a second click stops it", c.eval(isOpen) == "false", c.eval(isOpen))
 }
+
+// deskPointer makes a run report a mouse: matchMedia says hover and fine
+// pointer for the queries of mklv-ui.
+const deskPointer = `(() => {
+  const real = matchMedia.bind(window);
+  window.matchMedia = (q) => {
+    const m = real(q);
+    if (!/hover: ?hover|pointer: ?fine/.test(q)) return m;
+    return new Proxy(m, { get: (t, k) => (k === 'matches' ? !/any-|not |none|coarse/.test(q) : typeof t[k] === 'function' ? t[k].bind(t) : t[k]) });
+  };
+})();`

@@ -345,7 +345,7 @@ func RulingViews(rs []rulingsfeed.Ruling) []cardview.Ruling {
 	for _, r := range rs {
 		out = append(out, cardview.Ruling{
 			Kind: r.Kind, Question: r.Question, Answer: r.Answer, Date: r.Date, Source: r.Source,
-			Sources: sourceViews(r.Sources), Mentions: mentionViews(r.Mentions),
+			Sources: sourceViews(r.Sources), Mentions: mentionViews(r.Mentions), CodexID: r.Codex,
 		})
 	}
 
@@ -564,7 +564,6 @@ func NewCardView(
 		}
 	}
 
-	v.CodexTitle = c.Title
 	v.Related = relatedViews(c, find)
 
 	return v
